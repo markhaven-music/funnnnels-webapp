@@ -7,6 +7,7 @@ import { funnel as topHits } from "@/app/(funnels)/top-hits-midi-bundle/funnel";
 import { funnel as topHitsChords } from "@/app/(funnels)/top-hits-chords/funnel";
 import { funnel as famousBeats } from "@/app/(funnels)/famous-beats-bundle/funnel";
 import { funnel as drunkGrooves } from "@/app/(funnels)/drunk-swing-grooves/funnel";
+import { funnel as bible } from "@/app/(funnels)/midi-drums-bible/funnel";
 import type { Money } from "@/lib/launch";
 import { signedDownload } from "@/lib/products";
 import { presignedDownload, r2Configured } from "@/lib/r2";
@@ -101,6 +102,7 @@ const ZIP_PRODUCT: Record<string, string> = {
   "Drunk Swing Grooves.zip": "drunk-swing-grooves",
   "Jazz Record Samples.zip": "jazz-record-samples",
   "MYSTERY Hooks Pack.zip": "mystery-hooks",
+  "MIDI DRUMS BIBLE.zip": "midi-drums-bible",
 };
 
 type CodeFunnel = {
@@ -118,6 +120,7 @@ export const CODE_FUNNELS: CodeFunnel[] = [
   { slug: drumKit.slug, name: drumKit.product, files: drumKit.files, includes: drumKit.includes },
   { slug: famousBeats.slug, name: famousBeats.product, files: famousBeats.files },
   { slug: drunkGrooves.slug, name: drunkGrooves.product, files: drunkGrooves.files, includes: drunkGrooves.includes },
+  { slug: bible.slug, name: bible.product, files: bible.files, includes: bible.includes },
 ];
 
 const zipOf = (p: string) => p.split("/").pop() ?? p;
@@ -365,6 +368,7 @@ const CODE_UPSELLS: Record<string, string[]> = {
   [famousBeats.slug]: famousBeats.offers.map((o) => o.id),
   [jazz.slug]: jazz.offers.map((o) => o.id),
   [drunkGrooves.slug]: drunkGrooves.offers.map((o) => o.id),
+  [bible.slug]: [],
 };
 
 // ─── what a buyer owns ──────────────────────────────────────────────────

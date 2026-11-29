@@ -62,6 +62,7 @@ const SHOTS: Record<string, Record<string, { landing: string; order?: string; th
   "top-hits-chords": { en: { landing: "preview", order: "order" } },
   "famous-beats-bundle": { en: { landing: "preview", order: "order" } },
   "drunk-swing-grooves": { en: { landing: "preview", order: "order" } },
+  "midi-drums-bible": { en: { landing: "preview", order: "order" } },
   "midi-drum-kit": { fr: { landing: "preview", order: "order", thanks: "thanks" }, en: { landing: "preview-en", order: "order-en", thanks: "thanks-en" } },
 };
 

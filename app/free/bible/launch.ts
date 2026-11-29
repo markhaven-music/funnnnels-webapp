@@ -5,6 +5,7 @@ export const LAUNCH = {
   key: "midi-drums-bible-2026",
   open: "2026-12-21T17:00:00Z", // 12 PM New York, 18:00 Italy
   early: "2026-12-21T16:00:00Z", // 11 AM New York, 17:00 Italy: the list gets in
+  close: "2026-12-28T05:00:00Z", // midnight New York, Dec 27: the launch week (and the Collector Box) ends
 };
 
 export const CONSENT_TEXT =

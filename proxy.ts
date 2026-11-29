@@ -27,6 +27,7 @@ const FUNNEL_HOME: Record<string, string> = {
   "midi-drum-kit": "https://m.thegrind.studio",
   "famous-beats-bundle": "https://m.thegrind.studio",
   "drunk-swing-grooves": "https://m.thegrind.studio",
+  "midi-drums-bible": "https://m.thegrind.studio",
   account: "https://m.thegrind.studio", // the customer login (app/account)
   shop: "https://m.thegrind.studio", // the shop (app/shop)
   home: "https://m.thegrind.studio", // the homepage (app/home), the brand domain's /
@@ -46,7 +47,7 @@ const DASHBOARD_HOSTS = new Set(["funnnnels.com", "www.funnnnels.com"]);
 // The visitor keeps the plain URL; the country comes from ?country= (the
 // brand domain's rewrite sets it, and it lets you preview either price) or
 // from Vercel's geo header, and also goes into a cookie for the checkout.
-const CURRENCY_PAGES = new Set(["/jazz-midi-pack", "/jazz-midi-pack/order", "/jazz-midi-pack/black-friday", "/jazz-midi-pack/black-friday/order", "/jazz-midi-pack/offer", "/jazz-midi-pack/vol2", "/top-hits-midi-bundle", "/top-hits-midi-bundle/order", "/top-hits-midi-bundle/offer", "/top-hits-chords", "/top-hits-chords/order", "/top-hits-chords/offer", "/top-hits-chords/offer-2", "/famous-beats-bundle", "/famous-beats-bundle/order", "/famous-beats-bundle/offer", "/drunk-swing-grooves", "/drunk-swing-grooves/order", "/drunk-swing-grooves/offer", "/drunk-swing-grooves/offer-2", "/midi-drum-kit/bounce", "/midi-drum-kit/why-your-drums-sound-stiff", "/midi-drum-kit/why-your-trap-drums-sound-stiff", "/midi-drum-kit/why-your-hip-hop-drums-sound-stiff", "/midi-drum-kit/why-your-first-beats-sound-stiff", "/midi-drum-kit/why-type-beats-sound-the-same", "/midi-drum-kit/why-your-drums-still-sound-stiff", "/home", "/links"]);
+const CURRENCY_PAGES = new Set(["/jazz-midi-pack", "/jazz-midi-pack/order", "/jazz-midi-pack/black-friday", "/jazz-midi-pack/black-friday/order", "/jazz-midi-pack/offer", "/jazz-midi-pack/vol2", "/top-hits-midi-bundle", "/top-hits-midi-bundle/order", "/top-hits-midi-bundle/offer", "/top-hits-chords", "/top-hits-chords/order", "/top-hits-chords/offer", "/top-hits-chords/offer-2", "/famous-beats-bundle", "/famous-beats-bundle/order", "/famous-beats-bundle/offer", "/drunk-swing-grooves", "/drunk-swing-grooves/order", "/drunk-swing-grooves/offer", "/drunk-swing-grooves/offer-2", "/midi-drums-bible", "/midi-drums-bible/order", "/midi-drum-kit/bounce", "/midi-drum-kit/why-your-drums-sound-stiff", "/midi-drum-kit/why-your-trap-drums-sound-stiff", "/midi-drum-kit/why-your-hip-hop-drums-sound-stiff", "/midi-drum-kit/why-your-first-beats-sound-stiff", "/midi-drum-kit/why-type-beats-sound-the-same", "/midi-drum-kit/why-your-drums-still-sound-stiff", "/home", "/links"]);
 
 // Launch-kit products (dashboard → Launches) live at /<slug> and are served by
 // app/(funnels)/[slug]: the page per currency, /<slug>/thank-you and
@@ -60,7 +61,7 @@ const CURRENCY_PAGES = new Set(["/jazz-midi-pack", "/jazz-midi-pack/order", "/ja
 const LOCALIZED: Record<string, readonly string[]> = { "midi-drum-kit": DRUM_KIT_LANGS };
 const LANG_PREFIXES = new Set(["fr", "it", "de", "nl", "es"]);
 
-const APP_SEGMENTS = new Set(["", "api", "funnels", "p", "account", "unsubscribe", "jazz-midi-pack", "top-hits-midi-bundle", "top-hits-chords", "midi-drum-kit", "famous-beats-bundle", "drunk-swing-grooves", "shop", "home", "links", "coaching", "legal", "terms-and-conditions", "privacy-policy", "refund-policy", "free", "blog", ...LANG_PREFIXES]);
+const APP_SEGMENTS = new Set(["", "api", "funnels", "p", "account", "unsubscribe", "jazz-midi-pack", "top-hits-midi-bundle", "top-hits-chords", "midi-drum-kit", "famous-beats-bundle", "drunk-swing-grooves", "midi-drums-bible", "shop", "home", "links", "coaching", "legal", "terms-and-conditions", "privacy-policy", "refund-policy", "free", "blog", ...LANG_PREFIXES]);
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** /fr/midi-drum-kit/order → { slug, lang: "fr", page: "order" }; null for anything else. */
@@ -107,6 +108,7 @@ const PUBLIC = [
   /^\/midi-drum-kit(\/|$)/,
   /^\/famous-beats-bundle(\/|$)/,
   /^\/drunk-swing-grooves(\/|$)/,
+  /^\/midi-drums-bible(\/|$)/, // MIDI DRUMS BIBLE, the €297 launch (app/(funnels)/midi-drums-bible)
   /^\/shop(\/|$)/, // the shop's pages, its thank-you page and downloads
   /^\/home(\/|$)/, // the homepage
   /^\/links(\/|$)/, // the Instagram link in bio
@@ -121,7 +123,7 @@ const PUBLIC = [
   /^\/funnels\/[^/]+\/.+\.[a-z0-9]+$/, // funnel assets in /public (audio, zips)
   /^\/api\/optin$/,
   /^\/api\/shots$/, // new screenshots of the funnel pages, from the GitHub Action (its own SHOTS_TOKEN)
-  /^\/api\/checkout\/(lead|intent|paypal|paypal\/return|view|here|me|upsell|owned|go|open|resume|bonus|blog|recent|bible|bible\/comment)$/, // go, open: a click on / an open of an email (lib/mail.ts); resume: its saved cart; here, me: dashboard → Live; bonus: the Drum Kit order page's 5-minute clock; owned: an upsell page asking if the buyer has it already; recent: the recent-buyer pop-up (lib/salesPop.ts)
+  /^\/api\/checkout\/(lead|intent|paypal|paypal\/return|view|here|me|upsell|owned|go|open|resume|bonus|blog|recent|bible|bible\/comment|bible\/early|bible\/box)$/, // go, open: a click on / an open of an email (lib/mail.ts); resume: its saved cart; here, me: dashboard → Live; bonus: the Drum Kit order page's 5-minute clock; owned: an upsell page asking if the buyer has it already; recent: the recent-buyer pop-up (lib/salesPop.ts)
   /^\/account$/, // the customer login and its API
   /^\/api\/checkout\/account\/(login|verify|session)$/,
   // Email: Stripe's webhook, the email job (its own CRON_SECRET), unsubscribing.

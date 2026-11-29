@@ -1,0 +1,315 @@
+/* The MIDI DRUMS BIBLE page's own pieces, on top of Drunk Swing Grooves' landing.module.css (the funnel
+   palette: one yellow #f5b800, black bands, white text, no bordered boxes). */
+
+.pre {
+  margin: 18px 0 10px;
+  color: #f5b800;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+}
+
+/* The buy area by the launch clock (BuyGate.tsx). */
+.gate {
+  margin: 8px auto 0;
+  max-width: 560px;
+  text-align: center;
+}
+.countLabel,
+.gateTitle {
+  margin: 0 0 12px;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 700;
+  font-size: 17px;
+}
+.countRow {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 0 22px;
+}
+.countCell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+  padding: 12px 6px;
+  border-radius: 4px;
+  background: #141414;
+}
+.countCell b {
+  color: #f5b800 !important;
+  font: 800 34px/1 var(--font-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.countCell small {
+  margin-top: 6px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.earlyBtn {
+  display: inline-block;
+  padding: 20px 34px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffe14d, #f5b800);
+  box-shadow: 0 5px 0 #c99700, 0 0 34px rgba(245, 184, 0, 0.35);
+  color: #000;
+  font: 800 20px/1 var(--font-display), system-ui, sans-serif;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.earlyBtn:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #c99700;
+}
+.gateNote {
+  margin: 14px 0 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 15px;
+}
+.gateRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+.gateRow input {
+  min-width: 0;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 4px;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 17px;
+}
+.gateRow button {
+  padding: 0 24px;
+  border: 0;
+  border-radius: 4px;
+  background: #f5b800;
+  color: #000;
+  font: 800 17px/1 var(--font-display), system-ui, sans-serif;
+  cursor: pointer;
+}
+.gateErr {
+  margin: 10px 0 0;
+  color: #ff8a7a;
+  font-size: 15px;
+}
+@media (max-width: 480px) {
+  .gateRow {
+    grid-template-columns: 1fr;
+  }
+  .gateRow button {
+    padding: 16px;
+  }
+  .countCell {
+    min-width: 62px;
+  }
+  .countCell b {
+    font-size: 28px;
+  }
+}
+
+/* The letter. */
+.letter p {
+  margin: 0 0 18px;
+  font-size: 19px;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* One beat, the whole song: the real form of Trap beat 1. */
+.song {
+  display: flex;
+  gap: 3px;
+  margin: 28px 0 10px;
+}
+.songPart {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  min-width: 0;
+  height: 86px;
+  padding-bottom: 8px;
+  border-radius: 3px;
+  background: #1c1c1c;
+  color: rgba(255, 255, 255, 0.88);
+  font-weight: 700;
+  font-size: 13px;
+}
+.songHook {
+  height: 120px;
+  background: #f5b800;
+  color: #000;
+}
+.songBridge {
+  height: 100px;
+  background: #3a3a3a;
+}
+.songBars {
+  display: flex;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 13px;
+}
+.hookTitle {
+  margin: 34px 0 12px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.hook {
+  display: grid;
+  gap: 6px;
+}
+.hookRow {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  align-items: center;
+  gap: 10px;
+}
+.hookName {
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 13px;
+  text-align: right;
+}
+.hookSteps {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 3px;
+}
+.hookSteps i {
+  height: 22px;
+  border-radius: 2px;
+  background: #1a1a1a;
+}
+.hookSteps i:nth-child(8n + 1),
+.hookSteps i:nth-child(8n + 2),
+.hookSteps i:nth-child(8n + 3),
+.hookSteps i:nth-child(8n + 4) {
+  background: #232323;
+}
+.hookSteps i.on {
+  background: #f5b800;
+}
+@media (max-width: 480px) {
+  .hookRow {
+    grid-template-columns: 70px 1fr;
+  }
+  .hookSteps {
+    gap: 2px;
+  }
+  .songPart {
+    font-size: 10px;
+  }
+}
+
+/* Every part a song needs. */
+.parts {
+  display: grid;
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parts li {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 16px;
+  font-size: 18px;
+  color: rgba(255, 255, 255, 0.88);
+}
+.parts b {
+  color: #f5b800 !important;
+}
+@media (max-width: 520px) {
+  .parts li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* GENESIS, ORACLE, MYSTERY. */
+.books {
+  display: grid;
+  gap: 40px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.books b {
+  display: block;
+  margin-bottom: 6px;
+  color: #f5b800 !important;
+  font: 800 34px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.04em;
+}
+.books p {
+  margin: 0;
+  font-size: 19px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* 48 styles. */
+.family {
+  margin: 0 0 26px;
+}
+.family h3 {
+  margin: 0 0 12px;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.chips li {
+  padding: 8px 12px;
+  border-radius: 3px;
+  background: #1a1a1a;
+  color: #fff;
+  font-size: 15px;
+}
+
+/* The Collector Box panel. */
+.boxImg {
+  width: min(380px, 100%);
+  height: auto;
+  margin: 0 auto;
+  display: block;
+}
+.boxPrice {
+  color: #f5b800;
+  font-weight: 700;
+}
+
+/* Everything you get. */
+.offer {
+  display: grid;
+  gap: 18px;
+  margin: 0 0 30px;
+  padding: 0;
+  list-style: none;
+}
+.offer li {
+  display: grid;
+  grid-template-columns: 26px 1fr;
+  gap: 12px;
+  font-size: 18px;
+}
+.offer span span {
+  display: block;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 16px;
+}

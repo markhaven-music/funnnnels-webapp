@@ -52,6 +52,8 @@ shot famous-beats-bundle preview "https://funnnnels.vercel.app/famous-beats-bund
 shot famous-beats-bundle order "https://funnnnels.vercel.app/famous-beats-bundle/order?country=US&origin=1"
 shot drunk-swing-grooves preview "https://funnnnels.vercel.app/drunk-swing-grooves?country=US&origin=1"
 shot drunk-swing-grooves order "https://funnnnels.vercel.app/drunk-swing-grooves/order?country=US&origin=1"
+shot midi-drums-bible preview "https://funnnnels.vercel.app/midi-drums-bible?country=US&origin=1&preview=open"
+shot midi-drums-bible order "https://funnnnels.vercel.app/midi-drums-bible/order?country=US&origin=1&preview=open"
 shot jazz-midi-pack preview "https://funnnnels.vercel.app/jazz-midi-pack?country=US&origin=1"
 shot jazz-midi-pack order "https://funnnnels.vercel.app/jazz-midi-pack/order?country=US&origin=1"
 # The Free packs map (lib/funnelMap.ts): each pack's sign-up page; optin-rolls is also its card.

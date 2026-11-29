@@ -43,6 +43,12 @@ const CARDS: CodeCard[] = [
     image: shotSrc("drunk-swing-grooves", "preview"),
     steps: 4,
   },
+  {
+    id: "midi-drums-bible",
+    name: "MIDI DRUMS BIBLE",
+    image: shotSrc("midi-drums-bible", "preview"),
+    steps: 3,
+  },
   // The free lead magnets (app/free), listed apart under Lead magnets, one card per
   // pack. Each opens its map (lib/funnelMap.ts freePacksMap): the sign-up page, then
   // the MIDI Drum Kit's pages. Analytics doesn't count them, so the cards show no

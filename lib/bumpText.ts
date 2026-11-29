@@ -101,6 +101,7 @@ export const ORDER_PAGE: Record<string, (lang: string) => string> = {
   "top-hits-chords": () => "/top-hits-chords/order/eur",
   "famous-beats-bundle": () => "/famous-beats-bundle/order/eur",
   "drunk-swing-grooves": () => "/drunk-swing-grooves/order/eur",
+  "midi-drums-bible": () => "/midi-drums-bible/order/eur",
 };
 
 /** Save (or, both empty, remove) a product's words in a language. */

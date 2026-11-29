@@ -1,0 +1,149 @@
+import { ORDER as TOP_HITS_ORDER, THANKS as TOP_HITS_THANKS } from "../top-hits-midi-bundle/words";
+
+// Every word of the MIDI DRUMS BIBLE pages. Marks: **bold**, ==highlight== (the yellow), "|" breaks a
+// heading's line. Every claim is in ./BRIEF.md. The pack COMES OUT on December 21 (owner 2026-11-27).
+
+export const STYLES = [
+  ["Hip-hop and trap", ["Trap", "Atlanta Trap", "Dark Trap", "Melodic Trap", "Psychedelic Trap", "Pain Trap", "Memphis Trap", "Florida Trap", "Drill", "Rage and Plugg", "Detroit", "West Coast", "Boom Bap", "Slow Bounce", "New Orleans Bounce", "Phonk", "Lo-Fi", "Hyperpop"]],
+  ["RnB, soul and funk", ["RnB Trapsoul", "Neo Soul", "Funk", "Disco and Nu Disco", "Synthwave", "Rock and Pop Punk"]],
+  ["Latin, Afro and Caribbean", ["Reggaeton", "Dembow", "Moombahton", "Dancehall", "Reggae", "Afrobeats", "Amapiano", "Afro House", "Gqom", "Baile Funk"]],
+  ["Club and electronic", ["House", "Deep House", "Tech House", "Techno", "Trance", "UK Garage", "Jersey Club", "Miami Bass and Electro", "Footwork and Juke", "Drum and Bass", "Jungle and Breaks", "Dubstep", "EDM Trap", "Future Bass"]],
+] as const;
+
+export const LANDING = {
+  hero: {
+    pre: "Comes out December 21",
+    title: "Every beat you need.|==As a full song.",
+    sub: "The biggest drum pack we ever made. 48 drum styles, and every beat comes as a full song, part by part, in MIDI: intro, verse, hook, switch-up, outro. You drop it in your DAW and the drums of your song are done.",
+  },
+  bullets: [
+    "**48 drum styles**, from trap and drill to house, Afrobeats and drum and bass",
+    "**Every beat is a full song**: intro, verse, pre-hook, hook, switch-up, breakdown, build, outro",
+    "**Every part on its own** too, so you build the song your way",
+    "**Over one million MIDI files**",
+    "Any DAW. Royalty-free. 60-day quality guarantee",
+  ],
+  gate: {
+    countdown: "The pack comes out in",
+    early: "Get early access",
+    earlyNote: "The list gets in at 11 AM New York, 1 hour before everyone.",
+    listTitle: "On the early-access list? You get in now.",
+    listField: "The email you joined the list with",
+    listButton: "Let me in",
+    listNote: "Everyone else gets in at 12 PM New York.",
+    cta: "Get the MIDI DRUMS BIBLE",
+    note: "{price} one time · instant download",
+  },
+  letter: {
+    title: "You know this night.",
+    body: [
+      "You find a loop you love. Eight bars. The drums hit, the melody hits, you play it again and again.",
+      "Then you try to make it a song and nothing happens. You copy the loop, you mute the kick, you add a crash. It still sounds like the same eight bars for three minutes.",
+      "So you save it in a folder with a hundred other loops that never became anything.",
+      "The records you love are not loops. The intro pulls you in, the verse leaves room for the voice, the hook hits harder, and right when you get used to it, the beat switches.",
+      "The top producers know how to do that with the drums. Most producers never learn it, and that is why big artists never message them.",
+      "I made this pack so you never stay stuck on eight bars again.",
+    ],
+  },
+  song: {
+    title: "One beat.|==The whole song.",
+    sub: "Trap, beat 1 of the pack. This is the full song file, part by part, 72 bars. Every beat in every style comes like this.",
+    hook: "The hook, bar 1",
+  },
+  parts: {
+    title: "Every part a song needs",
+    items: [
+      ["Intro", "The drums come in one at a time, so the artist has space to start."],
+      ["Verse", "Simple and steady. The kick and the snare do the work, the voice sits on top."],
+      ["Pre-Hook", "The drums start to build. You feel that something big is coming."],
+      ["Hook", "The part people remember. More hats, more weight."],
+      ["Hook lift", "After 4 or 8 bars the hook gets even bigger. Same beat, more energy."],
+      ["Switch-Up", "New kick, new hats. The song feels new but it is still the same song."],
+      ["Breakdown", "The drums almost stop, and you wait for them to come back."],
+      ["Build", "The roll that brings the hook back."],
+      ["Outro", "The drums leave one by one."],
+    ],
+  },
+  inside: {
+    title: "Three books in one bible",
+    items: [
+      ["GENESIS", "The beats. 48 styles, and every beat is a full song, part by part, in MIDI. Over one million MIDI files in total."],
+      ["ORACLE", "You tell it the speed and the feeling of your song, and it gives you the beats that fit. No more scrolling for an hour."],
+      ["MYSTERY", "A hidden folder. It opens at the end."],
+    ],
+  },
+  styles: { title: "48 drum styles", sub: "The groove, the tempo and the parts of each style, built from how the records in that style are made." },
+  box: {
+    title: "The Collector Box.|==Only 10 exist.",
+    body: [
+      "A printed box with a USB stick inside, shipped to your door.",
+      "On the stick you get the whole pack, plus secret hooks and secret MIDI drums that are not in the download.",
+      "Only the first 10 buyers can get one. When they are gone I don't make more.",
+    ],
+    price: "Add it on the order page for {price}.",
+    gone: "The 10 Collector Boxes are gone.",
+  },
+  offer: {
+    title: "Everything you get",
+    items: [
+      ["GENESIS", "48 drum styles, every beat a full song, part by part, in MIDI"],
+      ["ORACLE", "The right beat for your song, by speed and feeling"],
+      ["MYSTERY", "The hidden folder"],
+      ["Over one million MIDI files", "Drum-rack and GM versions, any DAW"],
+      ["60-day quality guarantee", "On every file"],
+    ],
+    today: "One time",
+  },
+  guarantee: {
+    title: "60-day quality guarantee",
+    text: "A file doesn't work, or the pack isn't what this page says? Email {email} within 60 days and we fix it. If we can't, you get a refund.",
+  },
+  license: {
+    title: "Your beats are yours",
+    text: "Royalty-free. Sell the beats you make, put them on Spotify, give them to an artist. You keep 100% of the money.",
+  },
+  faq: {
+    title: "Questions",
+    items: [
+      ["When does it come out?", "December 21, 2026. The early-access list gets in at 11 AM New York (5 PM in Italy). Everyone else at 12 PM New York."],
+      ["How do I get in first?", "Join the early-access list. At 11 AM New York you get a text and an email with the link, and on this page you type the email you joined with."],
+      ["Can I buy it later?", "The pack stays. The Collector Box ends when the 10 are gone or when the launch week ends, on December 27 at midnight New York, whichever comes first."],
+      ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
+      ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
+      ["What is in the Collector Box?", "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. We ship it to the address you give us after you pay."],
+      ["How do I get the files?", "Right after you pay: a download button on the next page and a link by email."],
+    ],
+  },
+  final: { title: "Stop making loops.|==Start making songs." },
+};
+export type LandingWords = typeof LANDING;
+
+// The order page: TOP HITS' template (as Drunk Swing Grooves'), this pack's list and the box.
+export const ORDER = {
+  ...TOP_HITS_ORDER,
+  redbar: "**Launch week:** the Collector Box is only for the first 10 buyers",
+  bullets: [
+    "48 drum styles",
+    "Every beat a full song, part by part, in MIDI",
+    "Every part on its own: intro, verse, hook, switch-up, outro",
+    "GENESIS, ORACLE and MYSTERY",
+    "Over one million MIDI files",
+    "Drum-rack and GM versions, any DAW",
+    "Royalty-free",
+    "60-day quality guarantee",
+  ],
+  reviews: [] as { quote: string; name: string; role: string }[],
+  guarantee: {
+    title: "60-Day Quality Guarantee",
+    text: "A file doesn't work, or the pack isn't what the page says? Email {email} within {days} days and we fix it. If we can't, you get a refund.",
+  },
+  form: { ...TOP_HITS_ORDER.form, pay: "GET THE MIDI DRUMS BIBLE", paypalNote: "After you click **GET THE MIDI DRUMS BIBLE** below, you finish paying on PayPal's secure page, then come straight back to your download." },
+  bumps: {
+    box: [
+      "The **Collector Box**: a printed box with a USB stick, shipped to your door. On the stick: the whole pack, plus **secret hooks and secret MIDI drums** that are not in the download. **Only 10 exist.**",
+    ],
+  } as Record<string, string[]>,
+};
+export type OrderWords = typeof ORDER;
+
+export const THANKS = TOP_HITS_THANKS;

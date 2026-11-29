@@ -2,6 +2,7 @@ import { priceIn } from "@/lib/geo";
 import { funnel as jazz } from "@/app/(funnels)/jazz-midi-pack/funnel";
 import { funnel as famousBeats } from "@/app/(funnels)/famous-beats-bundle/funnel";
 import { funnel as drunkGrooves } from "@/app/(funnels)/drunk-swing-grooves/funnel";
+import { funnel as bible } from "@/app/(funnels)/midi-drums-bible/funnel";
 import { funnel as drumKit } from "@/app/(funnels)/midi-drum-kit/funnel";
 import { LANGS as DRUM_KIT_LANGS } from "@/app/(funnels)/midi-drum-kit/i18n";
 import { funnel as topHits } from "@/app/(funnels)/top-hits-midi-bundle/funnel";
@@ -164,7 +165,24 @@ const DRUNK_GROOVES: Product = {
   offers: drunkGrooves.offers,
 };
 
-const CODE: Record<string, Product> = { [JAZZ.slug]: JAZZ, [TOP_HITS.slug]: TOP_HITS, [TOP_HITS_CHORDS.slug]: TOP_HITS_CHORDS, [DRUM_KIT.slug]: DRUM_KIT, [FAMOUS_BEATS.slug]: FAMOUS_BEATS, [DRUNK_GROOVES.slug]: DRUNK_GROOVES };
+// MIDI DRUMS BIBLE (2026-12-21 launch): €297, the Collector Box add-on (first 10), no upsells.
+// Its launch hours and the box cap are enforced in the checkout APIs (lib/bibleGate.ts).
+const BIBLE: Product = {
+  kind: "code",
+  slug: bible.slug,
+  product: bible.product,
+  brand: bible.brand,
+  tagline: bible.tagline,
+  price: bible.price,
+  bump: null,
+  bumps: bible.bumps.map(({ id, name, price, pitch, image }) => ({ id, name, price, pitch, image })),
+  checkout: bible.checkout,
+  optin: null,
+  launch: null,
+  offers: [],
+};
+
+const CODE: Record<string, Product> = { [BIBLE.slug]: BIBLE, [JAZZ.slug]: JAZZ, [TOP_HITS.slug]: TOP_HITS, [TOP_HITS_CHORDS.slug]: TOP_HITS_CHORDS, [DRUM_KIT.slug]: DRUM_KIT, [FAMOUS_BEATS.slug]: FAMOUS_BEATS, [DRUNK_GROOVES.slug]: DRUNK_GROOVES };
 
 // Named for the abandoned-checkout reminder ("Your GRIND STUDIO order is
 // waiting"); the receipt names the products themselves.

@@ -9,6 +9,8 @@ import { cleanVariant } from "@/app/(funnels)/midi-drum-kit/abtest";
 import { withBlackFriday } from "@/lib/blackFriday";
 import { cleanVisitorId } from "@/lib/neoIds";
 import { buyerDevice } from "@/lib/buyerDevice";
+import { EARLY_COOKIE, bibleCheckoutError } from "@/lib/bibleGate";
+import { funnel as bible } from "@/app/(funnels)/midi-drums-bible/funnel";
 import { bonusCookieFor, orderBonus, readStart } from "@/lib/bonusClock";
 
 export const runtime = "nodejs";
@@ -37,6 +39,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please enter a valid email." }, { status: 400 });
   }
   const bumps = pickedBumps(f, body);
+  // MIDI DRUMS BIBLE: the launch hours, the list's head start and the 10 Collector Boxes (lib/bibleGate.ts).
+  if (f.slug === bible.slug) {
+    const no = await bibleCheckoutError({ now, early: (await cookies()).get(EARLY_COOKIE)?.value, bumps: bumps.map((b) => b.id) });
+    if (no) return NextResponse.json({ error: no }, { status: 403 });
+  }
   // The 5-minute bonus of the Drum Kit's and Jazz's order pages (lib/bonusClock.ts): free, so not in the amount.
   const bonusName = bonusCookieFor(f.slug);
   const bonusCookie = bonusName ? (await cookies()).get(bonusName)?.value : undefined;

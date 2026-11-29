@@ -7,6 +7,7 @@ const CODE_FUNNELS: Record<string, string> = {
   "top-hits-chords": "https://m.thegrind.studio/top-hits-chords",
   "famous-beats-bundle": "https://m.thegrind.studio/famous-beats-bundle",
   "drunk-swing-grooves": "https://m.thegrind.studio/drunk-swing-grooves",
+  "midi-drums-bible": "https://m.thegrind.studio/midi-drums-bible",
 };
 
 // The brand domain that forwards /<slug> of launch-kit products here

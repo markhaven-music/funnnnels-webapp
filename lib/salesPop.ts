@@ -21,6 +21,7 @@ export const POP_ICON: Record<string, string> = {
   "top-hits-midi-bundle": "/funnels/top-hits-midi-bundle/box3d-160.webp?v=2",
   "top-hits-chords": "/funnels/top-hits-midi-bundle/box3d-160.webp?v=2",
   "drunk-swing-grooves": "/funnels/drunk-swing-grooves/pack-160.webp",
+  "midi-drums-bible": "/funnels/midi-drums-bible/box.svg",
 };
 
 // The product's name in the line ("got the MIDI Drum Kit").
@@ -31,6 +32,7 @@ export const POP_PRODUCT: Record<string, string> = {
   "top-hits-midi-bundle": "TOP HITS MIDI Bundle",
   "top-hits-chords": "TOP HITS MIDI Bundle",
   "drunk-swing-grooves": "Drunk Swing Grooves",
+  "midi-drums-bible": "MIDI DRUMS BIBLE",
 };
 
 export type RecentBuyer = { name: string; country: string; ago: number /* minutes */ };
