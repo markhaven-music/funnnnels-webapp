@@ -2,6 +2,7 @@ import { priceIn, isCurrency } from "@/lib/geo";
 import { ABANDON_SERIES_FUNNELS, abandonSeries, statedPrice } from "@/lib/abandonCopy";
 import { purchasesOf, shelfOf } from "@/lib/account";
 import { backupCopy } from "@/lib/backupCopy";
+import { applyBibleCounts, bibleCounts, usesBibleCounts } from "@/lib/bibleCounts";
 import { checkoutPages, resolveFunnel, type Product } from "@/lib/funnels";
 import type { Currency } from "@/lib/geo";
 import { KIT_HOME } from "@/lib/liveUrl";
@@ -553,12 +554,14 @@ async function broadcasts(run: Run) {
     if (run.over) return;
     if (!run.dryRun && b.status === "scheduled") await db.from("broadcasts").update({ status: "sending", error: null }).eq("id", b.id);
     let total = { sent: b.sent_count as number, failed: b.failed_count as number };
+    // MIDI DRUMS BIBLE counters ({bible_list}…): read once per batch run, so the number is the live one.
+    const counted = usesBibleCounts(b.body, b.subject, b.preheader) ? applyBibleCounts(b.body, await bibleCounts()) : { body: b.body as string, vars: {} };
     const outcome = await sendToAudience(
       run,
       "broadcast",
       b.id,
       { tag: b.audience_tag, exclude: b.exclude_tag, engaged: b.engaged_only ?? true },
-      (r) => letter({ to: r, subject: b.subject, preheader: b.preheader, body: b.body, lang: r.lang, track: { kind: "broadcast", ref: b.id } }),
+      (r) => letter({ to: r, subject: b.subject, preheader: b.preheader, body: counted.body, vars: counted.vars, lang: r.lang, track: { kind: "broadcast", ref: b.id } }),
       async (sent, failed) => {
         total = { sent: total.sent + sent, failed: total.failed + failed };
         await db.from("broadcasts").update({ sent_count: total.sent, failed_count: total.failed, updated_at: new Date().toISOString() }).eq("id", b.id);

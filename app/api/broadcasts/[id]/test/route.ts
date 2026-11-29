@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getBroadcast } from "@/lib/broadcasts";
 import { isEmail } from "@/lib/contacts";
+import { applyBibleCounts, bibleCounts, usesBibleCounts } from "@/lib/bibleCounts";
 import { sendTest } from "@/lib/outbox";
 
 export const runtime = "nodejs";
@@ -12,7 +13,8 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
   const b = await getBroadcast((await ctx.params).id);
   if (!b) return NextResponse.json({ error: "Not found." }, { status: 404 });
   try {
-    await sendTest(to.trim(), b);
+    const counted = usesBibleCounts(b.body, b.subject, b.preheader) ? applyBibleCounts(b.body, await bibleCounts()) : { body: b.body, vars: {} };
+    await sendTest(to.trim(), { ...b, body: counted.body, vars: counted.vars });
     return NextResponse.json({ ok: true });
   } catch (err) {
     return NextResponse.json({ error: String((err as Error).message ?? err).slice(0, 300) }, { status: 502 });
