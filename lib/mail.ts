@@ -205,6 +205,23 @@ function inline(s: string, href: Href): string {
 
 const BUTTON = /^\[button:\s*(.+?)\]\((https?:\/\/\S+)\)$/i;
 
+/**
+ * The newsletter's link rule ("massimo 1 cta per email molto piccolo in una
+ * sola parola", 2026-11-30): one link, its text a single word, no button.
+ * Returns what's wrong, or null. The footer isn't part of the body.
+ */
+export function ctaProblem(body: string): string | null {
+  const text = body.replace(/\r\n/g, "\n");
+  if (text.split("\n").some((l) => BUTTON.test(l.trim()))) return "No buttons: one small link of one word, like [Watch](https://…).";
+  const links = [...text.matchAll(MD_LINK)];
+  const bare = text.replace(MD_LINK, "").match(/(^|[\s(])https?:\/\/\S+/g) ?? [];
+  if (links.length + bare.length > 1) return "One link per email: keep the main one and take the others out (the PS too).";
+  if (bare.length) return "Put the link on one word, like [Watch](https://…), not the bare address.";
+  const words = links[0]?.[1].replace(/[[\]]/g, "").trim().split(/\s+/).filter(Boolean) ?? [];
+  if (words.length > 1) return `The link's text is one word ("${words[0]}"), not "${words.join(" ")}".`;
+  return null;
+}
+
 /** The editor's text as the letter's HTML body and its plain-text twin (which keeps the plain addresses). */
 export function render(text: string, href: Href = plainHref): { html: string; text: string } {
   const blocks = text.replace(/\r\n/g, "\n").trim().split(/\n{2,}/);

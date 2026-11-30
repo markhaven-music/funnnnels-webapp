@@ -62,10 +62,17 @@ twice an hour from the email cron (the IAM user `funnnnels-ses` may call
 
 ## Writing them
 
-- **One link, two at most** in broadcasts, sequences and launch emails ("if
-  they're transactional okay but in general should only be 1, 2 max",
-  2026-11-02). Receipts and the backup link carry what they need. The footer
-  doesn't count.
+- **One link, and its text is one word** in broadcasts, sales sequences and
+  launch emails (owner 2026-11-30: "massimo 1 cta per email molto piccolo in
+  una sola parola"; it replaces "1, 2 max" of 2026-11-02). Write it as
+  `[Watch](…)`, `[Get](…)`, `[Apply](…)` at the end of a sentence: no
+  button, no "Get the MIDI DRUMS BIBLE" as link text, no second link for the
+  list or another pack. Scheduling a broadcast refuses anything else
+  (`ctaProblem` in `lib/mail.ts`). Receipts, the backup link and the free
+  download emails carry what they need. The footer doesn't count.
+- **No product plugs in the PS**, above all TOP HITS ("smetti di pluggare top
+  hits nei PS nessuno lo compra", 2026-11-30). A PS may ask for a reply or
+  say what comes next, with no link.
 - Links in the text are FL Studio / Matrix green, `#00b034`, bold and
   underlined (`LINK` in `lib/mail.ts`); the footer's stay grey.
 

@@ -42,3 +42,7 @@ funnnnels' own screens follow [docs/design.md](docs/design.md): card borders the
   `{{resolve:secretsmanager:secret-id:SecretString:json-key}}` with
   `asm-exec` so the secret resolves at runtime without entering context.
 <!-- END AWS Agent Toolkit rules -->
+
+# Emails have link rules
+
+Any broadcast, sequence or launch email you write follows [docs/email.md](docs/email.md) "Writing them": one link per email, its text one word, and no product plugs in the PS (never TOP HITS).

@@ -1,4 +1,5 @@
 import { supabase } from "@/lib/supabase";
+import { ctaProblem } from "@/lib/mail";
 
 // Broadcasts: one email to a tag (or every subscribed contact), now or at a
 // time. Written in the dashboard (Broadcasts panel), sent by lib/outbox.ts.
@@ -96,6 +97,8 @@ export async function updateBroadcast(id: string, p: BroadcastPatch): Promise<Br
     const subject = p.subject ?? b.subject;
     const body = p.body ?? b.body;
     if (!subject.trim() || !body.trim()) return { error: "Write a subject and a body first." };
+    const cta = ctaProblem(body);
+    if (cta) return { error: cta };
   }
   const update: Record<string, unknown> = { updated_at: new Date().toISOString() };
   if (p.subject !== undefined) update.subject = p.subject.slice(0, 200);

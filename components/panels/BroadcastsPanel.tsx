@@ -273,7 +273,7 @@ function Editor({
           </p>
           <label className={e.label}>
             Email
-            <textarea className={e.textarea} value={f.body} disabled={locked} onChange={(ev) => set({ body: ev.target.value })} placeholder={"Hey {first_name},\n\n…\n\n[button: Get the pack](https://m.thegrind.studio/…)\n\nMark"} />
+            <textarea className={e.textarea} value={f.body} disabled={locked} onChange={(ev) => set({ body: ev.target.value })} placeholder={"Hey {first_name},\n\n…\n\n[Get](https://m.thegrind.studio/…)\n\nMark"} />
           </label>
           <FormatHelp />
 
