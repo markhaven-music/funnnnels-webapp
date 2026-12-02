@@ -1,7 +1,7 @@
 -- One small one-word link per email, no product plugs in the PS (owner
 -- 2026-11-30: "smetti di pluggare top hits nei PS ... massimo 1 cta per email
 -- molto piccolo in una sola parola"). Rule in docs/email.md "Writing them".
--- Run by hand once the owner says yes; it only touches emails not sent yet.
+-- Run on 2026-12-02 after the owner's yes ("Cut to one link"); it only touched emails not sent yet.
 
 -- Broadcasts still to go (the MIDI DRUMS BIBLE launch and the coaching draft):
 -- drop the PS link of "1,000,000", the second "Get on the list" link of the
