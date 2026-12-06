@@ -46,3 +46,7 @@ funnnnels' own screens follow [docs/design.md](docs/design.md): card borders the
 # Emails have link rules
 
 Any broadcast, sequence or launch email you write follows [docs/email.md](docs/email.md) "Writing them": one link per email, its text one word, and no product plugs in the PS (never TOP HITS).
+
+# The support agent answers support@ on its own
+
+`lib/supportAgent.ts` (route `/api/cron/support-agent`, table `support_agent`, db/support-agent.sql) replies to support@thegrind.studio by itself, with the buyer's real orders and links. Owner's rules (2026-12-06): it answers everything except refunds; a refund request gets one save attempt (fresh links, how-to), then goes to the owner (`SUPPORT_OWNER_EMAIL`) if they still want the money; disputes go to him at once. It never refunds, never promises one, never writes a link that isn't the buyer's. `SUPPORT_AGENT` = on | dry | off.

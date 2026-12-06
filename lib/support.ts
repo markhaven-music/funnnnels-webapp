@@ -415,3 +415,10 @@ export async function reply(customer: string, body: string): Promise<SupportMess
   if (error) throw error;
   return { id: saved.id, direction: "out", fromEmail: user(), fromName: FROM_NAME, toEmail: c, subject, text: body.trim(), html: cleanHtml(mail.html), sentAt: now };
 }
+
+/** A plain note from the mailbox to someone (the support agent's escalations to the owner). Not stored as a conversation. */
+export async function sendNote(to: string, subject: string, text: string): Promise<void> {
+  if (!supportConfigured()) throw new Error("Support email is not set up (SUPPORT_EMAIL_USER, SUPPORT_EMAIL_PASSWORD).");
+  const smtp = nodemailer.createTransport({ host: SMTP_HOST, port: 465, secure: true, auth: { user: user(), pass: process.env.SUPPORT_EMAIL_PASSWORD! } });
+  await smtp.sendMail({ from: { name: "Grind Studio support agent", address: user() }, to, subject, text });
+}

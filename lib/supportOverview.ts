@@ -48,7 +48,7 @@ function foreignScript(s: string): boolean {
   return latin / letters.length < 0.5;
 }
 // The new part of an email, without the quoted history under it.
-function fresh(text: string): string {
+export function fresh(text: string): string {
   // "On … wrote:" in the five languages (an iPad in Italian: "Il giorno 10 nov 2026, alle ore 15:17, … ha scritto:").
   const m = text.match(/^(On .{4,200}wrote:\s*$|(Il giorno|Il) .{4,200}ha scritto:\s*$|Le .{4,200}a écrit\s*:\s*$|El .{4,200}escribió:\s*$|Am .{4,200}schrieb.{0,120}:\s*$|-{2,} ?Original Message ?-{2,}|_{8,}|From: .+$|>.*$)/m);
   return (m && m.index && m.index > 0 ? text.slice(0, m.index) : text).trim();
