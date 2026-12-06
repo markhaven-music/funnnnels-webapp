@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabase } from "@/lib/supabase";
 import { ACCOUNT_URL, purchasesOf, type Purchase } from "@/lib/account";
 import { SHOP_HOME } from "@/lib/liveUrl";
-import { listConversations, reply, sendNote, supportConfigured } from "@/lib/support";
+import { listConversations, reply, sendNote, setDone, supportConfigured } from "@/lib/support";
 import { fresh, getOverview } from "@/lib/supportOverview";
 
 // The support agent (2026-12-06, owner: "setup an independent agent that
@@ -18,7 +18,10 @@ import { fresh, getOverview } from "@/lib/supportOverview";
 //     goes to the owner ("try to save, then ask"). It never refunds.
 //   - a chargeback threat or "this wasn't my order" goes to the owner at once.
 // Escalations are emailed to SUPPORT_OWNER_EMAIL and stay open in
-// Dashboard → Support. Spam, phishing and bounces (supportOverview's "ignore")
+// Dashboard → Support. The owner can answer by replying to that email
+// (owner, 2026-12-06: "i meant to reply to the agent"): his reply reaches
+// support@, the agent turns it into the email to the customer, sends it in
+// their thread and confirms to him (handleOwnerReplies below). Spam, phishing and bounces (supportOverview's "ignore")
 // never reach the model, so they cost nothing.
 //
 // SUPPORT_AGENT = on (answers) | dry (writes what it would send into
@@ -89,6 +92,34 @@ How to write:
 - End with: "Grind Studio Support" on its own line.
 - note_for_owner: always one or two lines in English for the owner: what they want, what you did, and for an escalation what you suggest he answers.`;
 
+type OwnerDecision = { action: "send" | "ask_owner"; reply: string; message_to_owner: string };
+
+const OWNER_SCHEMA = {
+  type: "object",
+  additionalProperties: false,
+  required: ["action", "reply", "message_to_owner"],
+  properties: {
+    action: { type: "string", enum: ["send", "ask_owner"] },
+    reply: { type: "string" },
+    message_to_owner: { type: "string" },
+  },
+} as const;
+
+const OWNER_SYSTEM = `You are the support agent of Grind Studio (support@thegrind.studio). You escalated a customer's email to the owner. The owner has now replied to you with his answer. Your job: turn his answer into the email to the customer, which goes out exactly as you write it.
+
+Rules:
+1. Carry out what the owner decided, and only that. His word is final: if he says to refund, give a price, a code, a link or a free product, say it. Never add promises, prices, codes or offers he did not give.
+2. Only use links that appear in the owner's answer or in the customer's data below. Never write any other web address.
+3. If the owner's answer is not an answer for the customer (a question to you, "wait", "ignore this", or you cannot tell what to tell the customer), set action "ask_owner", leave reply empty, and write in message_to_owner what you need from him (or "OK, I will not answer them." for ignore/wait).
+4. Otherwise action "send". message_to_owner: one short line in English saying what you sent.
+
+How to write the customer email:
+- In the customer's language (the language of their last email), even if the owner wrote in another language.
+- Short and warm, very simple words, one idea per sentence. Say "you" often. Start with their name if you have it ("Hi Jay,").
+- Plain text only: no markdown, no bold. Links on their own line.
+- Never use em dashes or en dashes. Use commas, colons or full stops.
+- End with "Grind Studio Support" on its own line.`;
+
 type Row = { message_id: string; direction: "in" | "out"; from_name: string | null; subject: string | null; text_body: string | null; sent_at: string };
 
 function abs(href: string): string {
@@ -129,6 +160,126 @@ async function decide(input: string): Promise<{ d: Decision; usage: { input: num
 
 const clean = (s: string) => s.replace(/\s*[—–]\s*/g, ", ").replace(/\*\*/g, "").trim();
 
+const ownerEmail = () => (process.env.SUPPORT_OWNER_EMAIL || "").trim().toLowerCase();
+const EMAIL_RE = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+
+/**
+ * The owner's replies to escalation emails: each one that reached support@
+ * (synced into support_messages under his address) becomes the email to that
+ * customer. The customer is found from the escalation it answers (In-Reply-To
+ * = the note's Message-ID), else from the "Customer: x" line his reply quotes,
+ * else from the subject.
+ */
+async function handleOwnerReplies(mode: AgentMode, now: number): Promise<AgentReport["handled"]> {
+  const owner = ownerEmail();
+  if (!owner) return [];
+  const db = supabase();
+  const { data: rows } = await db
+    .from("support_messages")
+    .select("message_id, subject, text_body, in_reply_to, refs, sent_at")
+    .eq("customer", owner)
+    .eq("direction", "in")
+    .gte("sent_at", new Date(now - MAX_AGE_MS).toISOString())
+    .order("sent_at", { ascending: true });
+  const out: AgentReport["handled"] = [];
+  for (const m of rows ?? []) {
+    const key = `${mode === "dry" ? "dry:" : ""}owner:${m.message_id}`;
+    const { data: seen } = await db.from("support_agent").select("id").eq("answers", key).maybeSingle();
+    if (seen) continue;
+    const { count: fails } = await db.from("support_agent").select("id", { count: "exact", head: true }).like("answers", `failed:${key.replace(/[%_\\]/g, "\\$&")}:%`);
+    if ((fails ?? 0) >= 3) continue;
+    const raw = m.text_body ?? "";
+    const answer = fresh(raw).trim();
+    const ids = [m.in_reply_to, ...(m.refs ?? "").split(/\s+/)].filter(Boolean) as string[];
+    let customer: string | null = null;
+    if (ids.length) {
+      const { data: esc } = await db.from("support_agent").select("customer").in("note_message_id", ids).order("created_at", { ascending: false }).limit(1).maybeSingle();
+      customer = esc?.customer ?? null;
+    }
+    customer ??= raw.match(new RegExp(`Customer:\\s*(${EMAIL_RE.source})`, "i"))?.[1]?.toLowerCase() ?? null;
+    customer ??= (m.subject ?? "").match(EMAIL_RE)?.[0]?.toLowerCase() ?? null;
+    if (customer === owner) customer = null;
+    const save = (r: { customer: string; action: string; reply?: string | null; note: string; usage?: { input: number; output: number } }) =>
+      db.from("support_agent").insert({
+        customer: r.customer,
+        answers: key,
+        action: mode === "dry" ? "dry" : r.action,
+        topic: "owner_answer",
+        reply: r.reply ?? null,
+        note: r.note,
+        model: r.usage ? MODEL : null,
+        input_tokens: r.usage?.input ?? null,
+        output_tokens: r.usage?.output ?? null,
+      });
+    const tell = (text: string) => (mode === "on" ? sendNote(owner, `Re: ${(m.subject ?? "").replace(/^(re:\s*)+/i, "")}`, text, m.message_id).catch(() => null) : Promise.resolve(null));
+
+    if (!customer) {
+      await tell("I could not tell which customer this answer is for. Reply to the escalation email itself, or answer from funnnnels.com, Dashboard > Support.");
+      await save({ customer: owner, action: "skipped", note: "Owner reply: customer not found." });
+      out.push({ customer: owner, action: "skipped", topic: "owner_answer" });
+      continue;
+    }
+    if (!answer) {
+      await save({ customer, action: "skipped", note: "Owner reply was empty." });
+      continue;
+    }
+
+    const { data: thread } = await db.from("support_messages").select("direction, subject, text_body, sent_at, from_name").eq("customer", customer).order("sent_at", { ascending: true }).limit(60);
+    const msgs = (thread ?? []) as Omit<Row, "message_id">[];
+    const name = [...msgs].reverse().find((x) => x.direction === "in" && x.from_name)?.from_name ?? "unknown";
+    const purchases = await purchasesOf(customer).catch(() => [] as Purchase[]);
+    const { text: links, allowed } = linksOf(purchases);
+    for (const u of answer.match(URL_RE) ?? []) allowed.add(u);
+    const input = [
+      `Customer email: ${customer}`,
+      `Customer name: ${name}`,
+      `\nTheir purchases and permanent download links:\n${links}`,
+      `\nThe conversation with the customer, oldest first:\n<emails>\n${msgs
+        .slice(-12)
+        .map((x) => `--- ${x.direction === "in" ? "CUSTOMER" : "US (support@)"} · ${x.sent_at.slice(0, 16).replace("T", " ")} UTC\n${(x.direction === "in" ? fresh(x.text_body ?? "") : x.text_body ?? "").slice(0, 3000)}`)
+        .join("\n\n")}\n</emails>`,
+      `\nThe owner's answer to you:\n<owner>\n${answer.slice(0, 4000)}\n</owner>`,
+      `\nWrite the email to the customer.`,
+    ].join("\n");
+
+    try {
+      const client = new Anthropic();
+      const res = await client.beta.messages.create({
+        model: MODEL,
+        max_tokens: 3000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        system: OWNER_SYSTEM,
+        output_config: { effort: "medium", format: { type: "json_schema", schema: OWNER_SCHEMA } },
+        messages: [{ role: "user", content: input }],
+      });
+      const d = JSON.parse(res.content.map((b) => (b.type === "text" ? b.text : "")).join("")) as OwnerDecision;
+      const usage = { input: res.usage.input_tokens, output: res.usage.output_tokens };
+      const body = clean(d.reply);
+      const badLink = (body.match(URL_RE) ?? []).find((u) => !allowed.has(u));
+      if (d.action === "ask_owner" || !body || badLink) {
+        const msg = badLink ? `I did not send it: my draft had a link that was not in your answer (${badLink}). Send me the exact link to use.` : d.message_to_owner || "I could not tell what to tell the customer.";
+        await tell(msg);
+        await save({ customer, action: "skipped", note: `Owner reply: ${msg}`, usage, reply: body || null });
+        out.push({ customer, action: mode === "dry" ? "dry:ask_owner" : "ask_owner", topic: "owner_answer" });
+        continue;
+      }
+      if (mode === "on") {
+        await reply(customer, body);
+        await setDone(owner, true).catch(() => {});
+        await tell(`Sent to ${name !== "unknown" ? `${name} <${customer}>` : customer}:\n\n${body}`);
+      }
+      await save({ customer, action: "replied", reply: body, note: `Owner's answer sent. ${d.message_to_owner}`, usage });
+      out.push({ customer, action: mode === "dry" ? "dry:send" : "replied", topic: "owner_answer" });
+    } catch (err) {
+      console.error("support agent: owner reply failed", err);
+      await db.from("support_agent").insert({ customer, answers: `failed:${key}:${Date.now()}`, action: "failed", topic: "owner_answer", note: err instanceof Error ? err.message : String(err) });
+      if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) break;
+    }
+  }
+  return out;
+}
+
 export type AgentReport = { mode: AgentMode; looked: number; handled: { customer: string; action: string; topic: string }[]; skipped?: string };
 
 export async function runSupportAgent({ budgetMs = 45_000, now = Date.now(), perRun = PER_RUN } = {}): Promise<AgentReport> {
@@ -142,11 +293,14 @@ export async function runSupportAgent({ budgetMs = 45_000, now = Date.now(), per
   const [conversations, overview] = await Promise.all([listConversations(), getOverview(now)]);
   const ignore = new Set(overview.items.filter((i) => i.priority === "ignore").map((i) => i.customer));
   const waiting = conversations
-    .filter((c) => !c.done && c.lastDirection === "in" && !ignore.has(c.customer))
+    .filter((c) => !c.done && c.lastDirection === "in" && !ignore.has(c.customer) && c.customer !== ownerEmail())
     .filter((c) => now - Date.parse(c.lastAt) >= SETTLE_MS && now - Date.parse(c.lastAt) <= MAX_AGE_MS)
     .sort((a, b) => Date.parse(a.lastAt) - Date.parse(b.lastAt));
 
-  const handled: AgentReport["handled"] = [];
+  const handled: AgentReport["handled"] = await handleOwnerReplies(mode, now).catch((err) => {
+    console.error("support agent: owner replies failed", err);
+    return [];
+  });
   let looked = 0;
   for (const c of waiting) {
     if (handled.length >= perRun || Date.now() - started > budgetMs) break;
@@ -163,7 +317,7 @@ export async function runSupportAgent({ budgetMs = 45_000, now = Date.now(), per
     const { data: past } = await db.from("support_agent").select("action, topic, note, created_at").eq("customer", c.customer).neq("action", "dry").order("created_at", { ascending: true });
     const earlier = past ?? [];
     // A dry run's row is kept under its own key, so turning the agent on still answers that email.
-    const record = (r: { action: string; topic?: string | null; reply?: string | null; note?: string | null; usage?: { input: number; output: number } }) =>
+    const record = (r: { action: string; topic?: string | null; reply?: string | null; note?: string | null; usage?: { input: number; output: number }; noteId?: string | null }) =>
       db.from("support_agent").insert({
         customer: c.customer,
         // A failure is kept under its own key too, so the next run tries again (3 times at most).
@@ -175,6 +329,7 @@ export async function runSupportAgent({ budgetMs = 45_000, now = Date.now(), per
         model: r.usage ? MODEL : null,
         input_tokens: r.usage?.input ?? null,
         output_tokens: r.usage?.output ?? null,
+        note_message_id: r.noteId ?? null,
       });
 
     // Already with the owner and he hasn't answered since: don't talk over him.
@@ -245,15 +400,19 @@ export async function runSupportAgent({ budgetMs = 45_000, now = Date.now(), per
       } else {
         const holding = body && !(body.match(URL_RE) ?? []).some((u) => !allowed.has(u)) ? body : "";
         if (holding) await reply(c.customer, holding);
-        const owner = process.env.SUPPORT_OWNER_EMAIL;
+        const owner = ownerEmail();
+        let noteId: string | null = null;
         if (owner) {
-          await sendNote(
+          noteId = await sendNote(
             owner,
-            `[Support] ${topic}: ${c.name ?? c.customer}`,
-            `${note}\n\nCustomer: ${c.customer}\nTheir last email:\n${fresh(lastIn.text_body ?? "").slice(0, 2000)}\n\n${holding ? `The agent replied:\n${holding}\n\n` : ""}Answer from funnnnels.com, Dashboard > Support.`,
-          ).catch((err) => console.error("support agent: owner note failed", err));
+            `[Support] ${topic}: ${c.name ? `${c.name} <${c.customer}>` : c.customer}`,
+            `Reply to this email with your answer (any language, a few words is enough) and I will write it to the customer and send it.\n\n${note}\n\nCustomer: ${c.customer}\nTheir last email:\n${fresh(lastIn.text_body ?? "").slice(0, 2000)}\n\n${holding ? `I replied:\n${holding}\n\n` : ""}You can also answer from funnnnels.com, Dashboard > Support.`,
+          ).catch((err) => {
+            console.error("support agent: owner note failed", err);
+            return null;
+          });
         }
-        await record({ action: "escalated", topic, reply: holding || null, note, usage });
+        await record({ action: "escalated", topic, reply: holding || null, note, usage, noteId });
       }
       handled.push({ customer: c.customer, action, topic });
     } catch (err) {

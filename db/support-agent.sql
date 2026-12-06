@@ -30,3 +30,8 @@ alter table public.support_agent enable row level security;
 --     timeout_milliseconds := 60000);
 -- $$);
 -- Undo: select cron.unschedule('funnnnels-support-agent');
+
+-- 2026-12-06: the escalation email's Message-ID, so the owner's reply to it
+-- (In-Reply-To) is tied to the customer (lib/supportAgent.ts handleOwnerReplies).
+alter table public.support_agent add column if not exists note_message_id text;
+create index if not exists support_agent_note_message_id on public.support_agent (note_message_id) where note_message_id is not null;
