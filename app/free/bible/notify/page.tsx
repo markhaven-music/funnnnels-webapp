@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { poppins } from "@/app/shop/fonts";
-import { VIDEOS } from "../[n]/videos";
+import { videos } from "../[n]/videos";
 import { CONSENT_TEXT } from "../launch";
 import Join from "./Join";
 import s from "../[n]/bible.module.css";
@@ -10,8 +10,10 @@ import s from "../[n]/bible.module.css";
 // moment, a 1-hour head start as the reason to join, email + phone with an SMS consent box, few texts.
 export const metadata: Metadata = { title: "Get in first · MIDI DRUMS BIBLE · Grind Studio", robots: { index: false } };
 
+export const revalidate = 300; // a video counts as out from its `opens` time (videos.ts)
+
 export default function Notify() {
-  const live = VIDEOS.filter((v) => v.wistiaId);
+  const live = videos().filter((v) => v.wistiaId);
   return (
     <main className={`${s.page} ${poppins.variable}`}>
       <div className={s.glow} aria-hidden />

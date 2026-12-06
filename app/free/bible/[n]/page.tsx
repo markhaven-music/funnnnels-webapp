@@ -5,7 +5,7 @@ import { supabase } from "@/lib/supabase";
 import { LAUNCH } from "../launch";
 import Comments, { type Comment } from "./Comments";
 import Countdown from "./Countdown";
-import { VIDEOS } from "./videos";
+import { VIDEOS, videos } from "./videos";
 import s from "./bible.module.css";
 
 // m.thegrind.studio/free/bible/<n>: the free launch videos of MIDI DRUMS BIBLE
@@ -26,9 +26,10 @@ export async function generateMetadata({ params }: { params: Promise<{ n: string
 
 export default async function Page({ params }: { params: Promise<{ n: string }> }) {
   const { n } = await params;
-  const v = VIDEOS.find((x) => String(x.n) === n);
+  const list = videos();
+  const v = list.find((x) => String(x.n) === n);
   if (!v) notFound();
-  const next = VIDEOS.find((x) => x.n === v.n + 1);
+  const next = list.find((x) => x.n === v.n + 1);
   const { data: comments } = v.wistiaId
     ? await supabase().from("bible_comments").select("id, name, body, created_at").eq("video", v.n).eq("hidden", false).order("created_at", { ascending: false }).limit(200)
     : { data: null };
@@ -38,7 +39,7 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
       <img className={s.logo} src="/funnels/shop/logo.webp" alt="Grind Studio" width={300} height={35} fetchPriority="high" />
 
       <ol className={s.timeline}>
-        {VIDEOS.map((x) => {
+        {list.map((x) => {
           const state = x.n === v.n ? s.now : x.wistiaId ? s.open : s.locked;
           const inner = (
             <>
