@@ -129,6 +129,7 @@ const PUBLIC = [
   // Email: Stripe's webhook, the email job (its own CRON_SECRET), unsubscribing.
   /^\/api\/webhooks\/stripe$/,
   /^\/api\/cron\/email$/,
+  /^\/api\/cron\/support-agent$/, // the support agent (lib/supportAgent.ts), same CRON_SECRET
   /^\/unsubscribe$/,
   /^\/api\/email\/unsubscribe$/,
   /^\/favicon\.ico$/,
