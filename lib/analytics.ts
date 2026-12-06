@@ -1,15 +1,8 @@
-import { BF_FROM, BF_ENDS, BF_FUNNELS } from "@/lib/blackFriday";
-import { ACCENT, PALETTES } from "@/app/(funnels)/midi-drum-kit/accentTest";
+import { BF_FUNNELS } from "@/lib/blackFriday";
 import { HL } from "@/app/(funnels)/midi-drum-kit/headlineTest";
 import { JZH } from "@/app/(funnels)/jazz-midi-pack/rhodesTest";
 import { isCurrency } from "@/lib/geo";
-import { AB as BUTTON_TEST, COLORS as BUTTON_COLORS } from "@/app/(funnels)/midi-drum-kit/abtest";
-import { PAY as PAY_TEST, PAY_COLORS, PAY_LABELS } from "@/app/(funnels)/midi-drum-kit/payTest";
-import { ORDER_STACK } from "@/app/(funnels)/midi-drum-kit/stackSwitch";
-import { LP } from "@/app/(funnels)/midi-drum-kit/landingTest";
 import { FBB_LP } from "@/app/(funnels)/famous-beats-bundle/landingTest";
-import { AB as HEADLINE_TEST, COLORS as HEADLINE_COLORS, LABELS as HEADLINE_LABELS } from "@/app/(funnels)/jazz-midi-pack/abtest";
-import { PRICE_37 } from "@/app/(funnels)/jazz-midi-pack/priceTest";
 import { POPUP_OFFER } from "@/app/(funnels)/jazz-midi-pack/offerPopup";
 import { ASTRO_FUNNEL, type Step } from "@/lib/beacon";
 import { codeFunnels, funnelLabel } from "@/lib/funnels";
@@ -901,143 +894,29 @@ type TestDef = {
   /** Variants out of the draw while the test goes on: still counted, their page tagged OFF on the card. */
   off?: string[];
 };
-const cap = (v: string) => v[0].toUpperCase() + v.slice(1);
-/** The variants' pictures (tools/test_shots.sh). */
-const SHOTS = "/funnels/dashboard/tests";
-/** The UTC day before a UTC midnight ("2026-11-14T00:00:00Z" → "2026-11-13"). */
-const dayBefore = (iso: string) => new Date(Date.parse(iso) - 86_400_000).toISOString().slice(0, 10);
-const FBB_LABELS: Record<string, string> = { "fbb-old": "Old · the Astro page", "fbb-jazz": "Jazz-style · the page since 11-10", "fbb-v3": "v3 · Jazz-style, in the Drum Kit landing's order", "fbb-cf": "ClickFunnels · the red page" };
+const FBB_LABELS: Record<string, string> = { "fbb-jazz": "Jazz-style · the page since 11-10", "fbb-v3": "v3 · Jazz-style, in the Drum Kit landing's order", "fbb-cf": "ClickFunnels · the red page" };
 const FBB_COLORS: Record<string, { from: string; to: string }> = {
-  "fbb-old": { from: "#94a3b8", to: "#64748b" },
   "fbb-jazz": { from: "#fbbf24", to: "#f59e0b" },
   "fbb-v3": { from: "#c084fc", to: "#22d3ee" },
   "fbb-cf": { from: "#f87171", to: "#dc2626" },
 };
-// 2026-11-16, "mi piace lo stile di unison audio … vorrei testare SENZA immagini": every order page's add-ons
-// get Unison Audio-style words (lib/bumpWords.ts) and lose their picture, at once. Judged by days like the
-// order page: Old = the week before, New = from its first whole day. Look at money per order (and the share
-// of orders with an add-on, in the orders table): words and pictures changed together, so it says whether
-// the pair works, not which of the two did it.
-// 2026-11-17 ("riporta gli order bump come erano prima (con le immagini)"): over, the old words and pictures
-// are back on every order page; kept here as an archive.
-/** When the Unison words and the boxes without pictures went live (UTC); they left at BUMP_TEST_ENDED. */
-const BUMP_COPY_FROM = "2026-11-16T22:45:00Z";
-const BUMP_TEST_ENDED = "2026-11-17T13:30:00Z";
-const bumpTest = (funnel: string, before: string): TestDef => ({
-  funnel,
-  name: "Order bumps: Unison words, no pictures",
-  question: "Do the add-ons in Unison Audio's words and without pictures bring in more money per order than the old boxes?",
-  where: `Order page, the tick-box add-ons · Old = our words ("YES! Add …") with the product picture, ${before} → ${BUMP_COPY_FROM.slice(0, 10)} · New = "Yes, I want the …", ONE-TIME OFFER, the usual price against today's, "Producers who get the best results take this option.", 60-day quality guarantee, no picture, ${addDays(BUMP_COPY_FROM.slice(0, 10), 1)} → 11-17 (live 11-16 ~23:45 Italy, back to the old boxes 11-17)`,
-  variants: ["before", "after"],
-  label: (v) => (v === "before" ? "Old · our words + picture" : "New · Unison words, no picture"),
-  color: (v) => (v === "before" ? { from: "#94a3b8", to: "#64748b" } : { from: "#f472b6", to: "#db2777" }),
-  ended: { at: BUMP_TEST_ENDED, kept: "before" },
-  windows: {
-    before: { from: `${before}T00:00:00Z`, until: BUMP_COPY_FROM, days: [before, BUMP_COPY_FROM.slice(0, 10)] },
-    after: { from: BUMP_COPY_FROM, until: BUMP_TEST_ENDED, days: [addDays(BUMP_COPY_FROM.slice(0, 10), 1), BUMP_TEST_ENDED.slice(0, 10)] },
-  },
-});
-// 2026-11-24, Black Friday (lib/blackFriday.ts): every front-end at €9.99 / $9.99 with a clock, against the
-// 7 days before. Judged by days like the bump test: visitors → orders and money per visitor, old price vs €9.99.
-const bfTest = (funnel: string, regular: number): TestDef => ({
-  funnel,
-  name: "Black Friday €9.99",
-  question: `Does €9.99 with a Black Friday clock sell more (and make more per visitor) than €${regular}?`,
-  where: `Main product price, landing and order page · Before = €${regular}, ${addDays(BF_FROM.slice(0, 10), -7)} → ${BF_FROM.slice(0, 10)} · Black Friday = €9.99 + red bar with a clock, from ${BF_FROM.slice(0, 10)} to ${BF_ENDS.slice(0, 10)} (23:59 Italy)`,
-  variants: ["before", "after"],
-  label: (v) => (v === "before" ? `Before · €${regular}` : "Black Friday · €9.99 + clock"),
-  color: (v) => (v === "before" ? { from: "#94a3b8", to: "#64748b" } : { from: "#f87171", to: "#dc2626" }),
-  windows: {
-    before: { from: `${addDays(BF_FROM.slice(0, 10), -7)}T00:00:00Z`, until: BF_FROM, days: [addDays(BF_FROM.slice(0, 10), -7), addDays(BF_FROM.slice(0, 10), -1)] },
-    after: { from: BF_FROM, until: null, days: [BF_FROM.slice(0, 10), null] },
-  },
-});
+// 2026-12-06 ("pulisci A/B test che sono chiusi o varianti off"): only the tests still running are here. Gone with
+// their cards: Black Friday €9.99 (Drum Kit, Jazz; its own numbers stay in dashboard → Black Friday), Order bumps:
+// Unison words (Drum Kit, Jazz), Button colour, Landing: old vs new, Accent colour and the Jazz Headline (all ended),
+// and the Drum Kit headline's B, C and D (off since 11-20). Their definitions are in git history; the visits and
+// orders still carry their letters in the database.
 export const TESTS: TestDef[] = [
-  ...Object.entries(BF_FUNNELS).map(([f, r]) => bfTest(f, r)),
-  bumpTest("midi-drum-kit", "2026-11-09"),
-  bumpTest("jazz-midi-pack", "2026-11-09"),
-  {
-    funnel: "midi-drum-kit",
-    // The button colour, on the landing and order page since 10-20. Out of this
-    // list 11-06 → 11-09 by mistake (never asked): the colours kept showing, but
-    // orders and order-page visits carried step 2's letter instead, so the
-    // colour of those buyers is lost. Back 11-09 ("voglio vedere i risultati come
-    // prima"): the variant field is the colour again everywhere; step 2 is
-    // judged by its days, so it needs no letter.
-    name: "Button colour",
-    question: "Which colour of the buy button sells more: green, yellow or orange?",
-    shots: { green: `${SHOTS}/button-green.webp`, yellow: `${SHOTS}/button-yellow.webp`, orange: `${SHOTS}/button-orange.webp` },
-    where: "Landing and order page, every language · orders paid 11-06 → 11-09 have no colour (not counted)",
-    variants: BUTTON_TEST.variants,
-    // 2026-11-12 ("l'arancione sta vincendo", and it made the most money): over, orange on every
-    // button; the letter the visits and orders carry is the landing test's from then on.
-    ended: { at: LP.from, kept: "orange" },
-    label: cap,
-    color: (v) => BUTTON_COLORS[v as keyof typeof BUTTON_COLORS],
-  },
-  {
-    funnel: "midi-drum-kit",
-    // 2026-11-12, "voglio fare un AB pulito tra vecchio funnel e nuovo senza cambiare URL": the old
-    // landing against a new one (midi-drum-kit/landingTest.ts, landingNew.ts), 50/50 at the same
-    // address, English and Italian, the same order page after both. Counted by letter, to the sale.
-    // Same day, ~45 minutes in: the new page got the player earlier with all 11 folders, the folders as
-    // a short list and the bonuses rebuilt like the Jazz page's ("put the player earlier in the page",
-    // "i want them to audition the bonuses, just like MIDI Jazz Pack"); the test goes on, its first
-    // minutes are of the first version. Each later change of the new page is in `where`, with its time.
-    name: "Landing: old vs new",
-    question: "Does the new landing (new box pictures, Jazz-size headlines, a player with the kit's real MIDI files) sell more than the old one?",
-    shots: { "lp-old": `${SHOTS}/landing-old.webp`, "lp-new": `${SHOTS}/landing-new-4.webp` },
-    live: { "lp-new": "https://m.thegrind.studio/en/midi-drum-kit?lp=new&preview=1" },
-    where: "Landing, English and Italian (French, Spanish and German keep the old page, not counted) · half the visitors on each page at the same address, each kept on theirs · the same Jazz-style order page after both · New = the boxes redone (kit and 11 folders), headlines the size of the Jazz page's, a player right after the hero with every file of the kit's 11 folders (a single part plays over a simple beat), the ten folder panels as one short list, the bonuses like the Jazz page's with files, clips and pads to play; since 11-12 ~17:00 Italy also one page background with dark cards, one accent (the button's orange: highlighted words, player, video) and the bonus boxes redone in the Jazz bonuses' style; since 11-12 ~18:30 Italy the hero, the buttons, a comparison chart, the summary before the checkout, the reviews, a license card, the last section and the footer are built like the Jazz page's, and the player shows every file as a small picture with a choice of beat and tempo; since 11-12 ~19:00 Italy the comparison chart has the kit's column first, the folders are cards with their moving examples again, the folder tree, the questions (13 of them) and the guarantee are rebuilt, the license card comes right after the folders, every button is the same key with no card logos under it, and a “No bounce vs bounce” switch lets the visitor hear what bounce is; since 11-12 ~19:15 Italy the order page after both pages is drawn with the Jazz order page's own styles (the same checkout in both steps, the same font sizes and column widths, no card logos); since 11-12 ~20:45 Italy every buyer downloads the kit with 10,296 MIDI files (the 1,040 patterns plus their key versions and combinations) and the new landing and the order page say 10,296, while the old landing still says 1050; since 11-12 ~21:45 Italy the new landing in English plays a new video (the cold-traffic VSL that opens on “no bounce vs bounce”: 3:37 first, from ~23:00 Italy a 6:24 version in the Jazz video's style; the same hour the page's switch got the same two beats: a plain beat with a syncopated second kick against Complete Beat 13); since 11-12 ~23:30 Italy both landings' page title says 10,296 (it said 1050) and the order page has no “Secure Payments” block; since 11-12 20:38 Italy there is no split: every English and Italian visitor gets the new page, judged against the old page's 7 days before the test; since 11-12 ~22:15 Italy the new page's hero has its own words in the Jazz hero's shape (no “Used in Billboard Charts”), Wistia's player with its progress bar in place of the still, and a lighter orange; since 11-12 ~23:30 Italy the player has a metronome and lets the visitor mute or change each drum's sound, the bonuses show 6 Famous Beats, 6 grooves (a Heavy Drunk one first), 8 Beat Starters, 6 hooks and 24 pads, the old landing and the Italian pages keep theirs · until 11-12 ~16:20 Italy the new page had the player after “What's inside” with 155 files and the old folder and bonus panels",
-    variants: LP.variants,
-    label: (v) => (v === "lp-old" ? "Old · its last 7 days before the test" : "New · built like the Jazz page, with the player · from 11-13, its first whole day with everyone"),
-    // 2026-11-12 19:38 UTC, "lets not do A/B at the same time, we have data for previous pages": the split ended
-    // after ~6 hours (LP.live), everyone gets the new page. Judged by days like step 2: Old = the old page's last 7
-    // whole UTC days alone (11-05 → 11-11; the order page was the old one then, the Jazz-style one came 11-12 00:27
-    // Italy), New = from 11-13 00:00 UTC, its first whole day, orders and visits alike. The whole of 11-12 (6 hours
-    // of split, then ~4 hours of the new page alone) is in neither column: until 2026-11-13 New's orders started at
-    // LP.liveFrom while its visits started 11-13 ("aggiusta allora"), so the 11-12 21:08 order had no visits beside it.
-    // Over when the accent colour test started (its New column stops there); 2026-11-19 moved to the ended tests ("Sì, procedi").
-    ended: { at: ACCENT.from, kept: "lp-new" },
-    windows: {
-      "lp-old": { from: "2026-11-05T00:00:00Z", until: "2026-11-12T00:00:00Z", days: ["2026-11-05", "2026-11-11"] },
-      // until the accent colour test: from then on the new page is green, red or yellow, not orange (below)
-      "lp-new": { from: "2026-11-13T00:00:00Z", until: ACCENT.from, days: ["2026-11-13", ACCENT.from.slice(0, 10)] },
-    },
-    color: (v) => (v === "lp-old" ? { from: "#94a3b8", to: "#64748b" } : { from: "#c084fc", to: "#22d3ee" }),
-  },
-  {
-    funnel: "midi-drum-kit",
-    // 2026-11-17, "facciamo un ABC test voglio provare altri colori accent: Verde (stile FL Studio piano roll),
-    // Rosso, Giallo": the new landing and the order page in one of three accent colours, a third of the English and
-    // Italian visitors each, kept per visitor (midi-drum-kit/accentTest.ts). Counted by letter, to the sale. Orange,
-    // the colour before, is the landing test's New column (its days until this test).
-    name: "Accent colour",
-    question: "Which accent colour on the MIDI Drum Kit landing and order page sells more: FL Studio green, red or yellow?",
-    where: `Landing (the new page, English and Italian) and order page · everything that was orange (highlighted words, buttons, player, seal, video player, pay bar) in the visitor's colour, kept on return visits · since ${ACCENT.from.slice(0, 16).replace("T", " ")} UTC · orange before it: see "Landing: old vs new", New`,
-    variants: ACCENT.variants,
-    // 2026-11-19, "facciamo vincere il verde": over, green kept for everyone.
-    ended: { at: ACCENT.ended, kept: "ac-green" },
-    live: Object.fromEntries(ACCENT.variants.map((v) => [v, `https://m.thegrind.studio/en/midi-drum-kit?ac=${v.slice(3)}&preview=1`])),
-    label: (v) => ({ "ac-green": "Green · FL Studio piano roll", "ac-red": "Red", "ac-yellow": "Yellow · off since 11-19" })[v] ?? v,
-    color: (v) => {
-      const p = PALETTES[v.slice(3) as keyof typeof PALETTES];
-      return p ? { from: p.g1, to: p.g2 } : { from: "#94a3b8", to: "#64748b" };
-    },
-  },
   {
     funnel: "midi-drum-kit",
     // 2026-11-19, "ok testiamo AB e poi voglio una piu emotiva e una che segue le regole del D2C": only the hero's
-    // headline (then "facciamo ABCD"), a quarter of the English and Italian visitors each, kept per visitor (midi-drum-kit/headlineTest.ts).
+    // headline, kept per visitor (midi-drum-kit/headlineTest.ts). Since 11-20 ("metti solo A vs E") A against E, half each.
     name: "Headline",
-    question: "Which of four headlines on the MIDI Drum Kit landing sells more: stiff vs bounce, relief, plain words (IQ 75) or the owner's Make Beats Like The Charts? Since 11-20 also E, the headline from before the test.",
-    where: `Landing (the new page, English and Italian), the hero's headline only · everything else the same, green · since ${HL.from.slice(0, 16).replace("T", " ")} UTC · before it: "Stop Programming Drums Hit By Hit…" (see "Accent colour", Green)`,
+    question: "Which headline on the MIDI Drum Kit landing sells more: A, stiff vs bounce, or E, the headline from before the test?",
+    where: `Landing (the new page, English and Italian), the hero's headline only · everything else the same, green · since ${HL.from.slice(0, 16).replace("T", " ")} UTC (E since ${HL.progFrom.slice(0, 16).replace("T", " ")} UTC)`,
     variants: HL.variants,
     live: Object.fromEntries(HL.variants.map((v) => [v, `https://m.thegrind.studio/en/midi-drum-kit?hl=${v.slice(3)}&preview=1`])),
-    // 2026-11-20, "metti solo A vs E": B, C and D out of the draw.
-    off: ["hl-relief", "hl-simple", "hl-charts"],
-    label: (v) => ({ "hl-stiff": "A · Stiff vs bounce", "hl-relief": "B · Stop fighting the piano roll · off since 11-20", "hl-simple": "C · Plain words (IQ 75) · off since 11-20", "hl-charts": "D · Make beats like the charts · off since 11-20", "hl-prog": "E · Before the test: Stop programming drums hit by hit · since 11-20" })[v] ?? v,
-    color: (v) => ({ "hl-stiff": { from: "#fb923c", to: "#ef4444" }, "hl-relief": { from: "#fde047", to: "#eab308" }, "hl-simple": { from: "#f472b6", to: "#a855f7" }, "hl-prog": { from: "#94a3b8", to: "#64748b" } } as Record<string, { from: string; to: string }>)[v] ?? { from: "#38bdf8", to: "#22c55e" },
+    label: (v) => ({ "hl-stiff": "A · Stiff vs bounce", "hl-prog": "E · Before the test: Stop programming drums hit by hit · since 11-20" })[v] ?? v,
+    color: (v) => (v === "hl-stiff" ? { from: "#fb923c", to: "#ef4444" } : { from: "#94a3b8", to: "#64748b" }),
   },
   {
     funnel: "famous-beats-bundle",
@@ -1047,23 +926,10 @@ export const TESTS: TestDef[] = [
     name: "Landing",
     question: "Which Famous Beats landing sells more?",
     live: Object.fromEntries(FBB_LP.variants.map((v) => [v, `https://m.thegrind.studio/famous-beats-bundle?lp=${v.slice(4)}&preview=1`])),
-    where: "Landing, English · the visitors split evenly at the same address, each kept on their page · the same order page after each · Old = the page cloned from the Astro site, live 11-03 → 11-10 · Jazz-style = the page built like the Jazz MIDI Pack's, the only one 11-10 → 11-15 · v3 = the Jazz-style page's sections in the new MIDI Drum Kit landing's order: the player right after the hero, the producers' quotes after the product, the bonuses and the offer before the steps and the chart (in the split since 11-15 evening, ~2 hours after the other two) · ClickFunnels = its red Famous Beats page as a landing (the Drum Kit's upsell page, upsell words and No links out), in the split since 11-15 ~18:00 UTC; from then on new visitors draw Jazz-style, v3 or ClickFunnels, Old keeps only those who had it",
-    // Old out of the test 2026-11-19 (no new visitors since 11-15, 0 counted): the three pages in the draw.
+    where: "Landing, English · the visitors split evenly at the same address, each kept on their page · the same order page after each · Jazz-style = the page built like the Jazz MIDI Pack's · v3 = the Jazz-style page's sections in the new MIDI Drum Kit landing's order: the player right after the hero, the producers' quotes after the product, the bonuses and the offer before the steps and the chart (in the split since 11-15 evening) · ClickFunnels = its red Famous Beats page as a landing (the Drum Kit's upsell page, upsell words and No links out), in the split since 11-15 ~18:00 UTC",
     variants: [...FBB_LP.split],
     label: (v) => FBB_LABELS[v] ?? v,
     color: (v) => FBB_COLORS[v] ?? { from: "#94a3b8", to: "#64748b" },
-  },
-  {
-    funnel: "jazz-midi-pack",
-    name: "Headline",
-    question: "Which hero headline on the Jazz landing sells more?",
-    where: "The landing's hero headline; the order page kept the visitor's variant",
-    variants: HEADLINE_TEST.variants,
-    // "D vince chiudi ma tieni i test in archivio per eventuali confronti" (2026-11-10):
-    // the pages show D to everyone and send no letter any more.
-    ended: { at: "2026-11-10T23:59:59Z", kept: "d" },
-    label: (v) => HEADLINE_LABELS[v as keyof typeof HEADLINE_LABELS],
-    color: (v) => HEADLINE_COLORS[v as keyof typeof HEADLINE_COLORS],
   },
   {
     funnel: "jazz-midi-pack",
