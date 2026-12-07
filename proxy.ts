@@ -9,6 +9,7 @@ import { FBB_LP, isFbbLp, type FbbLp } from "@/app/(funnels)/famous-beats-bundle
 import { isLive } from "@/app/blog/schedule";
 import { CF_PATHS as FREE_PAGES, CF_REDIRECTS as FREE_REDIRECTS } from "@/app/free/packs";
 import { BF, bfLive } from "@/lib/blackFriday";
+import { dealByCode } from "@/lib/personalDeals";
 
 // funnnnels.com is the dashboard, behind ADMIN_PASSWORD. Funnels are public
 // but live on their brand's domain: m.thegrind.studio forwards /jazz-midi-pack
@@ -251,6 +252,18 @@ export function proxy(request: NextRequest) {
     const country = visitorCountry(request.headers, request.nextUrl.searchParams.get("country"));
     const url = request.nextUrl.clone();
     url.pathname = `/shop/${currencyFor(country)}${shop}`;
+    const res = NextResponse.rewrite(url);
+    res.cookies.set(COUNTRY_COOKIE, country, { path: "/", sameSite: "lax" });
+    return res;
+  }
+
+  // A personal-price link (lib/personalDeals.ts): /<funnel>/order/<code>, the order page at that buyer's price, per currency.
+  const dealPath = pathname.match(/^\/([a-z0-9-]+)\/order\/(pd-[a-z0-9-]+)\/?$/);
+  const deal = dealPath ? dealByCode(dealPath[2]) : undefined;
+  if (dealPath && deal && deal.funnel === dealPath[1]) {
+    const country = visitorCountry(request.headers, request.nextUrl.searchParams.get("country"));
+    const url = request.nextUrl.clone();
+    url.pathname = `/${deal.funnel}/order/${currencyFor(country, true)}/${deal.code}`;
     const res = NextResponse.rewrite(url);
     res.cookies.set(COUNTRY_COOKIE, country, { path: "/", sameSite: "lax" });
     return res;

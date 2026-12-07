@@ -7,6 +7,7 @@ import { currencyFor, visitorCountry } from "@/lib/geo";
 import { PAYPAL_LOCALE, PayPalError, paypal, paypalConfigured, paypalValue, returnOrigin, vaultAttributes, type PayPalOrder } from "@/lib/paypal";
 import { cleanVariant } from "@/app/(funnels)/midi-drum-kit/abtest";
 import { withBlackFriday } from "@/lib/blackFriday";
+import { withPersonalDeal } from "@/lib/personalDealCheck";
 import { cleanVisitorId } from "@/lib/neoIds";
 import { buyerDevice } from "@/lib/buyerDevice";
 import { notePayPalOrder } from "@/lib/orders";
@@ -40,6 +41,9 @@ export async function POST(req: Request) {
   if (!isEmail(email)) {
     return NextResponse.json({ error: "Please enter a valid email." }, { status: 400 });
   }
+  // A personal price (lib/personalDeals.ts): only for its funnel, its buyer's email, until its date.
+  const deal = withPersonalDeal(f, cleanVariant(body.variant), email, now);
+  if (deal.error) return NextResponse.json({ error: deal.error }, { status: 403 });
   const bumps = pickedBumps(f, body);
   // MIDI DRUMS BIBLE: the launch hours, the list's head start and the 10 Collector Boxes (lib/bibleGate.ts).
   if (f.slug === bible.slug) {
@@ -56,7 +60,7 @@ export async function POST(req: Request) {
   const origin = returnOrigin(body.origin);
   // The buyer's language, for the pages PayPal sends them back to and its own page.
   const pages = checkoutPages(f, body.lang);
-  const amount = orderAmount(f, currency, bumps, now);
+  const amount = orderAmount(deal.f, currency, bumps, now);
   if (typeof body.expected === "number" && Math.round(body.expected * 100) !== amount) {
     return NextResponse.json(
       { error: `The price just changed: it's now ${money(amount / 100, currency)}. Check the total and pay again.`, amount: amount / 100 },

@@ -7,6 +7,7 @@ import { currencyFor, visitorCountry } from "@/lib/geo";
 import { stripe, stripeConfigured } from "@/lib/stripe";
 import { cleanVariant } from "@/app/(funnels)/midi-drum-kit/abtest";
 import { withBlackFriday } from "@/lib/blackFriday";
+import { withPersonalDeal } from "@/lib/personalDealCheck";
 import { cleanVisitorId } from "@/lib/neoIds";
 import { buyerDevice } from "@/lib/buyerDevice";
 import { EARLY_COOKIE, bibleCheckoutError } from "@/lib/bibleGate";
@@ -38,6 +39,9 @@ export async function POST(req: Request) {
   if (!isEmail(email)) {
     return NextResponse.json({ error: "Please enter a valid email." }, { status: 400 });
   }
+  // A personal price (lib/personalDeals.ts): only for its funnel, its buyer's email, until its date.
+  const deal = withPersonalDeal(f, cleanVariant(body.variant), email, now);
+  if (deal.error) return NextResponse.json({ error: deal.error }, { status: 403 });
   const bumps = pickedBumps(f, body);
   // MIDI DRUMS BIBLE: the launch hours, the list's head start and the 10 Collector Boxes (lib/bibleGate.ts).
   if (f.slug === bible.slug) {
@@ -59,7 +63,7 @@ export async function POST(req: Request) {
     .filter(Boolean)
     .join(" ")
     .slice(0, 80);
-  const amount = orderAmount(f, currency, bumps, now);
+  const amount = orderAmount(deal.f, currency, bumps, now);
   // The page showed a total; if the price changed since (the early-bird just
   // ended), say so instead of charging something the buyer didn't see.
   if (typeof body.expected === "number" && Math.round(body.expected * 100) !== amount) {
