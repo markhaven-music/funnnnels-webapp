@@ -215,7 +215,7 @@ export type LegacyOrder = {
   at: string | null;
 };
 
-export type Thread = { customer: string; done: boolean; messages: SupportMessage[]; orders: OrderRow[]; legacy: LegacyOrder[]; card: CustomerCard | null };
+export type Thread = { customer: string; done: boolean; /** A reply written for the owner to look over and send (support_threads.draft). */ draft: string | null; messages: SupportMessage[]; orders: OrderRow[]; legacy: LegacyOrder[]; card: CustomerCard | null };
 
 async function legacyOrders(email: string): Promise<LegacyOrder[]> {
   const db = supabase();
@@ -258,7 +258,7 @@ export async function getThread(customer: string): Promise<Thread> {
   const c = customer.toLowerCase();
   const [{ data, error }, { data: thread }, orders, legacy] = await Promise.all([
     db.from("support_messages").select("*").eq("customer", c).order("sent_at", { ascending: true }).limit(200),
-    db.from("support_threads").select("done_at").eq("customer", c).maybeSingle(),
+    db.from("support_threads").select("done_at, draft").eq("customer", c).maybeSingle(),
     ordersByEmail(c).catch(() => []),
     legacyOrders(c).catch((err) => {
       console.error("support: purchases before funnnnels", err);
@@ -279,6 +279,7 @@ export async function getThread(customer: string): Promise<Thread> {
   return {
     customer: c,
     done,
+    draft: thread?.draft ?? null,
     orders,
     legacy,
     card,
@@ -372,6 +373,8 @@ export async function reply(customer: string, body: string): Promise<SupportMess
 
   const smtp = nodemailer.createTransport({ host: SMTP_HOST, port: 465, secure: true, auth: { user: user(), pass: process.env.SUPPORT_EMAIL_PASSWORD! } });
   await smtp.sendMail({ envelope: { from: user(), to: c }, raw });
+  // Sent: a draft waiting in the reply box is done with.
+  await db.from("support_threads").update({ draft: null }).eq("customer", c).then(({ error }) => error && console.error("support: couldn't clear the draft", error));
 
   // Saved to the mailbox's Sent folder, so the webmail shows it too. A
   // failure here doesn't undo the send.

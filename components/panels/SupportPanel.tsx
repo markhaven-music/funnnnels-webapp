@@ -149,7 +149,12 @@ export function SupportPanel({ onUnread }: { onUnread?: (n: number) => void }) {
       setDraft("");
       setSendError("");
       const r = await fetch(`/api/support/thread?c=${encodeURIComponent(customer)}`, { cache: "no-store" });
-      if (r.ok) setThread((await r.json()) as Thread);
+      if (r.ok) {
+        const t = (await r.json()) as Thread;
+        setThread(t);
+        // A reply prepared for this conversation (support_threads.draft) waits in the box, unsent.
+        if (t.draft) setDraft((d) => d || t.draft || "");
+      }
       setList((l) => l.map((c) => (c.customer === customer ? { ...c, unread: 0 } : c)));
     },
     [],

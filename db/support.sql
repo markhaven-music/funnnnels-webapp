@@ -62,3 +62,7 @@ create table public.support_overview (
   generated_at timestamptz not null default now()
 );
 alter table public.support_overview enable row level security;
+
+-- 2026-12-07 (migration "support_threads_draft"): a reply prepared for the owner, shown in the
+-- conversation's reply box until it is sent (lib/support.ts getThread, reply clears it).
+alter table public.support_threads add column if not exists draft text;
