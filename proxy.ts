@@ -153,9 +153,10 @@ export function proxy(request: NextRequest) {
   // download falls back to the main pack and a Vol. 2 link answers 403 (a
   // buyer's quoted reply showed &amp; in our links, 2026-12-08). Same path,
   // the query repaired; a relative Location keeps the brand domain.
-  const search = request.nextUrl.search;
-  if (search.includes("&amp;")) {
-    return new NextResponse(null, { status: 308, headers: { location: pathname + search.replaceAll("&amp;", "&") } });
+  // Read from the raw URL: nextUrl re-serializes the query and turns the ; into %3B.
+  const search = new URL(request.url).search;
+  if (/&amp(;|%3B)/i.test(search)) {
+    return new NextResponse(null, { status: 308, headers: { location: pathname + search.replace(/&amp(;|%3B)/gi, "&") } });
   }
 
   const moved = OLD_PATHS[pathname.replace(/\/$/, "")];
