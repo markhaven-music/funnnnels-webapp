@@ -37,7 +37,8 @@ async function entries(): Promise<Entry[]> {
 async function check(e: Entry): Promise<{ ok: boolean; status: number; bytes: number | null }> {
   const link = e.store === "r2" ? (r2Configured() ? presignedDownload(e.path, e.path.split("/").pop() ?? "x.zip") : null) : await signedDownload(e.path);
   if (!link) return { ok: false, status: 0, bytes: null };
-  const res = await fetch(link, { headers: { range: "bytes=0-0" }, cache: "no-store" }).catch(() => null);
+  // A storage that doesn't answer in 15 s counts as missing, so one file can't hang the whole check.
+  const res = await fetch(link, { headers: { range: "bytes=0-0" }, cache: "no-store", signal: AbortSignal.timeout(15_000) }).catch(() => null);
   await res?.body?.cancel().catch(() => {});
   const total = res?.headers.get("content-range")?.split("/")[1];
   return { ok: !!res && (res.status === 206 || res.status === 200), status: res?.status ?? 0, bytes: total ? Number(total) : null };
