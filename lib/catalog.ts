@@ -157,12 +157,35 @@ export async function fileFor(funnel: string, key: string, fallback?: StoredFile
   return fallback ?? null;
 }
 
-/** The answer to a paid download: a short-lived link to the zip, or the zip itself when it ships with the deployment. */
+// Zips up to this size come from our own domain instead of a redirect to R2's
+// address (<account>.r2.cloudflarestorage.com). 2026-12-08: a buyer got
+// ERR_CONNECTION_RESET on every R2 link for days, and the owner couldn't
+// download either, while the same links worked from our servers: that address
+// is blocked on some networks and security software. The big bonuses (~1 GB)
+// still redirect, so a function never streams a gigabyte.
+const STREAM_MAX_BYTES = 64 * 1024 * 1024;
+
+/** The answer to a paid download: the zip itself (shipped with the deployment, or a small one from R2), else a short-lived link to it. */
 export async function deliver(file: StoredFile): Promise<Response | null> {
   const name = zipOf(file.path);
   if (file.store === "r2") {
     if (!r2Configured()) return null;
-    return new Response(null, { status: 303, headers: { location: presignedDownload(file.path, name), "cache-control": "private, no-store" } });
+    const link = presignedDownload(file.path, name);
+    const redirect = () => new Response(null, { status: 303, headers: { location: link, "cache-control": "private, no-store" } });
+    const res = await fetch(link, { cache: "no-store" }).catch(() => null);
+    const size = Number(res?.headers.get("content-length"));
+    if (!res?.ok || !res.body || !Number.isFinite(size) || size > STREAM_MAX_BYTES) {
+      await res?.body?.cancel().catch(() => {});
+      return redirect();
+    }
+    return new Response(res.body, {
+      headers: {
+        "content-type": "application/zip",
+        "content-length": String(size),
+        "content-disposition": `attachment; filename="${name.replace(/"/g, "")}"`,
+        "cache-control": "private, no-store",
+      },
+    });
   }
   if (file.store === "supabase") {
     const link = await signedDownload(file.path);

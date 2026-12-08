@@ -148,6 +148,16 @@ const OLD_PATHS: Record<string, string> = {
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
+  // Some mail clients open a link with the HTML entity still in it
+  // (…/download?order=pi_…&amp;file=vol2): `file` then reads as "amp;file", the
+  // download falls back to the main pack and a Vol. 2 link answers 403 (a
+  // buyer's quoted reply showed &amp; in our links, 2026-12-08). Same path,
+  // the query repaired; a relative Location keeps the brand domain.
+  const search = request.nextUrl.search;
+  if (search.includes("&amp;")) {
+    return new NextResponse(null, { status: 308, headers: { location: pathname + search.replaceAll("&amp;", "&") } });
+  }
+
   const moved = OLD_PATHS[pathname.replace(/\/$/, "")];
   if (moved) {
     const url = request.nextUrl.clone();
