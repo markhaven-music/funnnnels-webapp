@@ -215,6 +215,25 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
 
       <section className={`${s.section} ${s.lazy}`}>
         <div className={s.narrow}>
+          <h2 className={s.h2}>
+            <Rich text={w.bonuses.title} />
+          </h2>
+          <p className={s.lead}>{w.bonuses.sub}</p>
+          <ul className={b.bonuses}>
+            {w.bonuses.items.map(([n, name, text, value]) => (
+              <li key={n}>
+                <small>{n}</small>
+                <b>{name}</b>
+                <span>{text}</span>
+                {value && <em>{fill(w.bonuses.value, { price: value })}</em>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className={`${s.band} ${s.lazy}`}>
+        <div className={s.narrow}>
           <h2 className={`${s.h2} ${s.center}`}>{w.offer.title}</h2>
           <ul className={b.offer}>
             {w.offer.items.map(([name, text]) => (
@@ -234,7 +253,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${s.band} ${s.lazy}`}>
+      <section className={`${s.section} ${s.lazy}`}>
         <div className={s.narrow}>
           <div className={s.promise}>
             <div className={s.sealRow}>
@@ -253,7 +272,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${s.section} ${s.lazy}`}>
+      <section className={`${s.band} ${s.lazy}`}>
         <div className={s.narrow}>
           <h2 className={s.h2}>{w.faq.title}</h2>
           <div className={s.faq}>

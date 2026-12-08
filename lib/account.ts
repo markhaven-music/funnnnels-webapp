@@ -155,7 +155,7 @@ const SHELVES: Record<string, Shelf> = {
   },
   [bible.slug]: {
     product: bible.product,
-    labels: { pack: bible.product, box: "Collector Box (shipped)" },
+    labels: { pack: bible.product, box: "Collector Box (shipped)", ...bible.fileNames },
     unlocked: bibleUnlocked,
     cover: () => "/funnels/midi-drums-bible/box.svg",
     download: (o, file) => `/${bible.slug}/download?order=${o.id}&file=${file}`,

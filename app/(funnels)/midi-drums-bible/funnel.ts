@@ -41,9 +41,24 @@ export const funnel = {
   // Paid zip in Cloudflare R2 (lib/r2.ts). NOT UPLOADED YET: it must be there before December 21.
   files: {
     pack: "midi-drums-bible/MIDI DRUMS BIBLE.zip",
+    // The launch bonuses #1-#5 (owner 2026-12-08, "Sì, i 5 pack + ORACLE", Cymatics' numbered bonus stack):
+    // the same zips the other funnels sell or give. #6 is ORACLE, inside the pack.
+    "famous-beats": "shared/Famous Beats Bundle (320 MIDI Beats).zip",
+    "swing-grooves": "jazz-midi-pack/Drunk Swing Grooves.zip",
+    expansions: "midi-drum-kit/EXPLORER Expansions (House, Lofi, Afrobeat).zip",
+    "drum-loops": "jazz-midi-pack/Drum Loops for Songwriting.zip",
+    "chord-bible": "jazz-midi-pack/The Chord Progressions Bible.zip",
   },
-  includes: {} as Record<string, readonly string[]>,
-  fileNames: {} as Record<string, string>,
+  // The pack brings its 5 bonus zips. The emails say the bonuses are for the launch week only
+  // (they end Dec 28 05:00 UTC with the box): take them out of `includes` once the launch week is over.
+  includes: { pack: ["famous-beats", "swing-grooves", "expansions", "drum-loops", "chord-bible"] } as Record<string, readonly string[]>,
+  fileNames: {
+    "famous-beats": "Bonus #1: Famous Beats Bundle (320 MIDI Beats)",
+    "swing-grooves": "Bonus #2: Drunk Swing Grooves",
+    expansions: "Bonus #3: EXPLORER Expansions (House, Lofi, Afrobeat)",
+    "drum-loops": "Bonus #4: Drum Loops for Songwriting",
+    "chord-bible": "Bonus #5: The Chord Progressions Bible",
+  } as Record<string, string>,
   // No upsells: one big offer.
   offers: [] as readonly { id: string; path: string; name: string; price: { eur: number; usd: number } }[],
   checkout: {
@@ -54,5 +69,5 @@ export const funnel = {
   },
 } as const;
 
-/** An order's files: the box is shipped, so only the pack downloads. */
-export const unlocked = (items: readonly string[]) => [...new Set(items.filter((i) => i !== "box"))];
+/** An order's files: the box is shipped, so the pack and its bonuses download. */
+export const unlocked = (items: readonly string[]) => [...new Set(items.filter((i) => i !== "box").flatMap((i) => [i, ...(funnel.includes[i] ?? [])]))];
