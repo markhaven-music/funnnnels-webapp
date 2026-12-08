@@ -161,9 +161,10 @@ export async function fileFor(funnel: string, key: string, fallback?: StoredFile
 // address (<account>.r2.cloudflarestorage.com). 2026-12-08: a buyer got
 // ERR_CONNECTION_RESET on every R2 link for days, and the owner couldn't
 // download either, while the same links worked from our servers: that address
-// is blocked on some networks and security software. The big bonuses (~1 GB)
-// still redirect, so a function never streams a gigabyte.
-const STREAM_MAX_BYTES = 64 * 1024 * 1024;
+// is blocked on some networks and security software. Up to 160 MB covers every
+// paid pack and all the Jazz bonuses but two: the Bible and the Record Samples
+// (~1 GB each) still redirect, so a function never streams a gigabyte.
+const STREAM_MAX_BYTES = 160 * 1024 * 1024;
 
 /** The answer to a paid download: the zip itself (shipped with the deployment, or a small one from R2), else a short-lived link to it. */
 export async function deliver(file: StoredFile): Promise<Response | null> {
