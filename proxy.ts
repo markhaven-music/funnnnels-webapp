@@ -151,12 +151,15 @@ export function proxy(request: NextRequest) {
   // Some mail clients open a link with the HTML entity still in it
   // (…/download?order=pi_…&amp;file=vol2): `file` then reads as "amp;file", the
   // download falls back to the main pack and a Vol. 2 link answers 403 (a
-  // buyer's quoted reply showed &amp; in our links, 2026-12-08). Same path,
-  // the query repaired; a relative Location keeps the brand domain.
+  // buyer's quoted reply showed &amp; in our links, 2026-12-08). The public
+  // download routes only: served as if the query were right (a rewrite, so
+  // the brand domain stays and nothing else in this proxy is skipped elsewhere).
   // Read from the raw URL: nextUrl re-serializes the query and turns the ; into %3B.
   const search = new URL(request.url).search;
-  if (/&amp(;|%3B)/i.test(search)) {
-    return new NextResponse(null, { status: 308, headers: { location: pathname + search.replace(/&amp(;|%3B)/gi, "&") } });
+  if (/\/download(\/[^/]+)?$/.test(pathname) && /&amp(;|%3B)/i.test(search)) {
+    const url = request.nextUrl.clone();
+    url.search = search.replace(/&amp(;|%3B)/gi, "&");
+    return NextResponse.rewrite(url);
   }
 
   const moved = OLD_PATHS[pathname.replace(/\/$/, "")];
