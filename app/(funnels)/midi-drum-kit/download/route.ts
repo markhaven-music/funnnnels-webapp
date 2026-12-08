@@ -3,6 +3,8 @@ import { getOrder } from "@/lib/orders";
 import { funnel, unlocked } from "../funnel";
 
 export const runtime = "nodejs";
+// The zip streams through this function (lib/catalog.ts deliver): a 1 GB one needs time.
+export const maxDuration = 800;
 
 // /midi-drum-kit/download?order=pi_…|<PayPal order id>&file=pack|<add-on id>
 // Once Stripe or PayPal says this order succeeded and includes the file,
@@ -18,7 +20,7 @@ export async function GET(req: Request) {
 
   const code = funnel.files[key as keyof typeof funnel.files];
   const file = await fileFor(funnel.slug, key, code ? { store: "r2", path: code } : undefined);
-  const res = file && (await deliver(file));
+  const res = file && (await deliver(file, req));
   if (!res) {
     console.error(`download: no file for ${funnel.slug} ${key}`);
     return new Response(`This file isn't available right now. Email ${funnel.support} and we'll send it.`, { status: 503 });

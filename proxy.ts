@@ -131,6 +131,7 @@ const PUBLIC = [
   /^\/api\/webhooks\/stripe$/,
   /^\/api\/cron\/email$/,
   /^\/api\/cron\/support-agent$/, // the support agent (lib/supportAgent.ts), same CRON_SECRET
+  /^\/api\/cron\/downloads-check$/, // every downloadable zip checked in storage, same CRON_SECRET
   /^\/unsubscribe$/,
   /^\/api\/email\/unsubscribe$/,
   /^\/favicon\.ico$/,

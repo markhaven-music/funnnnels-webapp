@@ -157,40 +157,55 @@ export async function fileFor(funnel: string, key: string, fallback?: StoredFile
   return fallback ?? null;
 }
 
-// Zips up to this size come from our own domain instead of a redirect to R2's
-// address (<account>.r2.cloudflarestorage.com). 2026-12-08: a buyer got
-// ERR_CONNECTION_RESET on every R2 link for days, and the owner couldn't
-// download either, while the same links worked from our servers: that address
-// is blocked on some networks and security software. Up to 160 MB covers every
-// paid pack and all the Jazz bonuses but two: the Bible and the Record Samples
-// (~1 GB each) still redirect, so a function never streams a gigabyte.
-const STREAM_MAX_BYTES = 160 * 1024 * 1024;
+// Every zip comes from our own domain (2026-12-08). Until then a download
+// redirected to the storage's own address (<account>.r2.cloudflarestorage.com,
+// or Supabase's): a buyer got ERR_CONNECTION_RESET on every link for days and
+// the owner couldn't download either, while the same links worked from our
+// servers, because that address is blocked on some networks and security
+// software. The function streams the file from storage. It passes Range and
+// If-Range on and answers 206 with the storage's ETag, so a download cut off
+// (a slow connection on a 1 GB zip, the function's time limit) can be resumed
+// by the browser instead of starting over.
+async function streamFrom(link: string, name: string, req?: Request): Promise<Response | null> {
+  const headers: Record<string, string> = {};
+  const range = req?.headers.get("range");
+  const ifRange = req?.headers.get("if-range");
+  if (range) headers.range = range;
+  if (range && ifRange) headers["if-range"] = ifRange;
+  const res = await fetch(link, { headers, cache: "no-store" }).catch((err) => {
+    console.error("download: storage fetch failed", name, err);
+    return null;
+  });
+  if (!res) return null;
+  if (res.status === 416) return new Response(null, { status: 416, headers: { "content-range": res.headers.get("content-range") ?? "" } });
+  if (!res.ok || !res.body) {
+    console.error(`download: storage answered ${res.status} for ${name}`);
+    await res.body?.cancel().catch(() => {});
+    return null;
+  }
+  const out = new Headers({
+    "content-type": "application/zip",
+    "content-disposition": `attachment; filename="${name.replace(/"/g, "")}"`,
+    "cache-control": "private, no-store",
+    "accept-ranges": "bytes",
+  });
+  for (const h of ["content-length", "content-range", "etag", "last-modified"]) {
+    const v = res.headers.get(h);
+    if (v) out.set(h, v);
+  }
+  return new Response(res.body, { status: res.status === 206 ? 206 : 200, headers: out });
+}
 
-/** The answer to a paid download: the zip itself (shipped with the deployment, or a small one from R2), else a short-lived link to it. */
-export async function deliver(file: StoredFile): Promise<Response | null> {
+/** The answer to a paid download: the zip itself, streamed from storage (or shipped with the deployment). Pass the request so a cut-off download can resume. */
+export async function deliver(file: StoredFile, req?: Request): Promise<Response | null> {
   const name = zipOf(file.path);
   if (file.store === "r2") {
     if (!r2Configured()) return null;
-    const link = presignedDownload(file.path, name);
-    const redirect = () => new Response(null, { status: 303, headers: { location: link, "cache-control": "private, no-store" } });
-    const res = await fetch(link, { cache: "no-store" }).catch(() => null);
-    const size = Number(res?.headers.get("content-length"));
-    if (!res?.ok || !res.body || !Number.isFinite(size) || size > STREAM_MAX_BYTES) {
-      await res?.body?.cancel().catch(() => {});
-      return redirect();
-    }
-    return new Response(res.body, {
-      headers: {
-        "content-type": "application/zip",
-        "content-length": String(size),
-        "content-disposition": `attachment; filename="${name.replace(/"/g, "")}"`,
-        "cache-control": "private, no-store",
-      },
-    });
+    return streamFrom(presignedDownload(file.path, name), name, req);
   }
   if (file.store === "supabase") {
     const link = await signedDownload(file.path);
-    return link ? new Response(null, { status: 303, headers: { location: link, "cache-control": "private, no-store" } }) : null;
+    return link ? streamFrom(link, name, req) : null;
   }
   const data = await readFile(path.join(/*turbopackIgnore: true*/ process.cwd(), file.path)).catch(() => null);
   if (!data) return null;

@@ -5,6 +5,8 @@ import { getOrder } from "@/lib/orders";
 import { SHOP_SLUG, shopFile } from "@/lib/shop";
 
 export const runtime = "nodejs";
+// The zip streams through this function (lib/catalog.ts deliver): a 1 GB one needs time.
+export const maxDuration = 800;
 
 // /shop/download?order=pi_…|<PayPal order id>&file=<product slug>
 // /shop/download?file=<product slug> without an order: a purchase made before
@@ -35,7 +37,7 @@ export async function GET(req: Request) {
   }
 
   const file = await shopFile(slug).catch(() => null);
-  const res = file && (await deliver(file));
+  const res = file && (await deliver(file, req));
   if (!res) {
     console.error(`shop download: no file for ${slug} (${paid})`);
     return new Response("This file isn't available right now. Email support@thegrind.studio and we'll send it.", { status: 503 });
