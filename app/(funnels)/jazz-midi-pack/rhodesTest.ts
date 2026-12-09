@@ -15,8 +15,6 @@ export const JZH = {
   variants: ["jzh-rhodes", "jzh-beat"] as const,
   /** When the test went live (its deploy). */
   from: "2026-11-20T21:00:00Z",
-  /** 2026-12-09: over, B (beat) kept for everyone: 4 orders vs 2, order page reached 41 vs 22 times on ~285 visitors each. */
-  ended: "2026-12-09T01:00:00Z",
 };
 export type JzhVariant = (typeof JZH.variants)[number];
 type Key = "rhodes" | "beat";
@@ -32,14 +30,15 @@ const LIST = KEYS.join("|");
 
 /** One headline shown: the visitor's, or A when the script can't run. */
 export const JZH_CSS =
-  `.${JZH_CLASS}{display:none}html:not([${ATTR}]) .${JZH_CLASS}[data-v="beat"]{display:inline}` +
+  `.${JZH_CLASS}{display:none}html:not([${ATTR}]) .${JZH_CLASS}[data-v="rhodes"]{display:inline}` +
   KEYS.map((k) => `html[${ATTR}="${k}"] .${JZH_CLASS}[data-v="${k}"]{display:inline}`).join("");
 
 /** Runs at the top of the landing: a look (?jzh=, kept for the tab on a preview), else the cookie's, else a draw. */
 export const JZH_SCRIPT = `(function(){try{
 var s=location.search,q=(s.match(/[?&]jzh=(${LIST})(?:&|$)/)||[])[1],pre=/[?&]preview=1(?:&|$)/.test(s);
 var re=/(?:^|; )${JZH.cookie}=jzh-(${LIST})(?:;|$)/,v=null;
-if(q&&pre){v=q;}else{v='beat';
+if(q&&pre){v=q;}else{v=q||(document.cookie.match(re)||[])[1];
+if(!v){var all=${JSON.stringify(KEYS)};v=all[Math.floor(Math.random()*all.length)];}
 document.cookie='${JZH.cookie}=jzh-'+v+'; path=/; max-age=15552000; samesite=lax';}
 document.documentElement.setAttribute('${ATTR}',v);window.__jzh=v;
 }catch(e){}})();`;

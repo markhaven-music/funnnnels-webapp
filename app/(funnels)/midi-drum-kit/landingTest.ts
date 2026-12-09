@@ -45,9 +45,7 @@ export const LP = {
   // Later that day ("rimetti anche l'headline di prima"): E, the pre-test headline (hl-prog), joins A, C and D.
   // Evening ("metti solo A vs E"): C and D leave too, A against E, half each; whoever had B, C or D draws A or E
   // on their next visit (proxy.ts), their columns stay in Analytics.
-  // 2026-12-09 (owner: "vorrei che facessi queste scelte autonomamente"): the headline test is over, E kept
-  // (7 orders vs 5 on ~660 visitors each, EUR 217 vs 123). Everyone gets E; A holders draw E on their next visit.
-  draw: ["hl-prog"] as readonly (AccentVariant | HlVariant)[] | null,
+  draw: ["hl-stiff", "hl-prog"] as readonly (AccentVariant | HlVariant)[] | null,
 };
 export type LpVariant = (typeof LP.variants)[number];
 export const isLp = (v: unknown): v is LpVariant => (LP.variants as readonly string[]).includes(v as string);
