@@ -313,3 +313,43 @@
   color: rgba(255, 255, 255, 0.62);
   font-size: 16px;
 }
+
+/* The 6 launch bonuses (Cymatics' numbered stack). */
+.bonuses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin: 26px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.bonuses li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 18px;
+  border: 1px solid #1a1a1a;
+  border-radius: 3px;
+  background: #1a1a1a;
+}
+.bonuses small {
+  color: #f5b800;
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.bonuses b {
+  color: #fff;
+  font: 800 22px/1.15 var(--font-display), system-ui, sans-serif;
+}
+.bonuses span {
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 16px;
+}
+.bonuses em {
+  margin-top: auto;
+  color: #f5b800;
+  font-style: normal;
+  font-weight: 700;
+}

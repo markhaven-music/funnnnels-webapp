@@ -14,6 +14,11 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - 2026-11-27: "on december 21 THE PACK COMES OUT", hype it to the max; never "I'll show you".
 - The list gets in at 11 AM New York (16:00 UTC), everyone at 12 PM New York (17:00 UTC), Dec 21, 2026
   (app/free/bible/launch.ts). Launch week ends Dec 27 at midnight New York (Dec 28 05:00 UTC): the box ends then.
+- 2026-12-08: bonuses, Cymatics' numbered stack ("servono i bonus… stiamo modellando esattamente after cymatics",
+  then "Sì, i 5 pack + ORACLE"): #1 Famous Beats Bundle (€27), #2 Drunk Swing Grooves (€9.99), #3 EXPLORER
+  Expansions, #4 Drum Loops for Songwriting, #5 The Chord Progressions Bible, #6 ORACLE. Launch week only (to Dec 27
+  midnight New York). Zips: funnel.ts files/includes. One revealed per email (db/midi-drums-bible-emails.sql).
+- 2026-12-08: a VST bonus asked about; advised against for Dec 21 (no own plugin, signing, two platforms).
 - Guarantee: 60-day quality guarantee, never "money back" (memory never-money-back).
 - No reviews on the page: none exist for this product, none invented.
 
@@ -32,6 +37,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - Any DAW (MIDI). Royalty-free.
 
 ## Still to make true before Dec 21
+- The bonuses end with the launch week: take them out of funnel.ts `includes` after Dec 28 05:00 UTC.
 - "Over one million MIDI files": the Vault must be rebuilt after the genre fixes (memory mdk2-launch-dec21), then counted.
 - ORACLE (the beat finder) must exist.
 - The zip must be in R2 at `midi-drums-bible/MIDI DRUMS BIBLE.zip` (funnel.ts files.pack).
