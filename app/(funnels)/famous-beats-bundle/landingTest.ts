@@ -27,7 +27,11 @@ export const FBB_LP = {
    * The pages a new visitor can draw, evenly. fbb-old left the draw when fbb-cf came in (the three the user
    * meant: ClickFunnels', Jazz-style, Jazz + Drum Kit); whoever already has it keeps it, and it stays counted.
    */
-  split: ["fbb-jazz", "fbb-v3", "fbb-cf"] as readonly string[],
+  // 2026-12-09 (owner: "vorrei che facessi queste scelte autonomamente"): over, ClickFunnels' red page kept. No page
+  // sold yet (194 visitors), but it sent the most people to the order page (9 of 57) and to checkout (4).
+  split: ["fbb-cf"] as readonly string[],
+  /** When the test ended. */
+  ended: "2026-12-09T01:00:00Z",
   /** Each page's route under /famous-beats-bundle, before the currency. */
   route: { "fbb-old": "/old", "fbb-jazz": "", "fbb-v3": "/v3", "fbb-cf": "/cf" } as Record<string, string>,
   /** When the test went live (its deploy). */

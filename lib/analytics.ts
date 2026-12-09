@@ -911,6 +911,7 @@ export const TESTS: TestDef[] = [
     // 2026-11-19, "ok testiamo AB e poi voglio una piu emotiva e una che segue le regole del D2C": only the hero's
     // headline, kept per visitor (midi-drum-kit/headlineTest.ts). Since 11-20 ("metti solo A vs E") A against E, half each.
     name: "Headline",
+    ended: { at: "2026-12-09T01:00:00Z", kept: "hl-prog" },
     question: "Which headline on the MIDI Drum Kit landing sells more: A, stiff vs bounce, or E, the headline from before the test?",
     where: `Landing (the new page, English and Italian), the hero's headline only · everything else the same, green · since ${HL.from.slice(0, 16).replace("T", " ")} UTC (E since ${HL.progFrom.slice(0, 16).replace("T", " ")} UTC)`,
     variants: HL.variants,
@@ -924,6 +925,7 @@ export const TESTS: TestDef[] = [
     // at the same address, evenly, each visitor kept on theirs (famous-beats-bundle/landingTest.ts), the
     // same order page after each. Counted by letter, to the sale, like the Drum Kit's landing test.
     name: "Landing",
+    ended: { at: "2026-12-09T01:00:00Z", kept: "fbb-cf" },
     question: "Which Famous Beats landing sells more?",
     live: Object.fromEntries(FBB_LP.variants.map((v) => [v, `https://m.thegrind.studio/famous-beats-bundle?lp=${v.slice(4)}&preview=1`])),
     where: "Landing, English · the visitors split evenly at the same address, each kept on their page · the same order page after each · Jazz-style = the page built like the Jazz MIDI Pack's · v3 = the Jazz-style page's sections in the new MIDI Drum Kit landing's order: the player right after the hero, the producers' quotes after the product, the bonuses and the offer before the steps and the chart (in the split since 11-15 evening) · ClickFunnels = its red Famous Beats page as a landing (the Drum Kit's upsell page, upsell words and No links out), in the split since 11-15 ~18:00 UTC",
@@ -935,6 +937,7 @@ export const TESTS: TestDef[] = [
     funnel: "jazz-midi-pack",
     // 2026-11-20, "prova anche AB test Jazz, dici un altra cosa invece di rhodes" (jazz-midi-pack/rhodesTest.ts).
     name: "Headline: Rhodes vs beat",
+    ended: { at: "2026-12-09T01:00:00Z", kept: "jzh-beat" },
     question: "Does the Jazz landing's headline sell more ending on \"Drag One Onto Your Rhodes\" or on \"Drag One Into Your Beat\"?",
     where: `Landing, the hero's headline only, its last words · half the visitors each, kept on return visits and on the order page · since ${JZH.from.slice(0, 16).replace("T", " ")} UTC`,
     variants: JZH.variants,

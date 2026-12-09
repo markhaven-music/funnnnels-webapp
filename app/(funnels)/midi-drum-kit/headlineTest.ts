@@ -21,6 +21,8 @@ export const HL = {
    * beside A, C and D (B off the same day, ./landingTest.ts). Counted from its deploy.
    */
   progFrom: "2026-11-20T20:20:00Z",
+  /** 2026-12-09: over, E kept for everyone (landingTest.ts draw). */
+  ended: "2026-12-09T01:00:00Z",
 };
 export type HlVariant = (typeof HL.variants)[number];
 export const isHl = (v: unknown): v is HlVariant => (HL.variants as readonly string[]).includes(v as string);
@@ -43,7 +45,7 @@ export const HEADLINES: Record<"en" | "it", Record<HlKey, string>> = {
 /** One headline shown: the visitor's, or the first one when the script can't run. */
 export const HL_CSS =
   `.jz-heroHead[data-hl]{display:none}` +
-  `html:not([data-hl]) .jz-heroHead[data-hl="stiff"]{display:block}` +
+  `html:not([data-hl]) .jz-heroHead[data-hl="prog"]{display:block}` +
   HL_KEYS.map((k) => `html[data-hl="${k}"] .jz-heroHead[data-hl="${k}"]{display:block}`).join("");
 
 /** Runs first thing in the page: ?hl= (a look) or the cookie's headline on <html data-hl>. */
