@@ -1,0 +1,110 @@
+import { supabase } from "@/lib/supabase";
+import { codeFunnels, offeredBumps, resolveFunnel } from "@/lib/funnels";
+import { unitPrice } from "@/lib/launch";
+import { KIT_HOME, liveUrl, PRODUCT_TYPE, SHOP_URL } from "@/lib/liveUrl";
+
+// What the support agent (lib/supportAgent.ts) knows about our products
+// (2026-12-10, owner: "why is this agent stupid and doesn't know the answer to
+// this simple question?" after it escalated "will the MIDI DRUMS BIBLE be new
+// MIDI files? I have the Famous Beats Bundle"). Until then it only knew the
+// names of the products and the buyer's own orders, so any question about what
+// is inside a pack went to the owner.
+//
+// Two parts, both handed to the model with every email:
+//   - FACTS: what each product is, written for customers, every line taken from
+//     the product's BRIEF.md (app/(funnels)/<slug>/BRIEF.md: "every claim on the
+//     pages must be in this file"). Internal notes, unfinished claims and
+//     numbers the pages don't state are left out. A new product or a changed
+//     pack: add or change its block here.
+//   - catalogText(): read live on every run, so a product with no block below
+//     is still known by name, price and page: every funnel's main product,
+//     add-ons and upsells at the prices its checkout charges, and the shop's
+//     live products (catalog.status = live).
+
+export const FACTS = `MIDI DRUMS BIBLE (the new drum pack, comes out December 21, 2026)
+- Page: https://m.thegrind.studio/midi-drums-bible
+- Price: €297 in Europe, $297 elsewhere, one time.
+- The early-access list gets in at 11 AM New York time on December 21, everyone else at 12 PM New York.
+- What it is: brand new drum beats in 48 drum styles (trap, drill, Atlanta, Detroit, West Coast, boom bap, phonk, lo-fi, RnB, neo soul, funk, reggaeton, dembow, dancehall, Afrobeats, amapiano, Afro house, house, deep house, tech house, techno, trance, UK garage, Jersey club, drum and bass, jungle, dubstep, future bass, synthwave, rock and pop punk, and more).
+- Every beat comes as a full song, part by part, in MIDI: intro, verse, pre-hook, hook, hook lift, switch-up, breakdown, build, outro. A full-song file plus every part on its own, in drum-rack and General MIDI versions.
+- Three parts: GENESIS (the beats), ORACLE (you give it the speed and the feeling of your song and it finds the beats that fit), MYSTERY (a hidden folder that opens at the end).
+- Overlap with the Famous Beats Bundle: none in the beats themselves. The Famous Beats Bundle is 320 transcriptions of the drums of famous songs. The MIDI DRUMS BIBLE beats are new beats made for this pack, in 48 styles, each one a full song. They are not the Famous Beats and not remakes of them.
+- The Famous Beats Bundle is only included as Bonus #1 for launch week buyers. Someone who already owns it gets nothing new from that one bonus, but everything else in the pack is new to them.
+- Launch week bonuses (only for buyers before December 27, midnight New York): #1 Famous Beats Bundle, #2 Drunk Swing Grooves, #3 EXPLORER Expansions (House, Lo-Fi and Afrobeat drums), #4 Drum Loops for Songwriting, #5 The Chord Progressions Bible, #6 ORACLE.
+- Collector Box (add-on on the order page, €57 / $57): a printed box with a USB stick shipped to the buyer, with the whole pack plus secret hooks and secret MIDI drums that are not in the download. Only the first 10 buyers can get one, and it ends with the launch week.
+- MIDI only, no drum sounds: you play the files with your own drums in any DAW that opens .mid files. Royalty-free. 60-day quality guarantee.
+
+Famous Beats Bundle (320 MIDI Beats)
+- Page: https://m.thegrind.studio/famous-beats-bundle
+- 320 drum grooves of famous songs, transcribed by hand and by ear, 32 volumes of 10 songs, 76 artists. File names have the volume, the BPM, the artist and the song.
+- Every song in 4 folders: 01 Drum Rack Ready (one track per beat, General MIDI drum notes), 02 Multi-Track (one track per sound), 03 Single Sounds (one file per sound), 04 Audio (drum renders to hear the beat). 2,067 MIDI files in all, plus a "START HERE - How To Use" PDF.
+- Kick, snare, hats and percussion. An 808 track is in only 3 files.
+- Commercial license: you can use them in your music, but the MIDI files can't be resold or shared.
+
+MIDI Drum Kit
+- Page: https://m.thegrind.studio/en/midi-drum-kit
+- Grind Studio's MIDI drum pack for producers, any DAW.
+
+MIDI Drum Kit Vol.2 (480 Full Song Beats)
+- 480 beats, 12 styles, 40 each: Trap, Atlanta Trap, Dark Trap, Melodic Trap, Drill, Rage and Plugg, Detroit, West Coast, Phonk, Boom Bap, RnB Trapsoul, Slow Bounce. 18,701 MIDI files.
+- Each beat as a full song and an extended full song, every section (intro, verse, hook, bridge, outro, long intro, pre-hook, hook lifts, switch-up, breakdown, long outro), every drum of the verse and hook on its own, and drum-rack (GM) copies.
+- None of its beats are in the MIDI Drum Kit (Vol.1), and none are in the MIDI DRUMS BIBLE.
+
+Drunk Swing Grooves (211 MIDI Files)
+- Page: https://m.thegrind.studio/drunk-swing-grooves
+- J Dilla-style swing drum grooves: 10 patterns (boom bap, lofi, neo soul, jazzy hop and more) with the snare on 2 and 4 and in half-time, in 4 feels (Light, Medium, Heavy Drunk, Quintuplet Swing). 80 grooves, each as a drum-rack file and a multitrack file.
+- 31 groove templates (swing and "drunk" timing to put on your own MIDI in Ableton or Logic), 20 bonus neo soul chord files, and a PDF guide.
+- The snare stays exactly on the beat; hats, kicks and ghost notes are moved off the grid.
+
+Jazz MIDI Pack
+- Page: https://m.thegrind.studio/jazz-midi-pack
+- 82 jazz, neo soul and lofi chord progressions (ii-V-I, turnarounds, the changes of jazz standards like Autumn Leaves, Misty, Fly Me to the Moon types, Royal Road, Just the Two of Us type and more).
+- 10,496 MIDI files: every progression in 12 voicings and 8 rhythms, in every key, with bass lines (walking, two-feel, bossa nova), combo loops (chords, bass, ride), and genre loops (Lofi Hip Hop, Neo Soul, Trap Soul, Deep House). Key and BPM in the file names. A PDF guide inside.
+
+TOP HITS MIDI Bundle
+- Pages: https://m.thegrind.studio/top-hits-chords and https://m.thegrind.studio/top-hits-midi-bundle
+- The chord progressions of 1,000 hit songs, transcribed by hand and by ear, from 470+ artists (pop, trap, R&B, country, EDM, Afrobeats, K-pop, Latin). File name = artist, song, BPM, key.
+- Also every song in all 12 keys, and in 12 rhythms x 12 keys. Chords only: no melodies, no audio from the songs.
+- The Chord Progressions Bible (150 MIDI + 258 WAV) comes in the same zip.
+
+Things all our packs share
+- Digital downloads (zip files). MIDI has no sound by itself: it plays whatever instrument or drum kit is on the track.
+- Any DAW that opens .mid files: Ableton Live, FL Studio, Logic Pro, GarageBand, Studio One, Cubase, Reaper, Bitwig, Pro Tools, MPC software.
+- Royalty-free for your own music, commercial releases included. The files themselves can't be resold or shared.
+- 60-day quality guarantee: if a file doesn't work or the pack isn't what the page says, we fix it, and if we can't, the buyer gets a refund. Never say "money back guarantee".`;
+
+/** The pages FACTS names, for the agent's link check. */
+export const FACT_LINKS: string[] = [...new Set(FACTS.match(/https:\/\/[^\s,)]+/g) ?? [])];
+
+const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(2));
+const money = (eur: number, usd: number) => `€${fmt(eur)} in Europe, $${fmt(usd)} elsewhere`;
+
+/**
+ * Every product we sell, live: each funnel as its checkout charges it right
+ * now (lib/funnels.ts resolveFunnel: dashboard → Products' names and prices,
+ * the launch price when one is on), and the shop's live products. Covers the
+ * products FACTS has no block for. Returns the text and the pages it names
+ * (allowed in replies).
+ */
+export async function catalogText(now = Date.now()): Promise<{ text: string; links: string[] }> {
+  const links = new Set<string>();
+  const lines: string[] = [];
+  for (const code of codeFunnels()) {
+    const f = (await resolveFunnel(code.slug).catch(() => code)) ?? code;
+    // The MIDI Drum Kit's English page is /en/midi-drum-kit (lib/funnelMap.ts).
+    const url = f.slug === "midi-drum-kit" ? `${KIT_HOME}/en/midi-drum-kit` : liveUrl(f.slug, PRODUCT_TYPE);
+    if (!url.startsWith("http")) continue;
+    links.add(url);
+    const main = money(unitPrice(f.price, f.launch, "eur", now), unitPrice(f.price, f.launch, "usd", now));
+    const out = [`${f.product}: ${main}, one time. Page: ${url}`];
+    for (const b of offeredBumps(f)) out.push(`  - add-on on its order page: ${b.name}, ${money(b.price.eur, b.price.usd)}`);
+    for (const o of f.offers ?? []) out.push(`  - offered after payment: ${o.name}, ${money(o.price.eur, o.price.usd)}`);
+    lines.push(out.join("\n"));
+  }
+  const { data: shop } = await supabase().from("catalog").select("name, price_eur_cents, price_usd_cents").eq("status", "live").order("position");
+  if (shop?.length) {
+    links.add(SHOP_URL);
+    lines.push(`The shop, ${SHOP_URL}:\n${shop.map((p) => `  - ${p.name}: ${money(p.price_eur_cents / 100, p.price_usd_cents / 100)}`).join("\n")}`);
+  }
+  return { text: lines.join("\n"), links: [...links] };
+}
