@@ -14,6 +14,9 @@ export const PACKS = {
   rolls: { key: "free/Grind_Studio_Snare_Hat_Rolls.zip" },
   bounce: { key: "free/GrindStudio_BounceMIDIPack.zip" },
   "mystery-hooks": { key: "free/GrindStudio_MYSTERY_Hooks_Pack.zip" },
+  // MIDI DRUMS BIBLE launch bonuses: 6 full songs of each, the free sampler in the bonus emails (Cymatics).
+  "exodus-sampler": { key: "free/GrindStudio_EXODUS_Sampler.zip" },
+  "revelation-sampler": { key: "free/GrindStudio_REVELATION_Sampler.zip" },
 } as const;
 export type Pack = keyof typeof PACKS;
 export const isPack = (p: unknown): p is Pack => typeof p === "string" && Object.hasOwn(PACKS, p);
