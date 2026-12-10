@@ -41,23 +41,20 @@ export const funnel = {
   // Paid zip in Cloudflare R2 (lib/r2.ts). NOT UPLOADED YET: it must be there before December 21.
   files: {
     pack: "midi-drums-bible/MIDI DRUMS BIBLE.zip",
-    // The launch bonuses #1-#5 (owner 2026-12-08, "Sì, i 5 pack + ORACLE", Cymatics' numbered bonus stack):
-    // the same zips the other funnels sell or give. #6 is ORACLE, inside the pack.
-    "famous-beats": "shared/Famous Beats Bundle (320 MIDI Beats).zip",
-    "swing-grooves": "jazz-midi-pack/Drunk Swing Grooves.zip",
-    expansions: "midi-drum-kit/EXPLORER Expansions (House, Lofi, Afrobeat).zip",
-    "drum-loops": "jazz-midi-pack/Drum Loops for Songwriting.zip",
-    "chord-bible": "jazz-midi-pack/The Chord Progressions Bible.zip",
+    // The launch bonuses (owner 2026-12-10, "Bonus nuovi, solo per la Bible", "model it after cymatics
+    // bonuses too"): two packs that exist nowhere else, made with the Bible's engine (beats 681-690 of each
+    // style; the Bible is 1-40, the Vault 41-640, Vol.2 641-680), checked against all 680 earlier beats of
+    // their style. #3 is ORACLE, inside the pack. Famous Beats, Drunk Swing Grooves and the other packs of
+    // 2026-12-08 came out: Drum Kit and Famous Beats buyers already own them.
+    exodus: "midi-drums-bible/EXODUS.zip",
+    revelation: "midi-drums-bible/REVELATION.zip",
   },
-  // The pack brings its 5 bonus zips. The emails say the bonuses are for the launch week only
-  // (they end Dec 28 05:00 UTC with the box): take them out of `includes` once the launch week is over.
-  includes: { pack: ["famous-beats", "swing-grooves", "expansions", "drum-loops", "chord-bible"] } as Record<string, readonly string[]>,
+  // The pack brings its 2 bonus zips. The bonuses are for the launch week only (they end Dec 28 05:00 UTC
+  // with the box): take them out of `includes` once the launch week is over.
+  includes: { pack: ["exodus", "revelation"] } as Record<string, readonly string[]>,
   fileNames: {
-    "famous-beats": "Bonus #1: Famous Beats Bundle (320 MIDI Beats)",
-    "swing-grooves": "Bonus #2: Drunk Swing Grooves",
-    expansions: "Bonus #3: EXPLORER Expansions (House, Lofi, Afrobeat)",
-    "drum-loops": "Bonus #4: Drum Loops for Songwriting",
-    "chord-bible": "Bonus #5: The Chord Progressions Bible",
+    exodus: "Bonus #1: EXODUS (210 hip-hop beats)",
+    revelation: "Bonus #2: REVELATION (270 club, latin and afro beats)",
   } as Record<string, string>,
   // No upsells: one big offer.
   offers: [] as readonly { id: string; path: string; name: string; price: { eur: number; usd: number } }[],
