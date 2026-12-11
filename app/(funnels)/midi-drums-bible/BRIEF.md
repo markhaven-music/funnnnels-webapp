@@ -34,6 +34,9 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - Free samplers (the emails of Dec 13 and Dec 17 link them): /free/download/exodus-sampler (Trap, Drill, Boom Bap,
   Phonk, Jersey Club, West Coast) and /free/download/revelation-sampler (Reggaeton, Afrobeats, Amapiano, House, UK
   Garage, Drum and Bass): Beat 1 of each style, whole folder + MP3 (app/free/packs.ts, R2 free/…).
+- Hero video: launch video 1 (Wistia nl6o2a0jlc) until 2026-12-21 16:00 UTC (the list time), then video 4 "It is
+  out" (olwag9yq77, 2:19: EXODUS 210 beats, REVELATION 270, ORACLE, 10 Collector Boxes, ends Dec 27 midnight New
+  York), switched at render time (funnel.ts heroVideo).
 - 2026-12-08: a VST bonus asked about; advised against for Dec 21 (no own plugin, signing, two platforms).
 - Guarantee: 60-day quality guarantee, never "money back" (memory never-money-back).
 - No reviews on the page: none exist for this product, none invented.
@@ -55,7 +58,10 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 ## Still to make true before Dec 21
 - The bonuses end with the launch week: take them out of funnel.ts `includes` after Dec 28 05:00 UTC.
 - "Over one million MIDI files": the Vault must be rebuilt after the genre fixes (memory mdk2-launch-dec21), then counted.
-- ORACLE (the beat finder, bonus #3, /midi-drums-bible/oracle) must exist.
+- ORACLE (bonus #3) is built (2026-12-11, ./oracle, its README.md): speed (type or tap, half and double speed too),
+  then one of 10 feelings, then the pack's beats that fit with an MP3 preview, drag out (Chrome, Edge) or Download.
+  Buyers only (the order, as the download route), the files from R2 `midi-drums-bible/pack/`. Every pack owner gets
+  it, also after the launch week: if it should close with the other bonuses, gate it on the order date.
 - The zip must be in R2 at `midi-drums-bible/MIDI DRUMS BIBLE.zip` (funnel.ts files.pack).
 - The Collector Box must be producible (maker, shipping cost) before the first one sells.
 - The price after the launch week is not decided: the page keeps €297.

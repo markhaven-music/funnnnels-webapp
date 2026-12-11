@@ -1,3 +1,5 @@
+import { LAUNCH } from "@/app/free/bible/launch";
+
 // MIDI DRUMS BIBLE: the €297 flagship launched on December 21, 2026 (owner 2026-11-22: "proviamo 297
 // come prezzo", name "Ci sta"), sold on the Cymatics model (owner 2026-11-29: "we're modeling it after
 // them"): the list gets in 1 hour early, a Collector Box for the first 10 buyers, launch week to Dec 27.
@@ -20,8 +22,11 @@ export const funnel = {
     privacy: "/privacy-policy",
     refund: "/refund-policy",
   },
-  // Launch video 1 (Wistia), the loop vs the song.
-  vsl: { wistiaId: "nl6o2a0jlc" },
+  // The hero video: launch video 1 (the loop vs the song) until the list gets in, then video 4 "It is out" (the
+  // open-cart video: EXODUS 210 beats, REVELATION 270, ORACLE, 10 Collector Boxes, ends Dec 27 midnight New York).
+  // Switched at render time by heroVideo() (the page revalidates every minute), so launch day needs no deploy.
+  vsl: { wistiaId: "nl6o2a0jlc", title: "Why your beats stay loops" },
+  vslOpen: { wistiaId: "olwag9yq77", title: "It is out" },
   tagline: "48 drum styles. Every beat comes as a full song, part by part, in MIDI.",
   // The launch price. The price after the launch week is not decided yet (POST_LAUNCH_PRICE stays equal).
   price: { eur: 297, usd: 297 },
@@ -66,3 +71,6 @@ export const funnel = {
 
 /** An order's files: the box is shipped, so the pack and its bonuses download. */
 export const unlocked = (items: readonly string[]) => [...new Set(items.filter((i) => i !== "box").flatMap((i) => [i, ...(funnel.includes[i] ?? [])]))];
+
+/** The hero video right now: video 4 from the list time (LAUNCH.early) on, video 1 before. */
+export const heroVideo = (now = Date.now()) => (now >= new Date(LAUNCH.early).getTime() ? funnel.vslOpen : funnel.vsl);

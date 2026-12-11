@@ -12,7 +12,7 @@ import { Tracking } from "../../top-hits-midi-bundle/Tracking";
 import { Rich } from "../../drunk-swing-grooves/Rich";
 import s from "../../drunk-swing-grooves/landing.module.css";
 import { BuyGate } from "../BuyGate";
-import { funnel } from "../funnel";
+import { funnel, heroVideo } from "../funnel";
 import { LANDING as w, STYLES } from "../words";
 import b from "../bible.module.css";
 
@@ -69,6 +69,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const boxPrice = priceIn(funnel.bumps[0].price, currency);
   const note = fill(w.gate.note, { price: money(price, currency) });
   const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
+  const hero = heroVideo(); // video 4 from the list time on (funnel.ts vslOpen)
   const gate = <BuyGate early={LAUNCH.early} open={LAUNCH.open} cta={cta} notifyHref={NOTIFY} w={w.gate} />;
 
   return (
@@ -89,8 +90,8 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           <p className={s.sub}>{w.hero.sub}</p>
           <div className={s.vsl}>
             <iframe
-              src={`https://fast.wistia.net/embed/iframe/${funnel.vsl.wistiaId}?playerColor=f5b800&videoFoam=false`}
-              title="Why your beats stay loops"
+              src={`https://fast.wistia.net/embed/iframe/${hero.wistiaId}?playerColor=f5b800&videoFoam=false`}
+              title={hero.title}
               allow="autoplay; fullscreen"
               allowFullScreen
               loading="lazy"
