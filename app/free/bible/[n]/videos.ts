@@ -18,7 +18,9 @@ export const VIDEOS: Video[] = [
   },
   { n: 2, wistiaId: null, media: "uxgsuj1rdu", opens: "2026-12-08T15:00:00Z", title: "The whole song, in the drums", out: "December 8", lines: [], ask: "Do you struggle to make the parts after the hook?",
     quick: ["Yes, I only make the hook", "Yes, the intro and outro", "Yes, the switch-up", "No, I make every part"] },
-  { n: 3, wistiaId: null, title: "Video 3", out: "December 15", lines: [] },
+  { n: 3, wistiaId: null, media: "w8rurtyuml", opens: "2026-12-15T15:00:00Z", title: "The right drums in seconds", out: "December 15", lines: [],
+    ask: "How long do you scroll for drums before you start a beat?",
+    quick: ["Over an hour", "About 30 minutes", "A few minutes", "I use the same drums every time"] },
   { n: 4, wistiaId: null, title: "The pack comes out", out: "December 21", lines: [] },
 ];
 
