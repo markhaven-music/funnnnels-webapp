@@ -1,3 +1,5 @@
+-- NEVER RUN, and not to be run: replaced on 2026-12-11 by db/after-purchase-sales.sql
+-- (same trigger, new tone). Kept for its words.
 -- The follow-up after a Drunk Swing Grooves purchase (2026-11-08, "dopo che qualcuno
 -- compra drunk swing grooves una sequenza per fargli prendere anche midi drum kit? o
 -- jazz progressions?" → "si"). Two sequences on the same trigger, because a sequence

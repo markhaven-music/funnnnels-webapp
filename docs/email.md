@@ -14,6 +14,7 @@ Vercel), from one job:
 | Free pack download | Right after an opt-in on a free pack's page (Rolls, Bounce): the link to the zip, every time they ask | `app/free/firstEmail.ts` |
 | Free pack follow-ups | Backup link 1 h after the opt-in, "checkin' in" 24 h later, the Mystery Hooks gift 24 h later, hooks tips 48 h later: "Free Rolls pack" (tag `lead-rolls`) and "Free Bounce pack" (`bounce-pack-ig`), `db/free-leads.sql` | Dashboard → Automations |
 | After a Drum Kit purchase | "How to use" 1 h after, "Fragments" tip 24 h after, "Bonus" folder 48 h later: one sequence per language (`db/email-series-seed.sql`) | Dashboard → Automations |
+| After any purchase: the next pack | 3 sales emails per sequence, one pack each, stops when they own it: Drum Kit → Jazz (day 5, 8, 12, English), Jazz → Drum Kit (day 3, 6, 10), Drunk Swing Grooves → Jazz (day 2, 5, 9), Famous Beats → Drum Kit (day 2, 5, 9), TOP HITS → Famous Beats (day 4, 8, 12); new buyers only (`db/after-purchase-sales.sql`, 2026-12-11) | Dashboard → Automations |
 | Grind Minute (switched off) | 42 production tips, every 3 days: one sequence per language, ready but off since 2026-10-30, so no one gets it; words in `db/grind-minute/*.txt` | Dashboard → Automations |
 | Sequences | a contact gets the trigger tag → step 1, step 2 N hours later…; a sequence can be for one language | Dashboard → Automations |
 | Broadcasts | now or at a time, to a tag or everyone subscribed | Dashboard → Broadcasts |
