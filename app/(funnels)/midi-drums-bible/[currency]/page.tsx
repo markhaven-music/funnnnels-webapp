@@ -220,10 +220,10 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           </h2>
           <p className={s.lead}>{w.bonuses.sub}</p>
           <ul className={b.bonuses}>
-            {w.bonuses.items.map(([n, name, text, value]) => (
+            {w.bonuses.items.map(([n, name, text, value, link]) => (
               <li key={n}>
                 <small>{n}</small>
-                <b>{name}</b>
+                <b>{link ? <a href={link}>{name}</a> : name}</b>
                 <span>{text}</span>
                 {value && <em>{fill(w.bonuses.value, { price: value })}</em>}
               </li>

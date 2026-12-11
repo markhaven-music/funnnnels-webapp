@@ -41,23 +41,18 @@ export const funnel = {
   // Paid zip in Cloudflare R2 (lib/r2.ts). NOT UPLOADED YET: it must be there before December 21.
   files: {
     pack: "midi-drums-bible/MIDI DRUMS BIBLE.zip",
-    // The launch bonuses #1-#5 (owner 2026-12-08, "Sì, i 5 pack + ORACLE", Cymatics' numbered bonus stack):
-    // the same zips the other funnels sell or give. #6 is ORACLE, inside the pack.
-    "famous-beats": "shared/Famous Beats Bundle (320 MIDI Beats).zip",
-    "swing-grooves": "jazz-midi-pack/Drunk Swing Grooves.zip",
-    expansions: "midi-drum-kit/EXPLORER Expansions (House, Lofi, Afrobeat).zip",
-    "drum-loops": "jazz-midi-pack/Drum Loops for Songwriting.zip",
-    "chord-bible": "jazz-midi-pack/The Chord Progressions Bible.zip",
+    // The launch bonuses (owner 2026-12-11, Cymatics' numbered stack): #1 EXODUS and #2 REVELATION, two packs of
+    // beats that are in no other pack (beats 681-690 of every style, ~/Desktop/MIDI Drum Kit 2 Tools/bonus.py).
+    // #3 is ORACLE, its own page (./oracle).
+    exodus: "midi-drums-bible/EXODUS.zip",
+    revelation: "midi-drums-bible/REVELATION.zip",
   },
-  // The pack brings its 5 bonus zips. The emails say the bonuses are for the launch week only
+  // The pack brings its 2 bonus zips. The emails say the bonuses are for the launch week only
   // (they end Dec 28 05:00 UTC with the box): take them out of `includes` once the launch week is over.
-  includes: { pack: ["famous-beats", "swing-grooves", "expansions", "drum-loops", "chord-bible"] } as Record<string, readonly string[]>,
+  includes: { pack: ["exodus", "revelation"] } as Record<string, readonly string[]>,
   fileNames: {
-    "famous-beats": "Bonus #1: Famous Beats Bundle (320 MIDI Beats)",
-    "swing-grooves": "Bonus #2: Drunk Swing Grooves",
-    expansions: "Bonus #3: EXPLORER Expansions (House, Lofi, Afrobeat)",
-    "drum-loops": "Bonus #4: Drum Loops for Songwriting",
-    "chord-bible": "Bonus #5: The Chord Progressions Bible",
+    exodus: "Bonus #1: EXODUS (210 hip-hop full song beats)",
+    revelation: "Bonus #2: REVELATION (270 full song beats)",
   } as Record<string, string>,
   // No upsells: one big offer.
   offers: [] as readonly { id: string; path: string; name: string; price: { eur: number; usd: number } }[],

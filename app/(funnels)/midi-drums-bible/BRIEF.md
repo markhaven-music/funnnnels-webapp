@@ -14,10 +14,26 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - 2026-11-27: "on december 21 THE PACK COMES OUT", hype it to the max; never "I'll show you".
 - The list gets in at 11 AM New York (16:00 UTC), everyone at 12 PM New York (17:00 UTC), Dec 21, 2026
   (app/free/bible/launch.ts). Launch week ends Dec 27 at midnight New York (Dec 28 05:00 UTC): the box ends then.
-- 2026-12-08: bonuses, Cymatics' numbered stack ("servono i bonus… stiamo modellando esattamente after cymatics",
-  then "Sì, i 5 pack + ORACLE"): #1 Famous Beats Bundle (€27), #2 Drunk Swing Grooves (€9.99), #3 EXPLORER
-  Expansions, #4 Drum Loops for Songwriting, #5 The Chord Progressions Bible, #6 ORACLE. Launch week only (to Dec 27
-  midnight New York). Zips: funnel.ts files/includes. One revealed per email (db/midi-drums-bible-emails.sql).
+- 2026-12-08: bonuses, Cymatics' numbered stack ("servono i bonus… stiamo modellando esattamente after cymatics").
+  The first stack (Famous Beats, Drunk Swing Grooves, EXPLORER, Drum Loops, Chord Progressions Bible, ORACLE) was
+  replaced on 2026-12-11 by the stack the scheduled launch emails promise:
+  #1 EXODUS, #2 REVELATION, #3 ORACLE (its own page, /midi-drums-bible/oracle). Launch week only (to Dec 27 midnight
+  New York, Dec 28 05:00 UTC). Zips: funnel.ts files/includes (R2 midi-drums-bible/EXODUS.zip, REVELATION.zip).
+- EXODUS: 210 hip-hop beats that never came out, 21 styles, 10 beats each (Trap, Atlanta Trap, Dark Trap, Melodic
+  Trap, Psychedelic Trap, Pain Trap, Memphis Trap, Florida Trap, Slow Bounce, Drill, Rage and Plugg, Hyperpop,
+  Detroit, West Coast, Phonk, Boom Bap, Lo-Fi, RnB Trapsoul, New Orleans Bounce, Miami Bass and Electro, Jersey
+  Club). 8,167 MIDI files + 210 MP3 previews.
+- REVELATION: 270 beats that never came out, the other 27 styles, 10 beats each (Reggaeton, Dembow, Moombahton,
+  Dancehall, Reggae, Baile Funk, Afrobeats, Amapiano, Gqom, House, Deep House, Tech House, Afro House, Disco and Nu
+  Disco, Techno, Trance, UK Garage, Footwork and Juke, Drum and Bass, Jungle and Breaks, Dubstep, EDM Trap, Future
+  Bass, Synthwave, Funk, Neo Soul, Rock and Pop Punk). 10,360 MIDI files + 270 MP3 previews.
+- Both: every beat is a full song, part by part, in MIDI, the same folder as the Bible's beats. They are the
+  engine's beats 681-690 of each style (the Bible is 1-40, the Vault 41-640, MIDI Drum Kit Vol.2 641-680), each
+  full song checked against all 680 earlier songs of its style: 0 repeats, 480 different songs. "It is in no other
+  pack" is true. Built by ~/Desktop/MIDI Drum Kit 2 Tools/bonus.py; T7 02. All products/20. EXODUS…, 21. REVELATION….
+- Free samplers (the emails of Dec 13 and Dec 17 link them): /free/download/exodus-sampler (Trap, Drill, Boom Bap,
+  Phonk, Jersey Club, West Coast) and /free/download/revelation-sampler (Reggaeton, Afrobeats, Amapiano, House, UK
+  Garage, Drum and Bass): Beat 1 of each style, whole folder + MP3 (app/free/packs.ts, R2 free/…).
 - 2026-12-08: a VST bonus asked about; advised against for Dec 21 (no own plugin, signing, two platforms).
 - Guarantee: 60-day quality guarantee, never "money back" (memory never-money-back).
 - No reviews on the page: none exist for this product, none invented.
@@ -39,7 +55,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 ## Still to make true before Dec 21
 - The bonuses end with the launch week: take them out of funnel.ts `includes` after Dec 28 05:00 UTC.
 - "Over one million MIDI files": the Vault must be rebuilt after the genre fixes (memory mdk2-launch-dec21), then counted.
-- ORACLE (the beat finder) must exist.
+- ORACLE (the beat finder, bonus #3, /midi-drums-bible/oracle) must exist.
 - The zip must be in R2 at `midi-drums-bible/MIDI DRUMS BIBLE.zip` (funnel.ts files.pack).
 - The Collector Box must be producible (maker, shipping cost) before the first one sells.
 - The price after the launch week is not decided: the page keeps €297.

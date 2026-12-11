@@ -83,19 +83,17 @@ export const LANDING = {
     price: "Add it on the order page for {price}.",
     gone: "The 10 Collector Boxes are gone.",
   },
-  // Cymatics' numbered bonus stack (owner 2026-12-08). A value only where the pack has a price of its own
-  // (Famous Beats €27, Drunk Swing Grooves €9.99, their funnel.ts). Launch week only, like the box.
+  // Cymatics' numbered bonus stack (owner 2026-12-08), since 2026-12-11 the bonuses the launch emails name: two packs of
+  // beats that are in no other pack, and ORACLE. No value: none of them has a price of its own. Launch week only, like the box.
+  // [number, name, text, value, link]
   bonuses: {
-    title: "6 bonuses.|==Launch week only.",
+    title: "3 bonuses.|==Launch week only.",
     sub: "Get the MIDI DRUMS BIBLE before December 27 at midnight New York and these come with it.",
     items: [
-      ["Bonus #1", "Famous Beats Bundle", "320 MIDI beats.", "€27"],
-      ["Bonus #2", "Drunk Swing Grooves", "Drum grooves with the swing already in them.", "€9.99"],
-      ["Bonus #3", "EXPLORER Expansions", "House, Lofi and Afrobeat drums.", ""],
-      ["Bonus #4", "Drum Loops for Songwriting", "Drum loops to write your next song on.", ""],
-      ["Bonus #5", "The Chord Progressions Bible", "You have the drums. Now you have the chords too.", ""],
-      ["Bonus #6", "ORACLE", "You tell it the speed and the feeling of your song, and it finds the right beat in the pack.", ""],
-    ],
+      ["Bonus #1", "EXODUS", "210 hip-hop beats that never came out. Trap, drill, boom bap, phonk, Jersey club and 16 more styles, 10 beats each. Every beat is a full song, part by part, in MIDI. It is in no other pack.", "", ""],
+      ["Bonus #2", "REVELATION", "270 beats that never came out: reggaeton, Afrobeats, amapiano, house, UK garage, techno, drum and bass and 20 more styles, 10 beats each. Every beat is a full song, part by part, in MIDI. It is in no other pack.", "", ""],
+      ["Bonus #3", "ORACLE", "You tell it the speed and the feeling of your song, and it finds the right beat in the pack.", "", "/midi-drums-bible/oracle"],
+    ] as [string, string, string, string, string][],
     value: "{price} value",
   },
   offer: {
@@ -105,7 +103,7 @@ export const LANDING = {
       ["ORACLE", "The right beat for your song, by speed and feeling"],
       ["MYSTERY", "The hidden folder"],
       ["Over one million MIDI files", "Drum-rack and GM versions, any DAW"],
-      ["6 launch bonuses", "Famous Beats Bundle, Drunk Swing Grooves, EXPLORER Expansions, Drum Loops for Songwriting, The Chord Progressions Bible, ORACLE"],
+      ["3 launch bonuses", "EXODUS (210 hip-hop beats), REVELATION (270 beats in 27 other styles), ORACLE"],
       ["60-day quality guarantee", "On every file"],
     ],
     today: "One time",
@@ -123,7 +121,7 @@ export const LANDING = {
     items: [
       ["When does it come out?", "December 21, 2026. The early-access list gets in at 11 AM New York (5 PM in Italy). Everyone else at 12 PM New York."],
       ["How do I get in first?", "Join the early-access list. At 11 AM New York you get a text and an email with the link, and on this page you type the email you joined with."],
-      ["Can I buy it later?", "The pack stays. The 6 bonuses end with the launch week, on December 27 at midnight New York. The Collector Box ends then too, or sooner if the 10 are gone."],
+      ["Can I buy it later?", "The pack stays. The 3 bonuses end with the launch week, on December 27 at midnight New York. The Collector Box ends then too, or sooner if the 10 are gone."],
       ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
       ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
       ["What is in the Collector Box?", "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. We ship it to the address you give us after you pay."],
@@ -144,7 +142,7 @@ export const ORDER = {
     "Every part on its own: intro, verse, hook, switch-up, outro",
     "GENESIS, ORACLE and MYSTERY",
     "Over one million MIDI files",
-    "6 launch bonuses: Famous Beats Bundle, Drunk Swing Grooves, EXPLORER Expansions, Drum Loops for Songwriting, The Chord Progressions Bible, ORACLE",
+    "3 launch bonuses: EXODUS (210 hip-hop beats), REVELATION (270 beats) and ORACLE",
     "Drum-rack and GM versions, any DAW",
     "Royalty-free",
     "60-day quality guarantee",

@@ -314,7 +314,7 @@
   font-size: 16px;
 }
 
-/* The 6 launch bonuses (Cymatics' numbered stack). */
+/* The 3 launch bonuses (Cymatics' numbered stack). */
 .bonuses {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -342,6 +342,12 @@
 .bonuses b {
   color: #fff;
   font: 800 22px/1.15 var(--font-display), system-ui, sans-serif;
+}
+.bonuses b a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: #f5b800;
+  text-underline-offset: 4px;
 }
 .bonuses span {
   color: rgba(255, 255, 255, 0.75);
