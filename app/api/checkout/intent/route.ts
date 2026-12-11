@@ -12,6 +12,7 @@ import { cleanVisitorId } from "@/lib/neoIds";
 import { buyerDevice } from "@/lib/buyerDevice";
 import { EARLY_COOKIE, bibleCheckoutError } from "@/lib/bibleGate";
 import { funnel as bible } from "@/app/(funnels)/midi-drums-bible/funnel";
+import { alreadyOwnedError } from "@/lib/alreadyOwned";
 import { bonusCookieFor, orderBonus, readStart } from "@/lib/bonusClock";
 
 export const runtime = "nodejs";
@@ -48,6 +49,9 @@ export async function POST(req: Request) {
     const no = await bibleCheckoutError({ now, early: (await cookies()).get(EARLY_COOKIE)?.value, bumps: bumps.map((b) => b.id) });
     if (no) return NextResponse.json({ error: no }, { status: 403 });
   }
+  // Already theirs (lib/alreadyOwned.ts): their files, not a second charge.
+  const owned = await alreadyOwnedError(email, f);
+  if (owned) return NextResponse.json({ error: owned, owned: true }, { status: 409 });
   // The 5-minute bonus of the Drum Kit's and Jazz's order pages (lib/bonusClock.ts): free, so not in the amount.
   const bonusName = bonusCookieFor(f.slug);
   const bonusCookie = bonusName ? (await cookies()).get(bonusName)?.value : undefined;

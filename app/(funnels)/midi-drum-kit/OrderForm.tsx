@@ -26,6 +26,7 @@ import { copyFor, type Copy } from "./copy";
 import { funnel } from "./funnel";
 import { money as fmt, paths, type Lang } from "./i18n";
 import type { OrderOffer } from "./offer";
+import { LinkedText } from "../LinkedText";
 
 // The order form, in the page's language (words in ./copy, `form`). Its steps are the ClickFunnels form's
 // (/spot-available-midi-drum-kit-ad-15m30); since 2026-11-12 it is drawn as the Jazz MIDI Pack's checkout
@@ -558,7 +559,7 @@ function PayBody({
       </button>
       {error && (
         <p className={j.error} role="alert">
-          {error}
+          <LinkedText text={error} />
         </p>
       )}
     </>

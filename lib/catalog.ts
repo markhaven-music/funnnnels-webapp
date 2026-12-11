@@ -475,6 +475,24 @@ export async function ownedProducts(email: string, except?: { parent: string; of
   return owned;
 }
 
+/**
+ * Does this email already own the product a funnel's order page sells (its "pack")?
+ * The order pages ask before charging (api/checkout/intent, api/checkout/paypal): on
+ * 2026-12-11 a buyer paid the Jazz MIDI Pack twice in 70 seconds, the second time
+ * meaning Vol. 2 ("blocco un secondo acquisto dello stesso pacchetto"). A database
+ * error answers no, so a sale is never lost to it.
+ */
+export async function ownsFunnelProduct(email: string, funnel: string): Promise<boolean> {
+  try {
+    const product = await productOf(funnel, "pack");
+    if (!product) return false;
+    return (await ownedProducts(email)).has(product);
+  } catch (err) {
+    console.error(`catalog: owned check failed for ${funnel}`, err);
+    return false;
+  }
+}
+
 /** The catalog product a funnel's upsell (or add-on) sells. */
 export async function offerProduct(funnel: string, key: string): Promise<string | null> {
   return productOf(funnel, key);

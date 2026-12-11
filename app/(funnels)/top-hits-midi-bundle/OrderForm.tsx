@@ -18,6 +18,7 @@ import { Rich } from "./Rich";
 import base from "./order.module.css";
 import { bumpFull } from "@/lib/bumpFull";
 import "../bumpDraft";
+import { LinkedText } from "../LinkedText";
 
 // The ClickFunnels order form of /order-top-hits-midi-bundle, step for step:
 //   1 · Your Info → first, last, email (saved as a lead), "GO TO STEP 2"
@@ -475,7 +476,7 @@ function PayBody({
       </button>
       {error && (
         <p className={s.error} role="alert">
-          {error}
+          <LinkedText text={error} />
         </p>
       )}
       <p className={s.respect}>{w.respect}</p>

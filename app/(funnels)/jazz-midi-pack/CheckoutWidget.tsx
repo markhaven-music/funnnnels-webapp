@@ -18,6 +18,7 @@ import { endJazzBonus, JazzBonusItem, useJazzBonus, type BonusCfg } from "./Bonu
 import { JAZZ_BONUS, JAZZ_BONUS_WORDS, type JazzBonusWords } from "./fiveMinBonus";
 import c from "./fiveMinBonus.module.css";
 import { CHOICE_MS, POPUP_WORDS } from "./offerPopup";
+import { LinkedText } from "../LinkedText";
 
 // The two-step order form, copied from the ClickFunnels checkout:
 //   1 · Your info  → name + email (saved as a lead before any card is asked for)
@@ -634,7 +635,7 @@ function PayStepBody({
       </button>
       {error && (
         <p className={s.error} role="alert">
-          {error}
+          <LinkedText text={error} />
         </p>
       )}
     </>
