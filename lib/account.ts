@@ -153,12 +153,14 @@ const SHELVES: Record<string, Shelf> = {
     cover: (o) => (o.offer ? (OFFER_COVERS[o.offer] ?? "/funnels/drunk-swing-grooves/product-600.webp") : "/funnels/drunk-swing-grooves/product-600.webp"),
     download: (o, file) => `/${drunkGrooves.slug}/download?order=${o.id}&file=${file}`,
   },
+  // ORACLE (bonus #3, app/(funnels)/midi-drums-bible/oracle) is a page, not a zip: it comes with the pack, and its
+  // link opens it with the order (the account and the receipt email list it with the downloads).
   [bible.slug]: {
     product: bible.product,
-    labels: { pack: bible.product, box: "Collector Box (shipped)", ...bible.fileNames },
-    unlocked: bibleUnlocked,
+    labels: { pack: bible.product, box: "Collector Box (shipped)", ...bible.fileNames, oracle: "Bonus #3: ORACLE, the beat finder (opens in your browser)" },
+    unlocked: (items) => [...bibleUnlocked(items), ...(bibleUnlocked(items).includes("pack") ? ["oracle"] : [])],
     cover: () => "/funnels/midi-drums-bible/box.svg",
-    download: (o, file) => `/${bible.slug}/download?order=${o.id}&file=${file}`,
+    download: (o, file) => (file === "oracle" ? `/${bible.slug}/oracle?order=${o.id}` : `/${bible.slug}/download?order=${o.id}&file=${file}`),
   },
   [jazz.slug]: {
     product: jazz.product,

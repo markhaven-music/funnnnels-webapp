@@ -106,6 +106,14 @@ export default async function ThankYou({
             ))}
           </div>
         )}
+        {/* ORACLE (bonus #3, ../oracle): the pack's beat finder, opened with this order. */}
+        {(sample || (paid && order && unlocked(order.items).includes("pack"))) && (
+          <div className={t.list}>
+            <a className={t.ghost} href={order ? `/${funnel.slug}/oracle?order=${order.id}` : "#"}>
+              Open ORACLE: find the right beat for your song
+            </a>
+          </div>
+        )}
         {paid && (
           <p className={t.note} data-clarity-mask="True">
             <Slots

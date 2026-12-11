@@ -34,6 +34,11 @@ export const FACTS = `MIDI DRUMS BIBLE (the new drum pack, comes out December 21
 - Collector Box (add-on on the order page, €57 / $57): a printed box with a USB stick shipped to the buyer, with the whole pack plus secret hooks and secret MIDI drums that are not in the download. Only the first 10 buyers can get one, and it ends with the launch week.
 - MIDI only, no drum sounds: you play the files with your own drums in any DAW that opens .mid files. Royalty-free. 60-day quality guarantee.
 
+ORACLE (the MIDI DRUMS BIBLE's beat finder, a web page for its buyers)
+- You type the speed of your song in BPM (or tap it) and pick how it feels: sad, dark, hard, aggressive, chill, dreamy, love, summer, club or bouncy. It lists the beats of the MIDI DRUMS BIBLE that fit, best first, also beats made at half or double your speed.
+- Every beat has a short audio preview with drums, then its full song and every part as MIDI files. In Chrome or Edge you drag a file from the page straight onto a track in your DAW or onto the desktop; in Safari, Firefox or on a phone you press Download.
+- Only for MIDI DRUMS BIBLE buyers: they open it from the thank-you page, from the ORACLE link in their download email, or from their account (m.thegrind.studio/account, sign in with the email they bought with). If a page says the link has expired, they open ORACLE again from the email or the account.
+
 Famous Beats Bundle (320 MIDI Beats)
 - Page: https://m.thegrind.studio/famous-beats-bundle
 - 320 drum grooves of famous songs, transcribed by hand and by ear, 32 volumes of 10 songs, 76 artists. File names have the volume, the BPM, the artist and the song.
