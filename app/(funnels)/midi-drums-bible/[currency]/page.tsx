@@ -29,11 +29,15 @@ export function generateStaticParams() {
 
 export const metadata: Metadata = {
   title: "MIDI DRUMS BIBLE · GRIND STUDIO",
+  // One address for search, whatever tags a link carries.
+  alternates: { canonical: "https://m.thegrind.studio/midi-drums-bible" },
   description: "The biggest drum pack we ever made comes out on December 21. 48 drum styles, every beat a full song, part by part, in MIDI.",
   openGraph: {
     title: "MIDI DRUMS BIBLE: every beat you need, as a full song.",
     description: "48 drum styles, every beat a full song in MIDI. Comes out December 21.",
     type: "website",
+    url: "https://m.thegrind.studio/midi-drums-bible",
+    images: [{ url: "https://m.thegrind.studio/funnels/midi-drums-bible/share.jpg", width: 1200, height: 630 }],
   },
 };
 

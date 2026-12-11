@@ -9,6 +9,7 @@ import { Cta } from "../../jazz-midi-pack/Cta";
 import { display } from "../../jazz-midi-pack/fonts";
 import { Tracking } from "../../top-hits-midi-bundle/Tracking";
 import { funnel } from "../funnel";
+import { ProductData } from "@/app/(funnels)/_kit/ProductData";
 import { AbPlayer, Clip, GrooveBrowser } from "../Players";
 import { Rich } from "../Rich";
 import { LANDING } from "../words";
@@ -26,12 +27,15 @@ export function generateStaticParams() {
 
 export const metadata: Metadata = {
   title: "Drunk Swing Grooves · GRIND STUDIO",
+  // One address for search, whatever tags a link carries.
+  alternates: { canonical: "https://m.thegrind.studio/drunk-swing-grooves" },
   description: "That drunk feeling, in MIDI: 80 drum grooves with the J Dilla-style swing of lofi and neo soul. Snare on the beat, everything else laid back.",
   openGraph: {
     title: "That drunk feeling. In MIDI, ready to drag in.",
     description: "80 MIDI drum grooves in 4 feels, 31 groove templates. By GRIND STUDIO.",
     type: "website",
-    images: [{ url: "/funnels/drunk-swing-grooves/share.webp", width: 1200, height: 630 }],
+    url: "https://m.thegrind.studio/drunk-swing-grooves",
+    images: [{ url: "https://m.thegrind.studio/funnels/drunk-swing-grooves/share.webp", width: 1200, height: 630 }],
   },
 };
 
@@ -58,6 +62,7 @@ export default async function DrunkSwingGrooves({ params }: { params: Promise<{ 
 
   return (
     <main className={`${s.page} ${display.variable}`}>
+      <ProductData slug={funnel.slug} name="Drunk Swing Grooves" description={metadata.description!} path="/drunk-swing-grooves" image="/funnels/drunk-swing-grooves/share.webp" currency={currency} />
       <Tracking value={price} currency={currency} product={funnel.product} />
       <Beacon funnel={funnel.slug} page="landing" />
       <script dangerouslySetInnerHTML={{ __html: CARRY_SCRIPT }} />

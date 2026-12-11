@@ -29,9 +29,14 @@ type Params = { currency: string };
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await shopSettings().catch(() => null);
+  const title = `${settings?.title ?? "Shop"} · ${BRAND.name}`;
+  const description = settings?.intro || "Drag-and-drop MIDI drum patterns, chord progressions and complete beats. Works in every DAW, Mac and PC. Instant download.";
   return {
-    title: `${settings?.title ?? "Shop"} · ${BRAND.name}`,
-    description: settings?.intro || "Drag-and-drop MIDI drum patterns, chord progressions and complete beats. Works in every DAW, Mac and PC. Instant download.",
+    title,
+    description,
+    // One address for search (the page is cached per currency under /shop/<currency>), and a picture for shared links.
+    alternates: { canonical: "https://m.thegrind.studio/shop" },
+    openGraph: { title, description, type: "website", url: "https://m.thegrind.studio/shop", images: [{ url: "https://m.thegrind.studio/funnels/shop/share.jpg", width: 1200, height: 630 }] },
   };
 }
 

@@ -19,3 +19,11 @@ Facts the page states, all checked on the built pack (T7 `02. All products/18. M
   are also in no MIDI DRUMS BIBLE or Vault beat (vol2.py: 0 of 480 against 7,680).
 - Previews: beat 01 of each style, rendered on drum samples; the picture of a whole beat is Trap beat 01's EXTENDED song.
 - 60-day quality guarantee, "you get a refund"; never "money back" (the old badge-guarantee.webp says it: not used).
+
+## Search (2026-12-11)
+
+- "il SEO del sito è ottimale?" → "Sì, applica 1-4": the landing is in Google in English and Italian (ClickFunnels'
+  noindex is gone there; French, Spanish, German, the Black Friday copy and the upsells keep it). Its address for search
+  is /en/midi-drum-kit and /it/midi-drum-kit (canonical + hreflang), share picture share.jpg (the boxes on black), and
+  Google reads the product with the price Products has (landing.ts searchHead, lib/seo.ts). Both are in the sitemap.
+- Left alone on purpose: the page's many h1 (point 5, "lascio fuori il 5"): changing ClickFunnels' markup could move the look.

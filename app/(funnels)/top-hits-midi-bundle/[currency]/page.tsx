@@ -18,6 +18,7 @@ import { LANDING } from "../words";
 import s from "../landing.module.css";
 import { BfDeal } from "@/app/(funnels)/_kit/BfClock";
 import { sitewideOn } from "@/lib/blackFriday";
+import { ProductData } from "@/app/(funnels)/_kit/ProductData";
 
 // The TOP HITS MIDI Bundle sales page, a 1:1 copy of the ClickFunnels one
 // (thegrind.studio/top-hits-midi-bundle--2ff37). Words in ../words.ts (lists in
@@ -33,11 +34,15 @@ export function generateStaticParams() {
 
 export const metadata: Metadata = {
   title: "TOP HITS MIDI Bundle",
+  // One address for search, whatever tags a link carries.
+  alternates: { canonical: "https://m.thegrind.studio/top-hits-midi-bundle" },
   description: "We copied the chord progressions of 1,000 top hits so you can use them. 1,000 MIDI chord progressions from 496 artists.",
   openGraph: {
     title: "We copied the chord progressions of top hits so you can use them.",
     description: "1,000 MIDI chord progressions, transcribed 1:1 from top hits. By GRIND STUDIO.",
     type: "website",
+    url: "https://m.thegrind.studio/top-hits-midi-bundle",
+    images: [{ url: "https://m.thegrind.studio/funnels/top-hits-midi-bundle/share.jpg", width: 1200, height: 630 }],
   },
 };
 
@@ -50,6 +55,7 @@ export default async function TopHitsPage({ params }: { params: Promise<{ curren
 
   return (
     <main className={`${s.page} ${fontVars}`}>
+      <ProductData slug={funnel.slug} name="TOP HITS MIDI Bundle" description={metadata.description!} path="/top-hits-midi-bundle" image="/funnels/top-hits-midi-bundle/share.jpg" currency={currency} />
       <Tracking value={price} currency={currency} />
       <Beacon funnel={funnel.slug} page="landing" />
       <div className={s.topbar}>{sitewideOn("top-hits-midi-bundle") ? <BfDeal currency={currency} regular={97} /> : w.topbar}</div>

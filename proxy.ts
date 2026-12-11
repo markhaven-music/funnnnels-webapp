@@ -329,10 +329,15 @@ function landingVariant(request: NextRequest): { variant: LpVariant | AccentVari
   return { variant: Math.random() < 0.5 ? "lp-old" : "lp-new", assign: true };
 }
 
+const CRAWLER = /bot\b|Google-InspectionTool|GoogleOther|crawl|spider|slurp|facebookexternalhit|whatsapp|preview/i;
+
 /** The same for the Famous Beats landing: ?lp=old|jazz|… is a look, else the cookie's page, else one at random, kept. */
 function fbbVariant(request: NextRequest): { variant: FbbLp; assign: boolean } {
   const asked = `fbb-${request.nextUrl.searchParams.get("lp")}`;
   if (isFbbLp(asked)) return { variant: asked, assign: false };
+  // Search engines and link previews (no cookies: a new draw on every visit) always read the same page, the Jazz-style
+  // one, which a third of the visitors see too; the page is in Google since 2026-12-11.
+  if (CRAWLER.test(request.headers.get("user-agent") ?? "")) return { variant: "fbb-jazz", assign: false };
   const kept = request.cookies.get(FBB_LP.cookie)?.value;
   // a page out of the draw (fbb-old since 2026-11-19) draws again
   if (isFbbLp(kept) && FBB_LP.split.includes(kept)) return { variant: kept, assign: false };

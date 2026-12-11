@@ -31,6 +31,15 @@ export function generateStaticParams() {
 export const metadata: Metadata = {
   title: "Grind Studio · MIDI packs that make beats bounce",
   description: "Drag-and-drop MIDI drum patterns, chord progressions and complete beats for producers. Works in every DAW, Mac and PC. Instant download.",
+  // One address for search (the page is cached per currency under /home/<currency>), and a picture for shared links.
+  alternates: { canonical: "https://m.thegrind.studio/" },
+  openGraph: {
+    title: "Grind Studio · MIDI packs that make beats bounce",
+    description: "Drag-and-drop MIDI drum patterns, chord progressions and complete beats for producers.",
+    type: "website",
+    url: "https://m.thegrind.studio/",
+    images: [{ url: "https://m.thegrind.studio/funnels/shop/share.jpg", width: 1200, height: 630 }],
+  },
 };
 
 // The home's grid: the first ones of the shop's, the whole shop one click away.

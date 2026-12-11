@@ -122,3 +122,6 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - "metti anche TOP HITS MIDI BUNDLE come order bump dell order page": TOP HITS is the first tick box (funnel_items
   bump top-hits €27/$27 added, struck 97, the product's saved words); whoever ticks it skips the TOP HITS upsell
   page after the order (same id, fv_owned). Order: TOP HITS, Drunk Swing Grooves, HUSTLE.
+- Search (2026-12-11, "Sì, applica 1-4"): one address for all the test's pages (canonical /famous-beats-bundle),
+  ClickFunnels' noindex out of fbb-cf, the product and its price for Google (ProductData), in the sitemap. Search
+  engines and link previews always read the Jazz-style page (proxy.ts CRAWLER): no cookie, so they would draw again each visit.

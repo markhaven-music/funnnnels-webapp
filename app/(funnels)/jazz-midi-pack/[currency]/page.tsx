@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CURRENCIES, type Currency } from "@/lib/geo";
 import { JazzLanding } from "../LandingView";
+import { ProductData } from "@/app/(funnels)/_kit/ProductData";
 
 // Copy rules: grind-studio-landing-pages/docs/copy-style.md ("Diretto").
 // Every claim is in BRIEF.md. The sections are edited in the dashboard
@@ -37,5 +38,10 @@ export const metadata: Metadata = {
 export default async function JazzMidiPackPage({ params }: { params: Promise<{ currency: string }> }) {
   const { currency } = (await params) as { currency: Currency };
   if (!CURRENCIES.includes(currency)) notFound();
-  return <JazzLanding currency={currency} />;
+  return (
+    <>
+      <ProductData slug="jazz-midi-pack" name="Jazz MIDI Pack" description={metadata.description!} path="/jazz-midi-pack" image="/funnels/jazz-midi-pack/vsl-en-1600.webp" currency={currency} />
+      <JazzLanding currency={currency} />
+    </>
+  );
 }

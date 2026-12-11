@@ -68,7 +68,9 @@ export function cfLandingHtml(currency: Currency, price: number, popupPrice: num
       "{{HEAD}}",
       `<script>${ORIGIN_BOUNCE_JS}</script>\n<style>${FIXES}\n${CSS}</style>\n<script>${beaconScript({ funnel: funnel.slug, page: "landing", abCookie: FBB_LP.cookie })};\n${popupPrice === null ? "" : fbbPopupJs(popupPrice, currency)}\n${AVAILABILITY_JS}</script>\n${headScripts()}`,
     )
-    .replace("{{BODY}}", `<script>${CARRY_JS}</script>`);
+    .replace("{{BODY}}", `<script>${CARRY_JS}</script>`)
+    // ClickFunnels' noindex out (2026-12-11, "applica 1-4"): the bundle's one address for search, as the test's other pages say it.
+    .replace('<meta name="robots" content="noindex">', '<link rel="canonical" href="https://m.thegrind.studio/famous-beats-bundle">');
   html = faster(html.replaceAll(UPSELL_VIDEO, funnel.vsl.wistiaId), "vsl-famous", [], "#f5b800").replaceAll("/funnels/midi-drum-kit/vsl-famous.webp", POSTER);
   return html;
 }

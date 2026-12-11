@@ -23,6 +23,33 @@ import { funnel } from "./funnel";
 import { money, paths, type Lang } from "./i18n";
 import { popupLandingJs } from "./popupBump";
 import { BF, BF_CLOCK_JS, bfBarHtml } from "@/lib/blackFriday";
+import { abs, productJsonLd } from "@/lib/seo";
+
+// Search (2026-12-11, "il SEO del sito è ottimale?" → "Sì, applica 1-4"). ClickFunnels' template says noindex, and the
+// page kept it here by accident: Google never showed our best seller. The landing in the languages in use (English and
+// Italian, LP.langs) now says instead: its one address whatever tags a link carries (/en/midi-drum-kit, where the ads
+// and the store send; /midi-drum-kit is the same page), the other language's page, a share picture, and the product
+// with the price the page shows (lib/seo.ts). French, Spanish and German keep noindex (not in use), and so do the
+// Black Friday copy and the editor's frame.
+const NOINDEX = '<meta name="robots" content="noindex">';
+const SHARE = "/funnels/midi-drum-kit/share.jpg";
+const found = (lang: Lang) => abs(`/${lang}/midi-drum-kit`);
+function searchHead(lang: Lang, currency: Currency, price: number, meta: { title: string; description: string }): string {
+  const url = found(lang);
+  return [
+    `<link rel="canonical" href="${url}">`,
+    ...LP.langs.map((l) => `<link rel="alternate" hreflang="${l}" href="${found(l as Lang)}">`),
+    `<link rel="alternate" hreflang="x-default" href="${found("en")}">`,
+    `<meta property="og:type" content="website">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:title" content="${escapeAttr(meta.title)}">`,
+    `<meta property="og:description" content="${escapeAttr(meta.description)}">`,
+    `<meta property="og:image" content="${abs(SHARE)}">`,
+    `<meta property="og:image:width" content="1200">`,
+    `<meta property="og:image:height" content="630">`,
+    `<script type="application/ld+json">${productJsonLd({ name: "MIDI Drum Kit", description: meta.description, path: `/${lang}/midi-drum-kit`, image: SHARE, price, currency })}</script>`,
+  ].join("\n");
+}
 
 // Where the red bar's words go on the Black Friday copy (filled once the page is built).
 const BF_SLOT = "BFBARSLOT";
@@ -189,6 +216,8 @@ export function landingHtml(lang: Lang, currency: Currency, price: number = pric
     )
     .replace("{{BODY}}", BODY_SCRIPT);
   if (lang === "en") html = html.replace(FREE_BAR_AT, (at) => FREE_BAR + at);
+  // Found by search in the languages in use (searchHead above); a function, so "$" in the words stays as written.
+  if (!marks && !bf && LP.langs.includes(lang)) html = html.replace(NOINDEX, () => searchHead(lang, currency, price, meta));
   const video = VIDEOS[lang];
   html = html.replaceAll(funnel.wistiaId, video.id);
   for (const [from, to] of Object.entries(LANG_IMAGES[lang] ?? {})) {
