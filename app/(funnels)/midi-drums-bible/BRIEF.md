@@ -38,6 +38,14 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   out" (olwag9yq77, 2:19: EXODUS 210 beats, REVELATION 270, ORACLE, 10 Collector Boxes, ends Dec 27 midnight New
   York), switched at render time (funnel.ts heroVideo).
 - 2026-12-08: a VST bonus asked about; advised against for Dec 21 (no own plugin, signing, two platforms).
+- 2026-11-22 + 2026-12-11 ("yes we need beats 70 to 90"): trap is also written slow. 71 of the pack's trap beats
+  (and 1,066 in the Vault, 12 in EXODUS) are written full-time at 70 to 90 bpm: snare or clap on 2 and 4, hats in
+  32nds. Same notes at the same moments as the half-time beat at 140-180, so every section has half the bars (verse
+  4 bars, full song 36 or 40). Per style in the pack: Trap, Melodic Trap, Pain Trap 10 each, RnB Trapsoul 8, Atlanta
+  Trap 8, Dark Trap 6, Florida Trap 6, Psychedelic Trap 5, Memphis Trap 4, Rage and Plugg 4 (mdk2.py SLOW, from the
+  17 under-100 bpm songs of the owner's Famous Beats transcriptions). The rest of those styles stays half-time
+  (Trap 120 to 164). Phonk, Slow Bounce, Drill unchanged. Beats the launch videos play (Trap 1, 8, 14, 37, Pain
+  Trap 1) and MIDI Drum Kit Vol.2 stay as they were.
 - Guarantee: 60-day quality guarantee, never "money back" (memory never-money-back).
 - No reviews on the page: none exist for this product, none invented.
 
@@ -50,7 +58,8 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   Reggae, Phonk.
 - Every beat comes as a full song, part by part, in MIDI: Intro, Verse, Hook, Bridge, Outro, plus Intro Long,
   Pre-Hook, Hook (lift after 4 / after 8), Switch-Up, Breakdown, Outro Long. A full-song file (e.g. 72 bars for
-  Trap beat 1: I V V H V V H B H O) and every part on its own, drum-rack and GM versions.
+  Trap beat 1: I V V H V V H B H O) and every part on its own, drum-rack and GM versions. Slow trap beats
+  (70-90 bpm, full-time) have half the bars: 36 or 40 in the full song.
 - Trap beat 1 hook, bar 1 (shown on the page): kick 1 and 13, snare + clap 9, closed hats every 8th, open hats 5 and
   13, 808 1 and 13 (16 steps).
 - Any DAW (MIDI). Royalty-free.

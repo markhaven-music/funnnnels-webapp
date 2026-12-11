@@ -8,7 +8,7 @@
 // on the T7; uploaded to R2 under midi-drums-bible/. Every buyer of the pack gets all of them (funnel.ts unlocked).
 
 const FAMILIES = [
-  { name: "Trap", beats: 6600, vaultMb: 244, previewsMb: 224 },
+  { name: "Trap", beats: 6600, vaultMb: 243, previewsMb: 221 },
   { name: "Hip-Hop", beats: 6000, vaultMb: 230, previewsMb: 248 },
   { name: "Latin, Caribbean and Afro", beats: 5400, vaultMb: 224, previewsMb: 235 },
   { name: "Club and Rave", beats: 8400, vaultMb: 335, previewsMb: 285 },

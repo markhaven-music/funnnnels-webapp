@@ -52,6 +52,11 @@ for si, style in enumerate(names):
         beats.append([si, int(m.group(2)), int(m.group(3)), bars(song), bars(ext)])
         files[base] = mine
 
+# Trap styles also have beats written full-time at 70-90 bpm (mdk2.py SLOW): their slow range, from the beats themselves.
+for si, st in enumerate(styles):
+    slow = [b[2] for b in beats if b[0] == si and b[2] < st["lo"]]
+    if slow: st["slo"], st["shi"] = min(slow), max(slow)
+
 json.dump({"styles": styles, "beats": beats}, open(os.path.join(OUT, "beats.json"), "w"), separators=(",", ":"))
 json.dump(files, open(os.path.join(OUT, "files.json"), "w"), separators=(",", ":"))
 print(len(styles), "styles,", len(beats), "beats,", sum(map(len, files.values())), "MIDI files")

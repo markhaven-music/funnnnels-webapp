@@ -20,11 +20,12 @@ const QUICK = [70, 90, 100, 120, 130, 140, 150, 160];
 const pad = (n: number) => String(n).padStart(2, "0");
 const baseOf = (style: number, n: number, bpm: number) => `MDK2_${STYLES[style].name.replace(/ /g, "")}_Beat${pad(n)}_${bpm}bpm`;
 
-/** The styles that live at this speed: in their range (±3), or at half or double of it. */
+/** The styles that live at this speed: in their range (±3), or at half or double of it. Trap styles also have
+ *  beats written full-time at 70-90 (slo-shi), which count as the same speed. */
 function stylesAt(bpm: number) {
   const out: { style: number; mode: Row["mode"] }[] = [];
-  STYLES.forEach((st, i) => {
-    const near = (x: number) => x >= st.lo - 3 && x <= st.hi + 3;
+  STYLES.forEach((st: { lo: number; hi: number; slo?: number; shi?: number }, i) => {
+    const near = (x: number) => (x >= st.lo - 3 && x <= st.hi + 3) || (st.slo !== undefined && st.shi !== undefined && x >= st.slo - 3 && x <= st.shi + 3);
     if (near(bpm)) out.push({ style: i, mode: "same" });
     else if (near(bpm / 2)) out.push({ style: i, mode: "half" });
     else if (near(bpm * 2)) out.push({ style: i, mode: "double" });

@@ -16,7 +16,7 @@ the feeling says which one (sad → Pain Trap, summer → Afrobeats, club → Am
 | `access.ts` | who gets in, the signed pass, which R2 object a request may get |
 | `file/route.ts` | one MIDI file or a beat's MP3 preview: checks the pass, redirects to R2 (link valid 10 min) |
 | `beat/route.ts` | the list of a beat's MIDI files (for "Every part of this beat") |
-| `beats.json` | for the page: 48 styles (name, family, tempo range) and 1,920 beats (style, number, bpm, bars of the full song and the extended song) |
+| `beats.json` | for the page: 48 styles (name, family, tempo range, and for the trap styles the 70-90 range of their full-time beats: `slo`, `shi`) and 1,920 beats (style, number, bpm, bars of the full song and the extended song) |
 | `files.json` | server only: the 74,185 MIDI files, per beat |
 
 `beats.json` and `files.json` are built from the pack on the drive by `tools/oracle_index.py` (the tempo ranges and
@@ -52,7 +52,8 @@ the variable to close that door.
    or at double (a 170 beat for an 85 song: 2 times shorter); half and double cost 1 BPM more than the same speed.
    The list takes the tightest window around the speed that still gives 8 beats: ±3, ±6, ±10, ±20 BPM.
    Above the feelings, the styles that live at that speed (their range ±3, or half or double of it), tap one to
-   see only its beats.
+   see only its beats. The trap styles also have beats written full-time at 70-90 bpm (mdk2.py `SLOW`, 2026-12-11):
+   at 70-90 they count as the same speed, not half.
 2. Feeling: a style fits a feeling with weight 3 (its first feeling), 2 or 1; 0 = not shown. No feeling = every style.
 3. Order: weight, then the nearest speed, then the pack's order. At most 3 beats of a style in the first ones, so
    the list shows the choice; 12 at a time.
