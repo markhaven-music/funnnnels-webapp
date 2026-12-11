@@ -21,7 +21,8 @@ export const VIDEOS: Video[] = [
   { n: 3, wistiaId: null, media: "w8rurtyuml", opens: "2026-12-15T15:00:00Z", title: "The right drums in seconds", out: "December 15", lines: [],
     ask: "How long do you scroll for drums before you start a beat?",
     quick: ["Over an hour", "About 30 minutes", "A few minutes", "I use the same drums every time"] },
-  { n: 4, wistiaId: null, title: "The pack comes out", out: "December 21", lines: [] },
+  { n: 4, wistiaId: null, media: "olwag9yq77", opens: "2026-12-21T17:00:00Z", title: "The pack comes out", out: "December 21", lines: [],
+    ask: "Which style do you open first?", quick: ["Trap", "Boom bap", "Afrobeats", "House"] },
 ];
 
 /** The videos as a visitor sees them right now: an uploaded video counts as out (wistiaId set) only from its `opens` time. */
