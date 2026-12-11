@@ -5,6 +5,8 @@ import { LAUNCH } from "@/app/free/bible/launch";
 // them"): the list gets in 1 hour early, a Collector Box for the first 10 buyers, launch week to Dec 27.
 // Everything that isn't layout lives here; the launch times in app/free/bible/launch.ts. Claims: ./BRIEF.md.
 
+import { PACK_PARTS, PART_FILES, PART_NAMES } from "./parts";
+
 export const funnel = {
   slug: "midi-drums-bible",
   product: "MIDI DRUMS BIBLE",
@@ -43,8 +45,9 @@ export const funnel = {
       pitch: "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. Only 10 exist.",
     },
   ],
-  // Paid zip in Cloudflare R2 (lib/r2.ts). NOT UPLOADED YET: it must be there before December 21.
+  // Paid zips in Cloudflare R2 (lib/r2.ts), uploaded 2026-12-11: the pack and its 10 parts (./parts.ts).
   files: {
+    ...PART_FILES,
     pack: "midi-drums-bible/MIDI DRUMS BIBLE.zip",
     // The launch bonuses (owner 2026-12-11, Cymatics' numbered stack): #1 EXODUS and #2 REVELATION, two packs of
     // beats that are in no other pack (beats 681-690 of every style, ~/Desktop/MIDI Drum Kit 2 Tools/bonus.py).
@@ -56,6 +59,7 @@ export const funnel = {
   // (they end Dec 28 05:00 UTC with the box): take them out of `includes` once the launch week is over.
   includes: { pack: ["exodus", "revelation"] } as Record<string, readonly string[]>,
   fileNames: {
+    ...PART_NAMES,
     exodus: "Bonus #1: EXODUS (210 hip-hop full song beats)",
     revelation: "Bonus #2: REVELATION (270 full song beats)",
   } as Record<string, string>,
@@ -69,8 +73,10 @@ export const funnel = {
   },
 } as const;
 
-/** An order's files: the box is shipped, so the pack and its bonuses download. */
-export const unlocked = (items: readonly string[]) => [...new Set(items.filter((i) => i !== "box").flatMap((i) => [i, ...(funnel.includes[i] ?? [])]))];
+/** An order's files: the box is shipped, so the pack (with its Vault and preview zips) and its bonuses download. */
+export const unlocked = (items: readonly string[]) => [
+  ...new Set(items.filter((i) => i !== "box").flatMap((i) => [i, ...(i === "pack" ? PACK_PARTS : []), ...(funnel.includes[i] ?? [])])),
+];
 
 /** The hero video right now: video 4 from the list time (LAUNCH.early) on, video 1 before. */
 export const heroVideo = (now = Date.now()) => (now >= new Date(LAUNCH.early).getTime() ? funnel.vslOpen : funnel.vsl);

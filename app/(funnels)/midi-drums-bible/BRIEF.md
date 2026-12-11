@@ -54,14 +54,16 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - Trap beat 1 hook, bar 1 (shown on the page): kick 1 and 13, snare + clap 9, closed hats every 8th, open hats 5 and
   13, 808 1 and 13 (16 steps).
 - Any DAW (MIDI). Royalty-free.
+- The files (checked 2026-12-11): 1,920 beats in the pack (93,662 MIDI) + the Vault, beats 041-640 of every style
+  (28,800 beats, 1,112,548 MIDI) = **1,206,210 MIDI files**, plus 1,920 mp3 previews. Built from the real-source seeds
+  of 2026-11-22 (a rebuild on 12-11 is byte-identical). A buyer downloads 11 zips (./parts.ts): the pack 83 MB, the
+  Vault in 5 zips by family (91 to 335 MB), the previews in 5 (107 to 285 MB), 2.3 GB in all, in R2 under midi-drums-bible/.
 
 ## Still to make true before Dec 21
 - The bonuses end with the launch week: take them out of funnel.ts `includes` after Dec 28 05:00 UTC.
-- "Over one million MIDI files": the Vault must be rebuilt after the genre fixes (memory mdk2-launch-dec21), then counted.
 - ORACLE (bonus #3) is built (2026-12-11, ./oracle, its README.md): speed (type or tap, half and double speed too),
   then one of 10 feelings, then the pack's beats that fit with an MP3 preview, drag out (Chrome, Edge) or Download.
   Buyers only (the order, as the download route), the files from R2 `midi-drums-bible/pack/`. Every pack owner gets
   it, also after the launch week: if it should close with the other bonuses, gate it on the order date.
-- The zip must be in R2 at `midi-drums-bible/MIDI DRUMS BIBLE.zip` (funnel.ts files.pack).
 - The Collector Box must be producible (maker, shipping cost) before the first one sells.
 - The price after the launch week is not decided: the page keeps €297.
