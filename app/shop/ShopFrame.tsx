@@ -7,6 +7,7 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { AddToCart, CartLink } from "./ShopClient";
 import { interTight, poppins } from "./fonts";
 import s from "./shop.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // What the store's pages share (the homepage, the shop, its products and
 // cart): the bar with the menu and the cart, the footer, and the product card
@@ -19,7 +20,7 @@ export function ShopFrame({ children, className = "" }: { children: React.ReactN
         <div className={`${s.wrap} ${s.bar}`}>
           <a href="/" className={s.logo}>
             {/* The Grind Studio wordmark, white, at 2× its height here. */}
-            <img src="/funnels/shop/logo.webp" alt={BRAND.name} width={360} height={42} />
+            <img src={`${MEDIA_ORIGIN}/funnels/shop/logo.webp`} alt={BRAND.name} width={360} height={42} />
           </a>
           <nav className={s.nav} aria-label="Store">
             <a href="/shop">All packs</a>

@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import v from "./vol2Offer.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // One whole Vol.2 beat per style (beat 01 of each, public/funnels/midi-drum-kit/vol2/<slug>.mp3), played on tap only:
 // nothing is fetched before (docs/page-speed.md). One beat at a time; the round yellow disc, a square while playing.
@@ -24,7 +25,7 @@ export function Previews({ items }: { items: Preview[] }) {
       setOn(null);
       return;
     }
-    a.src = `/funnels/midi-drum-kit/vol2/${slug}.mp3`;
+    a.src = `${MEDIA_ORIGIN}/funnels/midi-drum-kit/vol2/${slug}.mp3`;
     a.currentTime = 0;
     a.play().catch(() => setOn(null));
     setOn(slug);

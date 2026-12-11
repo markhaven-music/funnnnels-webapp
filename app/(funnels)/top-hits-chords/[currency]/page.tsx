@@ -21,6 +21,7 @@ import vs from "../../jazz-midi-pack/value.module.css";
 import t from "../th.module.css";
 import { BfDeal } from "@/app/(funnels)/_kit/BfClock";
 import { sitewideOn } from "@/lib/blackFriday";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The TOP HITS MIDI Bundle sales page of its new funnel (2026-11-10, "crea nuovo funnel per
 // TOP HITS MIDI Bundle con TUTTO", "crea un funnel a parte"): built on the Jazz page's own CSS
@@ -72,7 +73,7 @@ const COVERS: Record<string, [string, string]> = {
   "anime-pack": [`${JAZZ}/bonus-3-360.webp`, `${JAZZ}/bonus-3-640.webp`],
   "emotional-keys": [`${JAZZ}/bonus-4-360.webp`, `${JAZZ}/bonus-4-640.webp`],
   "drum-loops": [`${JAZZ}/bonus-5-360.webp`, `${JAZZ}/bonus-5-640.webp`],
-  "essential-drums": ["/funnels/famous-beats-bundle/bonus-essential-360.webp", "/funnels/famous-beats-bundle/bonus-essential-640.webp"],
+  "essential-drums": [`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/bonus-essential-360.webp`, `${MEDIA_ORIGIN}/funnels/famous-beats-bundle/bonus-essential-640.webp`],
 };
 // The file the "how it works" picture shows: its place in the bundle and its first notes.
 const TREE = first.blinding;
@@ -135,7 +136,7 @@ export default async function TopHitsLanding({ params }: { params: Promise<{ cur
           <header className={`${s.wrap} ${s.topbar}`}>
             <span className={s.logo}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+              <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
             </span>
             <span className={s.tag}>
               <span className={s.dot} aria-hidden />
@@ -194,7 +195,7 @@ export default async function TopHitsLanding({ params }: { params: Promise<{ cur
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={s.dawLogos}
-            src="/funnels/midi-drum-kit/daws.webp"
+            src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/daws.webp`}
             alt="Ableton Live · Logic · FL Studio · Cubase · Studio One · Reaper · Bitwig · GarageBand"
             width={1000}
             height={63}
@@ -572,7 +573,7 @@ export default async function TopHitsLanding({ params }: { params: Promise<{ cur
           <div className={`${s.guarantee} ${s.panel} ${s.two}`}>
             <div className={`${s.sealWrap} ${s.twoBody}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
+              <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
             </div>
             <div className={s.twoHead}>
               <h2 className={s.h2}>{w.guarantee.title}</h2>

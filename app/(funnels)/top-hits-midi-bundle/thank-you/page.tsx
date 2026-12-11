@@ -15,6 +15,7 @@ import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import s from "../order.module.css";
 import t from "./thanks.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -84,7 +85,7 @@ export default async function ThankYou({
       ))}
       <header className={s.header} style={{ display: "block" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.logo} src="/funnels/top-hits-midi-bundle/logo.png" alt="GRIND STUDIO" width={900} height={103} />
+        <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/top-hits-midi-bundle/logo.png`} alt="GRIND STUDIO" width={900} height={103} />
       </header>
       <section className={t.wrap}>
         <h1 className={t.title}>{state.title}</h1>

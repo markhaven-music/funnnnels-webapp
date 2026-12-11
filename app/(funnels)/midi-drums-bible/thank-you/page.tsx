@@ -17,6 +17,7 @@ import { Clarity } from "../../Clarity";
 import { funnel, unlocked } from "../funnel";
 import { noteBoxOrder } from "@/lib/bibleBox";
 import { BoxAddress } from "../BoxAddress";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // TOP HITS' thank-you page (../../top-hits-midi-bundle/thank-you) for the MIDI DRUMS BIBLE, as Drunk Swing
 // Grooves' is. A Collector Box order also gets the shipping form, and support@ hears about it (lib/bibleBox.ts).
@@ -92,7 +93,7 @@ export default async function ThankYou({
       ))}
       <header className={s.header} style={{ display: "block" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.logo} src="/funnels/top-hits-midi-bundle/logo.png" alt="GRIND STUDIO" width={900} height={103} />
+        <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/top-hits-midi-bundle/logo.png`} alt="GRIND STUDIO" width={900} height={103} />
       </header>
       <section className={t.wrap}>
         <h1 className={t.title}>{state.title}</h1>

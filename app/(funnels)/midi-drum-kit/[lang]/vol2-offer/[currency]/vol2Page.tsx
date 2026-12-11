@@ -16,6 +16,7 @@ import { SHOP_SLUG } from "@/lib/shop";
 import u from "../../jazz-offer/[currency]/jazzOffer.module.css";
 import v from "./vol2Offer.module.css";
 import { Previews, type Preview } from "./Previews";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // MIDI Drum Kit Vol.2 as the Drum Kit's first one-click upsell (2026-11-23, "xkè poi lo mettiamo come oto
 // upsell di midi drum kit vol1", then "Yes, make the OTO"). English in every language for now, like the Jazz
@@ -98,7 +99,7 @@ export async function Vol2Page({ params, alone }: { params: Params; alone: boole
             MIDI Drum Kit Vol.2: 480 beats already arranged from intro to outro, in 12 hip-hop styles. Drag one in and the drums play the
             whole song: verse, hook, switch-up, breakdown, outro. {alone ? `Get it for ${price}.` : `Add it to your order for ${price}.`}
           </p>
-          <img className={v.box} src="/funnels/midi-drum-kit/vol2/box-480.webp" srcSet="/funnels/midi-drum-kit/vol2/box-480.webp 480w, /funnels/midi-drum-kit/vol2/box-720.webp 720w" sizes="300px" width={480} height={638} alt="MIDI Drum Kit Vol.2 box" fetchPriority="high" />
+          <img className={v.box} src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/vol2/box-480.webp`} srcSet="/funnels/midi-drum-kit/vol2/box-480.webp 480w, /funnels/midi-drum-kit/vol2/box-720.webp 720w" sizes="300px" width={480} height={638} alt="MIDI Drum Kit Vol.2 box" fetchPriority="high" />
           <Buttons price={price} alone={alone} />
         </div>
       </section>
@@ -141,7 +142,7 @@ export async function Vol2Page({ params, alone }: { params: Params; alone: boole
         </div>
         <div className={v.song}>
           <div className={v.songScroll}>
-            <img src="/funnels/midi-drum-kit/vol2/whole-beat.svg" width={1352} height={256} alt="One Vol.2 beat from start to finish: intro, hook, verses, pre-hook, hook, switch-up, verse, hook lifting, breakdown, hook, outro, 104 bars" loading="lazy" decoding="async" />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/vol2/whole-beat.svg`} width={1352} height={256} alt="One Vol.2 beat from start to finish: intro, hook, verses, pre-hook, hook, switch-up, verse, hook lifting, breakdown, hook, outro, 104 bars" loading="lazy" decoding="async" />
           </div>
           <p className={v.hint}>104 bars. Swipe to see the whole beat.</p>
         </div>

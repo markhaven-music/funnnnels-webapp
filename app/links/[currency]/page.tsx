@@ -6,6 +6,7 @@ import { resolveFunnel } from "@/lib/funnels";
 import { CURRENCIES, type Currency } from "@/lib/geo";
 import { storeItems, type StoreItem } from "@/lib/storefront";
 import l from "../links.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // Grind Studio's link in bio (Instagram): one page, a row per pack that opens
 // its sales page. m.thegrind.studio/links forwards here (a rewrite in
@@ -35,7 +36,7 @@ const EXTRA: { slug: string; funnel: string; href: string; line: string; pic: St
     funnel: "drunk-swing-grooves",
     href: "/drunk-swing-grooves",
     line: "J Dilla-style drunk drums, as MIDI grooves.",
-    pic: { src: "/funnels/drunk-swing-grooves/pack-square-600.webp", width: 600, height: 600 },
+    pic: { src: `${MEDIA_ORIGIN}/funnels/drunk-swing-grooves/pack-square-600.webp`, width: 600, height: 600 },
   },
 ];
 
@@ -57,7 +58,7 @@ export default async function Links({ params }: { params: Promise<{ currency: st
   return (
     <main className={`${l.page} ${poppins.variable}`}>
       <header className={l.head}>
-        <img className={l.logo} src="/funnels/shop/logo.webp" alt={BRAND.name} width={360} height={42} fetchPriority="high" />
+        <img className={l.logo} src={`${MEDIA_ORIGIN}/funnels/shop/logo.webp`} alt={BRAND.name} width={360} height={42} fetchPriority="high" />
         <p className={l.lead}>MIDI packs that make your beats bounce. Any DAW, instant download.</p>
       </header>
 

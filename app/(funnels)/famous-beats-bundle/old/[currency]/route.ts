@@ -3,6 +3,7 @@ import { CURRENCIES, type Currency, priceIn } from "@/lib/geo";
 import { funnel } from "../../funnel";
 import { landingHtml } from "../../landing";
 import { pageEdits } from "@/lib/pageTexts";
+import { mediaHtml } from "@/lib/media";
 
 // The landing test's "fbb-old" (../../landingTest.ts): the Astro page as it was live until
 // 2026-11-10 (../../landing.ts), one prebuilt document per currency. proxy.ts rewrites
@@ -21,5 +22,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ currenc
   if (!CURRENCIES.includes(currency as Currency)) return new Response("Not found", { status: 404 });
   const price = priceIn(((await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!).price, currency as Currency);
   const edits = (await pageEdits(funnel.slug, "en", true)).landing ?? {};
-  return new Response(landingHtml(currency as Currency, price, edits), { headers: { "content-type": "text/html; charset=utf-8" } });
+  return new Response(mediaHtml(landingHtml(currency as Currency, price, edits)), { headers: { "content-type": "text/html; charset=utf-8" } });
 }

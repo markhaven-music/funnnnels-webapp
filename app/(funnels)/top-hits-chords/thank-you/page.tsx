@@ -15,6 +15,7 @@ import t from "../../top-hits-midi-bundle/thank-you/thanks.module.css";
 import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import { funnel, unlocked } from "../funnel";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The live TOP HITS funnel's thank-you page (../../top-hits-midi-bundle/thank-you) for this
 // funnel's orders: the bundle, its six bonuses, the add-ons and the upsells bought after it.
@@ -88,7 +89,7 @@ export default async function ThankYou({
       ))}
       <header className={s.header} style={{ display: "block" }}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.logo} src="/funnels/top-hits-midi-bundle/logo.png" alt="GRIND STUDIO" width={900} height={103} />
+        <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/top-hits-midi-bundle/logo.png`} alt="GRIND STUDIO" width={900} height={103} />
       </header>
       <section className={t.wrap}>
         <h1 className={t.title}>{state.title}</h1>

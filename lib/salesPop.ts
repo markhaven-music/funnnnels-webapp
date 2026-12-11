@@ -1,3 +1,4 @@
+import { MEDIA_ORIGIN } from "@/lib/media";
 // "John from United States got the MIDI Drum Kit · 2 hours ago ✓ verified by Grind Studio":
 // the recent-buyer pop-up on the funnels' landings, built from real paid orders only
 // (app/api/checkout/recent). Asked for 2026-11-16 from a ClickFunnels/Proof checkout
@@ -86,7 +87,7 @@ if(window.__gsp)return;window.__gsp=1;
 if(!c.on&&!/[?&]pop=1\\b/.test(location.search))return;
 var esc=function(s){return String(s).replace(/[&<>"]/g,function(ch){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]})};
 var ago=function(m){var t=m<60?[m,3]:m<1440?[Math.round(m/60),4]:[Math.round(m/1440),5];return c.w[t[1]].replace("X",t[0])};
-setTimeout(function(){fetch("/api/checkout/recent?f="+encodeURIComponent(c.f)+"&l="+c.l).then(function(r){return r.json()}).then(function(d){
+setTimeout(function(){fetch("${MEDIA_ORIGIN}/api/checkout/recent?f="+encodeURIComponent(c.f)+"&l="+c.l).then(function(r){return r.json()}).then(function(d){
 var list=(d&&d.buyers)||[];if(!list.length)return;
 var st=document.createElement("style");st.textContent=c.css;document.head.appendChild(st);
 var el=document.createElement("div");el.className="gsp";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el);

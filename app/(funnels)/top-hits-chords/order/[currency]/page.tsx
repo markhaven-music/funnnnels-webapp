@@ -23,6 +23,7 @@ import { TH_BONUS, TH_BONUS_WORDS } from "../../fiveMinBonus";
 import { BUMP_COPY, LANDING, ORDER } from "../../words";
 import { BfDeal } from "@/app/(funnels)/_kit/BfClock";
 import { sitewideOn } from "@/lib/blackFriday";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // This funnel's order page, the Jazz order page's (../../../jazz-midi-pack/order) as Famous Beats
 // has it: red bar, the 5-minute bonus (the MIDI Drum Kit Expansions, ../../fiveMinBonus.ts),
@@ -56,7 +57,7 @@ const BONUS_THUMBS: Record<string, string> = {
   "anime-pack": `${JAZZ}/bonus-3-360.webp`,
   "emotional-keys": `${JAZZ}/bonus-4-360.webp`,
   "drum-loops": `${JAZZ}/bonus-5-360.webp`,
-  "essential-drums": "/funnels/famous-beats-bundle/bonus-essential-360.webp",
+  "essential-drums": `${MEDIA_ORIGIN}/funnels/famous-beats-bundle/bonus-essential-360.webp`,
 };
 
 export default async function OrderPage({ params }: { params: Promise<{ currency: string }> }) {
@@ -119,7 +120,7 @@ export default async function OrderPage({ params }: { params: Promise<{ currency
         <header className={`${s.wrap} ${s.topbar}`}>
           <span className={s.logo}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
           </span>
           <span className={s.tag}>
             <LockGlyph /> {w.secure}
@@ -222,7 +223,7 @@ export default async function OrderPage({ params }: { params: Promise<{ currency
         <div className={s.wrap}>
           <div className={s.guarantee}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={150} height={150} loading="lazy" decoding="async" />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={150} height={150} loading="lazy" decoding="async" />
             <div>
               <h2 className={s.h2}>{landing.guarantee.title}</h2>
               <p className={s.sub}>{t(landing.guarantee.text)}</p>

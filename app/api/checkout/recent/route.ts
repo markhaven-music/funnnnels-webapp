@@ -51,7 +51,7 @@ export async function GET(req: Request) {
     }
     return NextResponse.json(
       { buyers },
-      { headers: { "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600" } },
+      { headers: { "cache-control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600", "access-control-allow-origin": "*" } },
     );
   } catch (err) {
     console.error("recent buyers failed", err);

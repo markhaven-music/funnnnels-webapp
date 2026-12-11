@@ -3,6 +3,7 @@ import { BRAND } from "@/app/(funnels)/_kit/brand";
 import { poppins } from "@/app/shop/fonts";
 import Apply from "./Apply";
 import c from "./coaching.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // 1:1 coaching with the owner, €2,000 a month, by application only
 // (2026-11-17: "coaching from myself 2k a month"; sold through a call, not a
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
 export default function Coaching() {
   return (
     <main className={`${c.page} ${poppins.variable}`}>
-      <img className={c.logo} src="/funnels/shop/logo.webp" alt={BRAND.name} width={360} height={42} fetchPriority="high" />
+      <img className={c.logo} src={`${MEDIA_ORIGIN}/funnels/shop/logo.webp`} alt={BRAND.name} width={360} height={42} fetchPriority="high" />
 
       <h1 className={c.h1}>
         <span className="block">You have the loops.</span>

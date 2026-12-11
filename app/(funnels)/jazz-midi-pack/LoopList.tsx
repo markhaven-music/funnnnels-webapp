@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { stop as stopPiano } from "./piano";
 import s from "./bonus.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // Bonus 5's preview: four of its 47 WAV loops, one per style, as 8-second MP3
 // clips (public/funnels/jazz-midi-pack/loops, cut with ffmpeg from the bonus
@@ -47,7 +48,7 @@ export function LoopList() {
       return;
     }
     stopPiano();
-    a.src = `/funnels/jazz-midi-pack/loops/loop-${i + 1}.mp3`;
+    a.src = `${MEDIA_ORIGIN}/funnels/jazz-midi-pack/loops/loop-${i + 1}.mp3`;
     setProgress(0);
     setOn(i);
     void a.play().catch(() => setOn(null));

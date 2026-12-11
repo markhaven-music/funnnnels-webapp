@@ -6,6 +6,7 @@ import { landingHtml } from "../../landing";
 import { POPUP_BUMP, POPUP_IMAGE } from "../../popupBump";
 import { pageLayouts } from "@/lib/pageLayout";
 import { pageEdits } from "@/lib/pageTexts";
+import { mediaHtml } from "@/lib/media";
 
 // The MIDI Drum Kit sales page, one prebuilt document per language and
 // currency on Vercel's CDN (a whole HTML page: ClickFunnels' markup and CSS,
@@ -31,7 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
   const wav = f.bumps?.find((b) => b.id === POPUP_BUMP);
   const popup = wav ? { price: priceIn(wav.price, currency as Currency), image: wav.image || POPUP_IMAGE } : undefined;
   const [edits, layouts] = await Promise.all([pageEdits(funnel.slug, lang, true), pageLayouts(funnel.slug, lang, true)]);
-  return new Response(landingHtml(lang, currency as Currency, price, edits, false, layouts.landing ?? {}, undefined, popup), {
+  return new Response(mediaHtml(landingHtml(lang, currency as Currency, price, edits, false, layouts.landing ?? {}, undefined, popup)), {
     headers: { "content-type": "text/html; charset=utf-8" },
   });
 }

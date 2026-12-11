@@ -16,6 +16,7 @@ import { Clarity } from "../../Clarity";
 import { display } from "../fonts";
 import s from "../jazz.module.css";
 import b from "../btn.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -95,7 +96,7 @@ export default async function ThankYou({
         <div className={s.heroBg} aria-hidden />
         <header className={`${s.wrap} ${s.topbar}`}>
           <span className={s.logo}>
-            <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
           </span>
         </header>
         <div className={`${s.wrap} ${s.col} ${s.thanks}`} style={{ position: "relative" }}>

@@ -1,14 +1,14 @@
-# The funnel cards' and maps' screenshots, taken again after every production
-# deploy (Vercel reports it to GitHub as a deployment), so the dashboard shows
-# each page as it is now. tools/funnel-previews.sh shoots funnnnels.vercel.app
-# (no Pixel, no visit counted) and sends each picture to funnnnels.com/api/shots.
+# The funnel cards' and maps' screenshots, taken once a day (and by hand from
+# the Actions tab), so the dashboard shows each page as it is. Until 2026-12 it
+# also ran after every production deploy: 21 pages loaded about 350 times a
+# month, a big share of the Vercel requests. tools/funnel-previews.sh shoots
+# funnnnels.vercel.app (no Pixel, no visit counted) and sends each picture to funnnnels.com/api/shots.
 name: Funnel screenshots
 
 on:
-  deployment_status:
   workflow_dispatch:
   schedule:
-    - cron: "17 4 * * *" # once a day too, in case a deploy's run failed
+    - cron: "17 4 * * *" # once a day
 
 concurrency:
   group: funnel-shots

@@ -15,6 +15,7 @@ import { BuyGate } from "../BuyGate";
 import { funnel } from "../funnel";
 import { LANDING as w, STYLES } from "../words";
 import b from "../bible.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The MIDI DRUMS BIBLE sales page (the Cymatics "Launch Edition" page: the waiting-list body, the price
 // block, the box for the first 10, "Can I buy it later?"). One prebuilt page per currency, refreshed every
@@ -81,7 +82,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
       <section className={s.hero}>
         <div className={s.narrow}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.logo} src="/funnels/drunk-swing-grooves/logo.webp" alt="GRIND STUDIO" width={180} height={21} />
+          <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/drunk-swing-grooves/logo.webp`} alt="GRIND STUDIO" width={180} height={21} />
           <p className={b.pre}>{w.hero.pre}</p>
           <h1 className={s.h1}>
             <Rich text={w.hero.title} />
@@ -200,7 +201,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
       <section className={`${s.band} ${s.lazy}`}>
         <div className={s.panel}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={b.boxImg} src="/funnels/midi-drums-bible/box.svg" alt="The MIDI DRUMS BIBLE Collector Box with its USB stick" width={400} height={400} loading="lazy" decoding="async" />
+          <img className={b.boxImg} src={`${MEDIA_ORIGIN}/funnels/midi-drums-bible/box.svg`} alt="The MIDI DRUMS BIBLE Collector Box with its USB stick" width={400} height={400} loading="lazy" decoding="async" />
           <div className={s.panelCopy}>
             <h2 className={s.h2}>
               <Rich text={w.box.title} />
@@ -258,7 +259,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           <div className={s.promise}>
             <div className={s.sealRow}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
+              <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
               <div>
                 <h2 className={s.h3}>{w.guarantee.title}</h2>
                 <p>{fill(w.guarantee.text, { email: funnel.support })}</p>

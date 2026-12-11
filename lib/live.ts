@@ -114,8 +114,8 @@ export function deviceOf(ua: string): "mobile" | "tablet" | "desktop" {
 
 // ─── reading ───────────────────────────────────────────────────
 
-/** A visitor counts as on a page while their tab pinged in the last 50 s (it pings every 20 s). */
-const ACTIVE_MS = 50_000;
+/** A visitor counts as on a page while their tab pinged in the last 150 s (it pings every 60 s). */
+const ACTIVE_MS = 150_000;
 const RECENT_MS = 30 * 60_000;
 const STREAM_MS = 24 * 3600_000;
 const MATCH_MS = 2 * 60_000; // a checkout start and its step-2 ping, at most this far apart

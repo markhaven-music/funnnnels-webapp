@@ -7,6 +7,7 @@ import { POPUP_BUMP, POPUP_IMAGE } from "../../../popupBump";
 import { LP } from "../../../landingTest";
 import { pageLayouts } from "@/lib/pageLayout";
 import { pageEdits } from "@/lib/pageTexts";
+import { mediaHtml } from "@/lib/media";
 
 // The new MIDI Drum Kit landing (the landing test's "lp-new", ../../../landingTest.ts): the old
 // page's words, sections and price with the new boxes, the Jazz-sized headlines and the player
@@ -29,7 +30,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
   const wav = f.bumps?.find((b) => b.id === POPUP_BUMP);
   const popup = wav ? { price: priceIn(wav.price, currency as Currency), image: wav.image || POPUP_IMAGE } : undefined;
   const [edits, layouts] = await Promise.all([pageEdits(funnel.slug, lang, true), pageLayouts(funnel.slug, lang, true)]);
-  return new Response(landingHtml(lang, currency as Currency, price, edits, false, layouts.landing ?? {}, "lp-new", popup), {
+  return new Response(mediaHtml(landingHtml(lang, currency as Currency, price, edits, false, layouts.landing ?? {}, "lp-new", popup)), {
     headers: { "content-type": "text/html; charset=utf-8" },
   });
 }

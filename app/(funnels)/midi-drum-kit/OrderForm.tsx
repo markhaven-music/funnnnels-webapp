@@ -26,6 +26,7 @@ import { copyFor, type Copy } from "./copy";
 import { funnel } from "./funnel";
 import { money as fmt, paths, type Lang } from "./i18n";
 import type { OrderOffer } from "./offer";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The order form, in the page's language (words in ./copy, `form`). Its steps are the ClickFunnels form's
 // (/spot-available-midi-drum-kit-ad-15m30); since 2026-11-12 it is drawn as the Jazz MIDI Pack's checkout
@@ -52,7 +53,7 @@ const GEIST: CardLook = {
   placeholder: "#6b6b6b",
   focus: "#000000",
 };
-const BOX = "/funnels/midi-drum-kit/kit-box-v3-160.webp";
+const BOX = `${MEDIA_ORIGIN}/funnels/midi-drum-kit/kit-box-v3-160.webp`;
 
 const PAYPAL_ON = Boolean(process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID);
 

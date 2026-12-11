@@ -1,3 +1,4 @@
+import { MEDIA_ORIGIN } from "@/lib/media";
 // The visitor count behind dashboard → Analytics: each funnel page tells
 // /api/checkout/view "someone is here", at most once per page per day per
 // browser (remembered in localStorage), so a row in page_views is a unique
@@ -23,7 +24,7 @@
 // localStorage, and from then on PREVIEW_JS is true in that browser; ?me=0
 // counts it again.
 
-export const BEACON_URL = "/api/checkout/view";
+export const BEACON_URL = `${MEDIA_ORIGIN}/api/checkout/view`;
 export const STEPS = ["landing", "order", "checkout", "upsell-1", "upsell-2", "upsell-3", "thank-you"] as const;
 export type Step = (typeof STEPS)[number];
 
@@ -73,11 +74,11 @@ const BADGE_JS = `(function(){var go=function(){if(document.getElementById('fv-p
 
 // Dashboard → Live: who is on a page right now. Unlike the daily count, every
 // page opened says so ("view", with where the visitor came from on the first
-// page of the tab), the tab then pings every 20 s while it's in front ("beat",
+// page of the tab), the tab then pings every 60 s while it's in front ("beat",
 // at most 30 minutes in a row) and says when it goes to the background
 // ("leave"). The visitor is a random id kept in localStorage, nothing more.
 // One copy for both kinds of page: the body of a function of o = {f, p, l}.
-export const LIVE_URL = "/api/checkout/here";
+export const LIVE_URL = `${MEDIA_ORIGIN}/api/checkout/here`;
 // The same tab also says when a button to the order page is tapped and what the pop-up after it was
 // answered (window.__fvTap, set by LIVE_JS, so never on a preview or the owner's devices): "tap" pings,
 // kept in landing_taps (db/landing-taps.sql) for dashboard → Analytics → "Button taps".
@@ -102,7 +103,7 @@ send(v);
 if(L)return;
 L=w.__fvLive={s:s,n:0};
 w.__fvTap=function(e,n,t){try{send({k:'tap',f:o.f,l:o.l,e:e,n:n||0,t:t||'',h:location.hostname});}catch(x){}};
-setInterval(function(){if(document.visibilityState==='visible'&&L.n++<90)send({k:'beat'});},20000);
+setInterval(function(){if(document.visibilityState==='visible'&&L.n++<30)send({k:'beat'});},60000);
 document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')send({k:'leave'});else{L.n=0;send({k:'beat'});}});
 }catch(e){}`;
 

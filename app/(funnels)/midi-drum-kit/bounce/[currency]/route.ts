@@ -3,6 +3,7 @@ import { CURRENCIES, type Currency, priceIn } from "@/lib/geo";
 import { astroHtml } from "../../../astroLanding";
 import { TEMPLATE } from "../../astro/bounce";
 import { funnel } from "../../funnel";
+import { mediaHtml } from "@/lib/media";
 
 // The Drum Kit's "bounce" landing (angle: stiff drums → it's the pattern), the
 // Astro page m.thegrind.studio/bounce copied 1:1 (../../astro/bounce.ts), in
@@ -24,5 +25,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ currenc
   if (!CURRENCIES.includes(currency as Currency)) return new Response("Not found", { status: 404 });
   const price = priceIn(((await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!).price, currency as Currency);
   const html = astroHtml(TEMPLATE, { funnel: funnel.slug, orderPage: funnel.checkout.orderPage, currency: currency as Currency, price });
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+  return new Response(mediaHtml(html), { headers: { "content-type": "text/html; charset=utf-8" } });
 }

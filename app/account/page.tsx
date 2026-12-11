@@ -7,6 +7,7 @@ import { Clarity } from "@/app/(funnels)/Clarity";
 import { copyFor } from "./copy";
 import { LoginForm } from "./LoginForm";
 import a from "./account.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The customer login, m.thegrind.studio/account (grind-studio-landing-pages
 // forwards it here): signed out, the email form; signed in, every purchase
@@ -42,7 +43,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <Clarity />
       <header className={a.top}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={a.logo} src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+        <img className={a.logo} src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
         <nav className={a.tools} aria-label="Account">
           {session && (
             <form method="post" action="/api/checkout/account/session">

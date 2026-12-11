@@ -4,6 +4,7 @@ import { GlassButton } from "@/components/ui/GlassButton";
 import { packUrl, roll, type Block, type Post, type RollKey } from "./posts";
 import { isLive } from "./schedule";
 import b from "./blog.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // A post's blocks as HTML (posts.ts). Server-rendered; the piano rolls are the
 // Jazz landing's own island (PlayableRoll + piano.ts), fed the file's notes as
@@ -166,7 +167,7 @@ export function PackPanel({ slug, text, spot }: { slug: string; text: string; sp
   return (
     <aside className={b.pack}>
       <a href={href} className={b.packPic} tabIndex={-1} aria-hidden>
-        <img src="/funnels/jazz-midi-pack/box-520.webp" width={520} height={741} alt="" loading="lazy" decoding="async" />
+        <img src={`${MEDIA_ORIGIN}/funnels/jazz-midi-pack/box-520.webp`} width={520} height={741} alt="" loading="lazy" decoding="async" />
       </a>
       <div className={b.packText}>
         <p className={b.packName}>Jazz MIDI Pack</p>

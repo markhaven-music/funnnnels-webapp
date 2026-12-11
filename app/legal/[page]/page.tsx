@@ -4,6 +4,7 @@ import { Poppins } from "next/font/google";
 import { BRAND } from "@/app/(funnels)/_kit/brand";
 import { COMPANY_ADDRESS, LEGAL_PAGES, legalPage } from "@/lib/legal";
 import l from "../legal.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // Terms, Privacy and Refund policy (lib/legal.ts), at the paths they had on
 // ClickFunnels: proxy.ts rewrites /terms-and-conditions, /privacy-policy and
@@ -34,7 +35,7 @@ export default async function Legal({ params }: { params: Promise<Params> }) {
     <main className={`${l.page} ${poppins.variable}`}>
       <header className={l.top}>
         <a href="/" className={l.logo}>
-          <img src="/funnels/shop/logo.webp" alt={BRAND.name} width={360} height={42} />
+          <img src={`${MEDIA_ORIGIN}/funnels/shop/logo.webp`} alt={BRAND.name} width={360} height={42} />
         </a>
       </header>
 

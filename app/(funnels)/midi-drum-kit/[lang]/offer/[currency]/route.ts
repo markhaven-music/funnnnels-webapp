@@ -1,6 +1,7 @@
 import { CURRENCIES, type Currency } from "@/lib/geo";
 import { isLang, LANGS } from "../../../i18n";
 import { upsellHtml } from "../../../upsell";
+import { mediaHtml } from "@/lib/media";
 
 // The "famous-beats" upsell page (../../../upsell.ts), one prebuilt document per
 // language and currency; proxy.ts rewrites /midi-drum-kit/offer and
@@ -18,5 +19,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
   const { lang, currency } = await params;
   const html = isLang(lang) && CURRENCIES.includes(currency as Currency) ? await upsellHtml("famous-beats", lang, currency as Currency) : null;
   if (!html) return new Response("Not found", { status: 404 });
-  return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+  return new Response(mediaHtml(html), { headers: { "content-type": "text/html; charset=utf-8" } });
 }

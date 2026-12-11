@@ -18,6 +18,7 @@ import { LANDING } from "../words";
 import s from "../landing.module.css";
 import { BfDeal } from "@/app/(funnels)/_kit/BfClock";
 import { sitewideOn } from "@/lib/blackFriday";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The TOP HITS MIDI Bundle sales page, a 1:1 copy of the ClickFunnels one
 // (thegrind.studio/top-hits-midi-bundle--2ff37). Words in ../words.ts (lists in
@@ -58,7 +59,7 @@ export default async function TopHitsPage({ params }: { params: Promise<{ curren
         <div className={s.wrap}>
           <p className={s.for}>{w.hero.for}</p>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.logo} src="/funnels/top-hits-midi-bundle/logo.png" alt="GRIND STUDIO" width={900} height={103} />
+          <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/top-hits-midi-bundle/logo.png`} alt="GRIND STUDIO" width={900} height={103} />
           <h1 className={s.h1}>
             <Lines text={w.hero.title} />
           </h1>
@@ -97,7 +98,7 @@ export default async function TopHitsPage({ params }: { params: Promise<{ curren
           </div>
           <StockDate className={s.hurry} text={w.stock} />
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.stockBar} src="/funnels/top-hits-midi-bundle/stock-bar.gif" alt="" width={850} height={54} />
+          <img className={s.stockBar} src={`${MEDIA_ORIGIN}/funnels/top-hits-midi-bundle/stock-bar.gif`} alt="" width={850} height={54} />
         </div>
       </section>
 

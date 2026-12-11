@@ -27,6 +27,7 @@ import s from "./jazz.module.css";
 import bn from "./bonus.module.css";
 import vs from "./value.module.css";
 import e from "./edit.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 export type Ctx = {
   price: string; // "€27"
@@ -339,7 +340,7 @@ function Hero({ p: raw, patch, ctx }: { p: SectionProps["s_hero"]; patch?: Patch
         <header className={`${s.wrap} ${s.topbar}`}>
           <Part k="logo" h={h}>
             <span className={s.logo}>
-              <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+              <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
             </span>
           </Part>
           <Part k="tag" h={h}>
@@ -407,7 +408,7 @@ function Hero({ p: raw, patch, ctx }: { p: SectionProps["s_hero"]; patch?: Patch
           </Part>
           {/* The DAW logos the Drum Kit shows; the typed list is their alt text. */}
           <Part k="daws" h={h}>
-            <img className={s.dawLogos} src="/funnels/midi-drum-kit/daws.webp" alt={p.daws} width={1000} height={63} loading="lazy" />
+            <img className={s.dawLogos} src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/daws.webp`} alt={p.daws} width={1000} height={63} loading="lazy" />
             {patch && (
               <p className={e.hint}>
                 The logos’ alt text, not shown on the page: <T v={p.daws} set={set("daws")} ctx={ctx} />
@@ -1087,7 +1088,7 @@ export function Checkout({ ctx }: { ctx: Ctx }) {
       funnel={funnel.slug}
       product={funnel.product}
       tagline={`${funnel.tagline} + ${funnel.bonuses.length} bonuses`}
-      image="/funnels/jazz-midi-pack/box-520.webp"
+      image={`${MEDIA_ORIGIN}/funnels/jazz-midi-pack/box-520.webp`}
       currency={ctx.currency}
       country={ctx.country}
       price={ctx.amount}

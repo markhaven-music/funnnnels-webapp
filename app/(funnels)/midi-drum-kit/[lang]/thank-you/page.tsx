@@ -17,6 +17,7 @@ import { LP } from "../../landingTest";
 import { Beacon } from "../../../Beacon";
 import { Clarity } from "../../../Clarity";
 import t from "../../thanks.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The thank-you page, in the look of ClickFunnels' (thank-you-midi-drum-kit-ad):
 // "Thank you! You're in.", the products, and a download button for each
@@ -103,7 +104,7 @@ export default async function ThankYou({
       ))}
       <header className={t.top}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={900} height={103} />
+        <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={900} height={103} />
       </header>
 
       <section className={t.card}>
@@ -112,7 +113,7 @@ export default async function ThankYou({
         {paid && <p className={t.lead}>{c.paidLead}</p>}
         {paid && (
           // eslint-disable-next-line @next/next/no-img-element
-          <img className={t.boxes} src="/funnels/midi-drum-kit/thanks-boxes.webp" alt="" width={900} height={600} />
+          <img className={t.boxes} src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/thanks-boxes.webp`} alt="" width={900} height={600} />
         )}
         {downloads.length > 0 && (
           <div className={t.list}>

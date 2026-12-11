@@ -7,6 +7,7 @@ import Comments, { type Comment } from "./Comments";
 import Countdown from "./Countdown";
 import { VIDEOS, videos } from "./videos";
 import s from "./bible.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // m.thegrind.studio/free/bible/<n>: the free launch videos of MIDI DRUMS BIBLE
 // (the Astro site already forwards /free/* here). The four videos run along the
@@ -36,7 +37,7 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
   return (
     <main className={`${s.page} ${poppins.variable}`}>
       <div className={s.glow} aria-hidden />
-      <img className={s.logo} src="/funnels/shop/logo.webp" alt="Grind Studio" width={300} height={35} fetchPriority="high" />
+      <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/shop/logo.webp`} alt="Grind Studio" width={300} height={35} fetchPriority="high" />
 
       <ol className={s.timeline}>
         {list.map((x) => {

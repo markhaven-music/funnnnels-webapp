@@ -19,6 +19,7 @@ import { funnel } from "../../funnel";
 import { fontVars, inter } from "../../../famous-beats-bundle/fonts";
 import { orderOffer } from "../../offer";
 import skin from "../../../famous-beats-bundle/order.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The MIDI DRUMS BIBLE order page: Drunk Swing Grooves' (TOP HITS' template with the MIDI Drum Kit's
 // form), with this pack's picture, words and the Collector Box. Rendered on every visit, because it
@@ -64,7 +65,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </div>
       <header className={s.header}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className={s.logo} src="/funnels/drunk-swing-grooves/logo.webp" alt="GRIND STUDIO" width={236} height={28} />
+        <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/drunk-swing-grooves/logo.webp`} alt="GRIND STUDIO" width={236} height={28} />
       </header>
 
       <div className={s.secure}>
@@ -147,7 +148,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
         <div className={s.gGrid}>
           <div className={s.g}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={86} height={86} loading="lazy" decoding="async" />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={86} height={86} loading="lazy" decoding="async" />
             <div>
               <h3>{w.guarantee.title}</h3>
               <p>{fill(w.guarantee.text, { email: funnel.support, days: funnel.guaranteeDays })}</p>

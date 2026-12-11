@@ -20,6 +20,7 @@ import { display } from "./fonts";
 import s from "./jazz.module.css";
 import { BF, BF_CLOCK_JS, bfBarHtml } from "@/lib/blackFriday";
 import { BF_ORDER } from "./LandingView";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 const FALLBACK_COUNTRY: Record<Currency, string> = { eur: "IT", usd: "US", gbp: "GB", chf: "CH" };
 
@@ -90,7 +91,7 @@ export async function JazzOrder({ currency, bf = false }: { currency: Currency; 
       <div className={s.topband}>
         <header className={`${s.wrap} ${s.topbar}`}>
           <span className={s.logo}>
-            <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
           </span>
           <span className={s.tag}>
             <LockGlyph /> Secure checkout

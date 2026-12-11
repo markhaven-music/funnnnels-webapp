@@ -8,6 +8,7 @@ import { POPUP_BUMP, POPUP_IMAGE } from "../../../popupBump";
 import { LP } from "../../../landingTest";
 import { pageLayouts } from "@/lib/pageLayout";
 import { pageEdits } from "@/lib/pageTexts";
+import { mediaHtml } from "@/lib/media";
 
 // The MIDI Drum Kit landing's Black Friday copy (lib/blackFriday.ts): the page visitors get at /midi-drum-kit
 // (the new landing, ../../new/[currency]/route.ts), with its price struck for BF.price, a countdown in the red bar
@@ -31,7 +32,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ lang: s
   const popup = wav ? { price: priceIn(wav.price, currency as Currency), image: wav.image || POPUP_IMAGE } : undefined;
   const [edits, layouts] = await Promise.all([pageEdits(funnel.slug, lang, true), pageLayouts(funnel.slug, lang, true)]);
   const bf = { price: priceIn(BF.price, currency as Currency) };
-  return new Response(landingHtml(lang, currency as Currency, price, edits, false, layouts.landing ?? {}, "lp-new", popup, bf), {
+  return new Response(mediaHtml(landingHtml(lang, currency as Currency, price, edits, false, layouts.landing ?? {}, "lp-new", popup, bf)), {
     headers: { "content-type": "text/html; charset=utf-8" },
   });
 }

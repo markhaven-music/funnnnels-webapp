@@ -22,6 +22,7 @@ import shot from "../../jazz-midi-pack/shot.module.css";
 import f from "../_v2/fbb.module.css";
 import { BfDeal } from "@/app/(funnels)/_kit/BfClock";
 import { sitewideOn } from "@/lib/blackFriday";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The Famous Beats Bundle sales page, built on the Jazz page's own CSS and in its order
 // (2026-11-09, "Ne crei uno più simile a quello jazz": the first version copied the Drunk Swing
@@ -53,7 +54,7 @@ const HERO_BEATS = [
 const DIR = "/funnels/jazz-midi-pack";
 // Values as the Jazz page counts them (jazz-midi-pack/funnel.ts bonuses).
 const COVERS: Record<string, [string, string]> = {
-  "essential-drums": ["/funnels/famous-beats-bundle/bonus-essential-360.webp", "/funnels/famous-beats-bundle/bonus-essential-640.webp"],
+  "essential-drums": [`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/bonus-essential-360.webp`, `${MEDIA_ORIGIN}/funnels/famous-beats-bundle/bonus-essential-640.webp`],
   "chord-pack": [`${DIR}/bonus-1-360.webp`, `${DIR}/bonus-1-640.webp`],
   "emotional-keys": [`${DIR}/bonus-4-360.webp`, `${DIR}/bonus-4-640.webp`],
   "drum-loops": [`${DIR}/bonus-5-360.webp`, `${DIR}/bonus-5-640.webp`],
@@ -96,7 +97,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
             <header className={`${s.wrap} ${s.topbar}`}>
               <span className={s.logo}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+                <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
               </span>
               <span className={s.tag}>
                 <span className={s.dot} aria-hidden />
@@ -151,7 +152,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               className={s.dawLogos}
-              src="/funnels/midi-drum-kit/daws.webp"
+              src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/daws.webp`}
               alt="Ableton Live · Logic · FL Studio · Cubase · Studio One · Reaper · Bitwig · GarageBand"
               width={1000}
               height={63}
@@ -191,7 +192,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className={shot.img}
-                  src="/funnels/famous-beats-bundle/hero-600.webp"
+                  src={`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/hero-600.webp`}
                   srcSet="/funnels/famous-beats-bundle/hero-600.webp 600w, /funnels/famous-beats-bundle/hero-960.webp 960w"
                   sizes="(min-width: 1000px) 360px, 64vw"
                   width={960}
@@ -299,7 +300,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
             <h2 className={s.h2}>{w.inside.title}</h2>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/funnels/famous-beats-bundle/daw-900.webp"
+              src={`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/daw-900.webp`}
               srcSet="/funnels/famous-beats-bundle/daw-900.webp 900w, /funnels/famous-beats-bundle/daw-1600.webp 1600w"
               sizes="(min-width: 1160px) 1120px, 100vw"
               width={1600}
@@ -352,7 +353,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
                   <span key={c} role="columnheader" className={i === 2 ? `${s.chHead} ${s.chWin}` : s.chHead}>
                     {i === 2 && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img className={s.chBox} src="/funnels/famous-beats-bundle/box3d-160.webp" width={160} height={197} alt="" loading="lazy" decoding="async" />
+                      <img className={s.chBox} src={`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/box3d-160.webp`} width={160} height={197} alt="" loading="lazy" decoding="async" />
                     )}
                     {c}
                   </span>
@@ -435,7 +436,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
                 <div className={vs.mainBox}>
                   <span className={vs.ribbon}>{worth(27)} value</span>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/funnels/famous-beats-bundle/box3d-520.webp" width={520} height={642} alt="The Famous Beats Bundle box" loading="lazy" decoding="async" />
+                  <img src={`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/box3d-520.webp`} width={520} height={642} alt="The Famous Beats Bundle box" loading="lazy" decoding="async" />
                 </div>
                 <div>
                   <p className={vs.kicker}>The bundle</p>
@@ -498,7 +499,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
             <div className={`${s.guarantee} ${s.panel} ${s.two}`}>
               <div className={`${s.sealWrap} ${s.twoBody}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
+                <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
               </div>
               <div className={s.twoHead}>
                 <h2 className={s.h2}>{w.guarantee.title}</h2>
@@ -579,7 +580,7 @@ export async function FamousBeatsLanding({ currency, variant }: { currency: Curr
           <div className={s.finalBg} aria-hidden>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src="/funnels/famous-beats-bundle/stage-1100.webp"
+              src={`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/stage-1100.webp`}
               srcSet="/funnels/famous-beats-bundle/stage-1100.webp 1100w, /funnels/famous-beats-bundle/stage-2200.webp 2200w"
               sizes="100vw"
               width={2200}

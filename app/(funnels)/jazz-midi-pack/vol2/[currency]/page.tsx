@@ -15,6 +15,7 @@ import shot from "../../shot.module.css";
 import { vol2 } from "../vol2";
 import { Vol2Player } from "../Vol2Player";
 import v from "../vol2.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // Jazz MIDI Pack Vol. 2, the first one-click upsell after the Jazz MIDI Pack order (2026-11-15, "Sì, parti":
 // a ladder, an upgrade of what was just bought first, at about its price). Sold only here.
@@ -101,7 +102,7 @@ export default async function Vol2Offer({ params }: { params: Params }) {
           <div className={`${shot.stage} ${shot.box} ${v.box}`}>
             <img
               className={shot.img}
-              src="/funnels/jazz-midi-pack/box-vol2-520.webp"
+              src={`${MEDIA_ORIGIN}/funnels/jazz-midi-pack/box-vol2-520.webp`}
               srcSet="/funnels/jazz-midi-pack/box-vol2-340.webp 340w, /funnels/jazz-midi-pack/box-vol2-520.webp 520w, /funnels/jazz-midi-pack/box-vol2-680.webp 680w"
               sizes="(min-width: 960px) 340px, 64vw"
               width={680}

@@ -10,6 +10,7 @@ import { CURRENCIES, type Currency } from "@/lib/geo";
 import { money } from "@/lib/launch";
 import { storeItems } from "@/lib/storefront";
 import h from "../home.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // Grind Studio's homepage, a store like the sample-pack sites': the shop's
 // bar (menu, cart), a banner for the MIDI Drum Kit, the packs on dark tiles
@@ -149,7 +150,7 @@ export default async function Home({ params }: { params: Promise<{ currency: str
             </li>
           ))}
         </ol>
-        <img className={h.daws} src="/funnels/midi-drum-kit/daws.webp" alt="Works with FL Studio, Ableton Live, Logic Pro and every DAW" loading="lazy" decoding="async" width={1000} height={63} />
+        <img className={h.daws} src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/daws.webp`} alt="Works with FL Studio, Ableton Live, Logic Pro and every DAW" loading="lazy" decoding="async" width={1000} height={63} />
       </section>
 
       <section className={`${h.yband} ${h.lazy}`}>

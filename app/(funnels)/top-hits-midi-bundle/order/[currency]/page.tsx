@@ -15,6 +15,7 @@ import { Beacon } from "../../../Beacon";
 import { B } from "../../Lines";
 import { ORDER } from "../../words";
 import s from "../../order.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The order page, a copy of ClickFunnels' /order-top-hits-midi-bundle.
 // Cached per currency like the landing (proxy.ts rewrites /top-hits-midi-bundle/order).
@@ -127,7 +128,7 @@ export default async function OrderPage({ params }: { params: Promise<{ currency
         <div className={s.gGrid}>
           <div className={s.g}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={86} height={86} />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={86} height={86} />
             <div>
               <h3>{w.guarantee.title}</h3>
               <p>{fill(w.guarantee.text, { email: funnel.support, days: funnel.guaranteeDays })}</p>

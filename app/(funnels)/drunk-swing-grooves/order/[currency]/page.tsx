@@ -19,6 +19,7 @@ import { funnel } from "../../funnel";
 import { fontVars, inter } from "../../../famous-beats-bundle/fonts";
 import { orderOffer } from "../../offer";
 import skin from "../../../famous-beats-bundle/order.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The order page: the Famous Beats Bundle's (TOP HITS' template with the MIDI Drum
 // Kit's form, ../../../famous-beats-bundle/order), with this pack's picture, words,
@@ -33,7 +34,7 @@ export function generateStaticParams() {
 
 const FALLBACK_COUNTRY: Record<Currency, string> = { eur: "IT", usd: "US", gbp: "GB", chf: "CH" };
 const IMG = "/funnels/top-hits-midi-bundle";
-const OWN = `/funnels/${funnel.slug}`;
+const OWN = `${MEDIA_ORIGIN}/funnels/${funnel.slug}`;
 const FB = "/funnels/famous-beats-bundle";
 const s = withSkin(base, skin);
 
@@ -146,7 +147,7 @@ export default async function OrderPage({ params }: { params: Promise<{ currency
         <div className={s.gGrid}>
           <div className={s.g}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={86} height={86} loading="lazy" decoding="async" />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={86} height={86} loading="lazy" decoding="async" />
             <div>
               <h3>{w.guarantee.title}</h3>
               <p>{fill(w.guarantee.text, { email: funnel.support, days: funnel.guaranteeDays })}</p>

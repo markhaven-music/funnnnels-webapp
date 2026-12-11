@@ -23,6 +23,7 @@ import { FBB_POPUP } from "../../popupOffer";
 import { BUMP_COPY, LANDING, ORDER as w } from "../../_v2/words";
 import { BfDeal } from "@/app/(funnels)/_kit/BfClock";
 import { sitewideOn } from "@/lib/blackFriday";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The order page, the Jazz order page's (../../../../jazz-midi-pack/order): red bar, the
 // 5-minute bonus (the MIDI Drum Kit Expansions, ../../../fiveMinBonus.ts), the box and
@@ -39,12 +40,12 @@ const FALLBACK_COUNTRY: Record<Currency, string> = { eur: "IT", usd: "US", gbp: 
 // 5-minute bonus, off). When the list can't be read, the code's add-ons in the code's order.
 
 const BONUS_THUMBS: Record<string, string | null> = {
-  "essential-drums": "/funnels/famous-beats-bundle/bonus-essential-360.webp",
-  "chord-pack": "/funnels/jazz-midi-pack/bonus-1-360.webp",
-  "emotional-keys": "/funnels/jazz-midi-pack/bonus-4-360.webp",
-  "drum-loops": "/funnels/jazz-midi-pack/bonus-5-360.webp",
-  bible: "/funnels/jazz-midi-pack/bonus-2-360.webp",
-  "anime-pack": "/funnels/jazz-midi-pack/bonus-3-360.webp",
+  "essential-drums": `${MEDIA_ORIGIN}/funnels/famous-beats-bundle/bonus-essential-360.webp`,
+  "chord-pack": `${MEDIA_ORIGIN}/funnels/jazz-midi-pack/bonus-1-360.webp`,
+  "emotional-keys": `${MEDIA_ORIGIN}/funnels/jazz-midi-pack/bonus-4-360.webp`,
+  "drum-loops": `${MEDIA_ORIGIN}/funnels/jazz-midi-pack/bonus-5-360.webp`,
+  bible: `${MEDIA_ORIGIN}/funnels/jazz-midi-pack/bonus-2-360.webp`,
+  "anime-pack": `${MEDIA_ORIGIN}/funnels/jazz-midi-pack/bonus-3-360.webp`,
 };
 
 /** The order page; with `deal`, the personal price of lib/personalDeals.ts (its own link, ./[deal]). */
@@ -104,7 +105,7 @@ export async function OrderView({ currency, deal }: { currency: Currency; deal?:
         <header className={`${s.wrap} ${s.topbar}`}>
           <span className={s.logo}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/funnels/midi-drum-kit/logo.webp" alt="GRIND STUDIO" width={360} height={42} />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/logo.webp`} alt="GRIND STUDIO" width={360} height={42} />
           </span>
           <span className={s.tag}>
             <LockGlyph /> {w.secure}
@@ -120,7 +121,7 @@ export async function OrderView({ currency, deal }: { currency: Currency; deal?:
             <div className={s.orderSummary}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src="/funnels/famous-beats-bundle/box3d-520.webp"
+                src={`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/box3d-520.webp`}
                 srcSet="/funnels/famous-beats-bundle/box3d-520.webp 520w, /funnels/famous-beats-bundle/box3d-900.webp 900w"
                 sizes="(min-width: 1000px) 300px, 56vw"
                 width={900}
@@ -180,7 +181,7 @@ export async function OrderView({ currency, deal }: { currency: Currency; deal?:
                 abCookie={FBB_LP.cookie}
                 product={funnel.product}
                 tagline="320 drum transcriptions in 2,067 MIDI files + 6 bonuses"
-                image="/funnels/famous-beats-bundle/box3d-160.webp"
+                image={`${MEDIA_ORIGIN}/funnels/famous-beats-bundle/box3d-160.webp`}
                 currency={currency}
                 country={FALLBACK_COUNTRY[currency]}
                 price={amount}
@@ -212,7 +213,7 @@ export async function OrderView({ currency, deal }: { currency: Currency; deal?:
         <div className={s.wrap}>
           <div className={s.guarantee}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={150} height={150} loading="lazy" decoding="async" />
+            <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={150} height={150} loading="lazy" decoding="async" />
             <div>
               <h2 className={s.h2}>{LANDING.guarantee.title}</h2>
               <p className={s.sub}>{t(LANDING.guarantee.text)}</p>

@@ -4,6 +4,7 @@ import { videos } from "../[n]/videos";
 import { CONSENT_TEXT } from "../launch";
 import Join from "./Join";
 import s from "../[n]/bible.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // m.thegrind.studio/free/bible/notify: the early-access list for the launch (user, 11-27: "e dove si
 // registrano per l'evento? per precedenza"). Modelled on Cymatics' early-access pages: a fixed release
@@ -17,7 +18,7 @@ export default function Notify() {
   return (
     <main className={`${s.page} ${poppins.variable}`}>
       <div className={s.glow} aria-hidden />
-      <img className={s.logo} src="/funnels/shop/logo.webp" alt="Grind Studio" width={300} height={35} fetchPriority="high" />
+      <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/shop/logo.webp`} alt="Grind Studio" width={300} height={35} fetchPriority="high" />
       <div className={s.date}>
         <span>Save the date</span>
         <b>December 21</b>

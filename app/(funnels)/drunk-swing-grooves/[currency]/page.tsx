@@ -13,6 +13,7 @@ import { AbPlayer, Clip, GrooveBrowser } from "../Players";
 import { Rich } from "../Rich";
 import { LANDING } from "../words";
 import s from "../landing.module.css";
+import { MEDIA_ORIGIN } from "@/lib/media";
 
 // The Drunk Swing Grooves sales page. Words in ../words.ts (claims in ../BRIEF.md),
 // with the dashboard's edits. One prebuilt page per currency on Vercel's CDN, like
@@ -65,7 +66,7 @@ export default async function DrunkSwingGrooves({ params }: { params: Promise<{ 
       <section className={s.hero}>
         <div className={s.narrow}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.logo} src="/funnels/drunk-swing-grooves/logo.webp" alt="GRIND STUDIO" width={180} height={21} />
+          <img className={s.logo} src={`${MEDIA_ORIGIN}/funnels/drunk-swing-grooves/logo.webp`} alt="GRIND STUDIO" width={180} height={21} />
           <h1 className={s.h1}>
             <Rich text={w.hero.title} />
           </h1>
@@ -252,7 +253,7 @@ export default async function DrunkSwingGrooves({ params }: { params: Promise<{ 
           <div className={s.promise}>
             <div className={s.sealRow}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
+              <img src={`${MEDIA_ORIGIN}/funnels/midi-drum-kit/badge-quality-sm.webp`} alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
               <div>
               <h2 className={s.h3}>{w.guarantee.title}</h2>
               <p>{fill(w.guarantee.text, { email: funnel.support })}</p>
@@ -336,7 +337,7 @@ function Box({ w, className }: { w: 160 | 520; className?: string }) {
     // eslint-disable-next-line @next/next/no-img-element
     <img
       className={className}
-      src={`/funnels/drunk-swing-grooves/pack-${w}.webp`}
+      src={`${MEDIA_ORIGIN}/funnels/drunk-swing-grooves/pack-${w}.webp`}
       srcSet={w === 520 ? "/funnels/drunk-swing-grooves/pack-520.webp 520w, /funnels/drunk-swing-grooves/pack-900.webp 900w" : undefined}
       sizes={w === 520 ? "(min-width: 900px) 420px, 80vw" : undefined}
       width={w}

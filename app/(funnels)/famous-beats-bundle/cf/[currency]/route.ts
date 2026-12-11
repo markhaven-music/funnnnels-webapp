@@ -3,6 +3,7 @@ import { CURRENCIES, type Currency, priceIn } from "@/lib/geo";
 import { cfLandingHtml } from "../../cfLanding";
 import { funnel } from "../../funnel";
 import { FBB_POPUP } from "../../popupOffer";
+import { mediaHtml } from "@/lib/media";
 
 // The landing test's "fbb-cf" (../../landingTest.ts): ClickFunnels' red Famous Beats page as a landing
 // (../../cfLanding.ts), one prebuilt document per currency. proxy.ts rewrites /famous-beats-bundle here
@@ -22,5 +23,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ currenc
   const price = priceIn(f.price, currency as Currency);
   // The landing pop-up's add-on (../../popupOffer.ts), at Products' price; none when Products doesn't sell it.
   const popup = f.bumps?.find((b) => b.id === FBB_POPUP.item);
-  return new Response(cfLandingHtml(currency as Currency, price, popup ? priceIn(popup.price, currency as Currency) : null), { headers: { "content-type": "text/html; charset=utf-8" } });
+  return new Response(mediaHtml(cfLandingHtml(currency as Currency, price, popup ? priceIn(popup.price, currency as Currency) : null)), { headers: { "content-type": "text/html; charset=utf-8" } });
 }
