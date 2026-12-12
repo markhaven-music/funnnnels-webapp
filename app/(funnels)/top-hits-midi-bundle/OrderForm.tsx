@@ -7,7 +7,7 @@ import { Elements, useElements, useStripe } from "@stripe/react-stripe-js";
 import { cookieCountry, type Currency, SIGN } from "@/lib/geo";
 import { isPreview, track } from "@/lib/beacon";
 import { pixel } from "../jazz-midi-pack/Tracking";
-import { CardFields, cardElements, INTER, payWithCard, payWithWallet, Wallet, useFirstTouch } from "../CardFields";
+import { CardFields, cardElements, INTER, payWithCard, payWithWallet, Wallet, useFirstTouch, type PayLater } from "../CardFields";
 import { OwnerSkip } from "../OwnerSkip";
 import { withSkin, type Styles } from "../skin";
 import type { OrderOffer } from "../midi-drum-kit/offer";
@@ -39,8 +39,8 @@ type Info = { firstName: string; lastName: string; email: string };
 // thank-you page); upsell: that page's offer, skipped when ticked as an add-on.
 // sells: the funnel the form checks out, TOP HITS unless another funnel lends
 // itself the form (the Famous Beats Bundle's order page).
-// klarna: a Klarna tab next to the card (the funnel's PaymentIntents must allow it, app/api/checkout/intent).
-export type Sells = { slug: string; tagline: string; thankYou: string; klarna?: boolean };
+// payLater: Affirm / Klarna tabs next to the card (the funnel's PaymentIntents must allow them, app/api/checkout/intent).
+export type Sells = { slug: string; tagline: string; thankYou: string; payLater?: readonly PayLater[] };
 // skin: a stylesheet (CSS module) whose classes join the ones of
 // ./order.module.css with the same name, for a page drawn in its own style
 // (the Famous Beats Bundle's, like its landing).
@@ -189,7 +189,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
             </div>
 
             {stripePromise ? (
-              <Elements stripe={stripePromise} options={cardElements(INTER, "en", { total, currency }, Boolean(sells.klarna))}>
+              <Elements stripe={stripePromise} options={cardElements(INTER, "en", { total, currency }, sells.payLater ?? [])}>
                 <CardPay {...state} stripePromise={stripePromise} />
               </Elements>
             ) : (

@@ -38,15 +38,19 @@ export const INTER: CardLook = {
 /** What is being paid: the Elements group needs it for the Payment Element (react-stripe-js updates it as add-ons are ticked). */
 export type CardAmount = { total: number; currency: string };
 
-// klarna: Klarna (pay in instalments) as a second tab next to the card, where Stripe offers it for the
-// currency (the funnel's PaymentIntents must allow it too, app/api/checkout/intent). payWithCard handles both.
-export const cardElements = (look: CardLook, locale: StripeElementLocale | undefined, pay: CardAmount, klarna = false): StripeElementsOptions => ({
+// payLater: Affirm / Klarna (pay in instalments) as tabs next to the card, where Stripe offers them for the
+// currency (USD only on our US account; the funnel's PaymentIntents must allow them too, app/api/checkout/intent).
+// payWithCard handles every tab.
+export type PayLater = "affirm" | "klarna";
+export const cardElements = (look: CardLook, locale: StripeElementLocale | undefined, pay: CardAmount, payLater: readonly PayLater[] = []): StripeElementsOptions => ({
   fonts: [{ cssSrc: look.fontCss }],
   ...(locale ? { locale } : {}),
   mode: "payment",
   amount: Math.max(50, Math.round(pay.total * 100)),
   currency: pay.currency.toLowerCase(),
-  allowedPaymentMethodTypes: klarna ? ["card", "klarna"] : ["card"],
+  allowedPaymentMethodTypes: ["card", ...payLater],
+  // The card first, then the instalments in the funnel's order.
+  ...(payLater.length ? { paymentMethodOrder: ["card", ...payLater] } : {}),
   // payWithCard makes the card a PaymentMethod first (stripe.createPaymentMethod),
   // which the Payment Element only allows with this. Without it every card
   // payment failed before reaching the server, from 11-06 17:21 to 11-07 17:30.
@@ -169,7 +173,7 @@ export async function payWithCard(stripe: Stripe, elements: StripeElements, bill
   const { error, paymentMethod } = await stripe.createPaymentMethod({ elements, params: { billing_details: billing } });
   if (error) throw new Error(error.message);
   const clientSecret = await intent();
-  // Klarna (the tab next to the card, where the funnel offers it): the buyer finishes on Klarna's page,
+  // Affirm / Klarna (the tabs next to the card, where the funnel offers them): the buyer finishes on their page,
   // which sends them back to `next` with ?payment_intent=&redirect_status=, like a wallet payment.
   if (paymentMethod.type !== "card") {
     const { error: redirectError } = await stripe.confirmPayment({

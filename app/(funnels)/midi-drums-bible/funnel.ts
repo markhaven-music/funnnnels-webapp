@@ -76,9 +76,11 @@ export const funnel = {
     revelation: "Bonus #2: REVELATION (270 full song beats)",
     "top-hits-2": "TOP HITS MIDI Bundle Vol. 2 (320 chord progressions)",
   } as Record<string, string>,
-  // Klarna (pay in instalments) as a tab next to the card on the order form, and allowed on its
-  // PaymentIntents (owner 2026-12-12, "Yes, both"): a €297 pack is easier in 3 or 4 payments. Already on in Stripe.
-  klarna: true,
+  // Paying in instalments, as tabs next to the card on the order form, allowed on its PaymentIntents (both
+  // already on in Stripe, USD only on our US account). Affirm first: Cymatics' PANDORA launch sold with
+  // "Affirm $0 down", monthly payments; Klarna (4 payments every 2 weeks) for whoever Affirm turns down.
+  // Owner 2026-12-12: "Yes, both" (instalments), then "se cymatics usano affirm ci sarà un motivo no?".
+  payLater: ["affirm", "klarna"] as const,
   // No upsells: one big offer.
   offers: [] as readonly { id: string; path: string; name: string; price: { eur: number; usd: number } }[],
   checkout: {
