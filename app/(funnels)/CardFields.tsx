@@ -38,13 +38,15 @@ export const INTER: CardLook = {
 /** What is being paid: the Elements group needs it for the Payment Element (react-stripe-js updates it as add-ons are ticked). */
 export type CardAmount = { total: number; currency: string };
 
-export const cardElements = (look: CardLook, locale: StripeElementLocale | undefined, pay: CardAmount): StripeElementsOptions => ({
+// klarna: Klarna (pay in instalments) as a second tab next to the card, where Stripe offers it for the
+// currency (the funnel's PaymentIntents must allow it too, app/api/checkout/intent). payWithCard handles both.
+export const cardElements = (look: CardLook, locale: StripeElementLocale | undefined, pay: CardAmount, klarna = false): StripeElementsOptions => ({
   fonts: [{ cssSrc: look.fontCss }],
   ...(locale ? { locale } : {}),
   mode: "payment",
   amount: Math.max(50, Math.round(pay.total * 100)),
   currency: pay.currency.toLowerCase(),
-  allowedPaymentMethodTypes: ["card"],
+  allowedPaymentMethodTypes: klarna ? ["card", "klarna"] : ["card"],
   // payWithCard makes the card a PaymentMethod first (stripe.createPaymentMethod),
   // which the Payment Element only allows with this. Without it every card
   // payment failed before reaching the server, from 11-06 17:21 to 11-07 17:30.
@@ -167,6 +169,16 @@ export async function payWithCard(stripe: Stripe, elements: StripeElements, bill
   const { error, paymentMethod } = await stripe.createPaymentMethod({ elements, params: { billing_details: billing } });
   if (error) throw new Error(error.message);
   const clientSecret = await intent();
+  // Klarna (the tab next to the card, where the funnel offers it): the buyer finishes on Klarna's page,
+  // which sends them back to `next` with ?payment_intent=&redirect_status=, like a wallet payment.
+  if (paymentMethod.type !== "card") {
+    const { error: redirectError } = await stripe.confirmPayment({
+      clientSecret,
+      confirmParams: { payment_method: paymentMethod.id, return_url: new URL(next, window.location.origin).toString() },
+    });
+    // Only reached when the payment fails.
+    throw new Error(redirectError?.message ?? "Payment couldn't start.");
+  }
   const { error: payError, paymentIntent } = await stripe.confirmCardPayment(clientSecret, { payment_method: paymentMethod.id });
   if (payError) throw new Error(payError.message);
   const url = new URL(next, window.location.origin);
@@ -187,21 +199,15 @@ export async function payWithWallet(stripe: Stripe, elements: StripeElements, bi
   if (error) throw new Error(error.message);
 }
 
-/**
- * Apple Pay / Google Pay buttons, only on devices that have one; inside an <Elements> with the amount.
- * klarna: a Klarna button too (pay in instalments), where Stripe offers it for the buyer's country and
- * currency; the buyer finishes on Klarna and comes back to `next` like a wallet payment.
- */
+/** Apple Pay / Google Pay buttons, only on devices that have one; inside an <Elements> with the amount. */
 export function Wallet({
   pay,
   onReady,
   onError,
-  klarna = false,
 }: {
   pay: (stripe: Stripe, elements: StripeElements) => Promise<void>;
   onReady: (hasWallet: boolean) => void;
   onError: (message: string | null) => void;
-  klarna?: boolean;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -217,7 +223,7 @@ export function Wallet({
         options={{
           buttonHeight: 48,
           buttonType: { applePay: "buy", googlePay: "buy" },
-          paymentMethods: { applePay: "auto", googlePay: "auto", link: "never", paypal: "never", amazonPay: "never", klarna: klarna ? "auto" : "never" },
+          paymentMethods: { applePay: "auto", googlePay: "auto", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
         }}
         onReady={(e) => {
           setShown(Boolean(e.availablePaymentMethods));

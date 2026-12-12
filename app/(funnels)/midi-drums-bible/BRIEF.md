@@ -10,7 +10,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - 2026-11-22: "vorrei provare 1M": over one million MIDI files (the Vault).
 - 2026-11-22: Collector Box, "57 €": a printed box with a USB stick, the whole pack plus secret hooks and secret MIDI
   drums only on the stick ("USB fisica piena di Hooks e MIDI Drums Segrete"). Shipped.
-- 2026-12-12, "Yes, both": Klarna on the order page (instalments, a button with Apple Pay / Google Pay) and a TOP HITS MIDI Bundle Vol. 2 add-on at €27: 320 chord progressions of Billboard hits 2000-2025 (most present: Taylor Swift, Lady Gaga, Kelly Clarkson, Rihanna, Coldplay, Bruno Mars), in no other pack, each checked against the record. No upsell (Cymatics has none at launch).
+- 2026-12-12, "Yes, both": Klarna on the order page (instalments, a tab next to the card) and a TOP HITS MIDI Bundle Vol. 2 add-on at €27: 320 chord progressions of Billboard hits 2000-2025 (most present: Taylor Swift, Lady Gaga, Kelly Clarkson, Rihanna, Coldplay, Bruno Mars), in no other pack, each checked against the record. No upsell (Cymatics has none at launch).
 - 2026-11-29: "do less like 10": only the first 10 buyers can get the box (server-enforced, lib/bibleGate.ts).
 - 2026-11-27: "on december 21 THE PACK COMES OUT", hype it to the max; never "I'll show you".
 - The list gets in at 11 AM New York (16:00 UTC), everyone at 12 PM New York (17:00 UTC), Dec 21, 2026

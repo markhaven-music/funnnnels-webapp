@@ -39,7 +39,7 @@ type Info = { firstName: string; lastName: string; email: string };
 // thank-you page); upsell: that page's offer, skipped when ticked as an add-on.
 // sells: the funnel the form checks out, TOP HITS unless another funnel lends
 // itself the form (the Famous Beats Bundle's order page).
-// klarna: a Klarna button next to Apple Pay / Google Pay (the funnel's PaymentIntents must allow it, app/api/checkout/intent).
+// klarna: a Klarna tab next to the card (the funnel's PaymentIntents must allow it, app/api/checkout/intent).
 export type Sells = { slug: string; tagline: string; thankYou: string; klarna?: boolean };
 // skin: a stylesheet (CSS module) whose classes join the ones of
 // ./order.module.css with the same name, for a page drawn in its own style
@@ -104,7 +104,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
   const stripePromise = useMemo(() => (publishableKey && (wanted || touched) ? stripeFor(publishableKey) : null), [publishableKey, wanted, touched]);
   // Paid by card: the upsell, unless its product is already in the order.
   const next = upsell && picked.includes(upsell) ? sells.thankYou : afterOrder;
-  const state: PayState = { currency, country, info, method, picked, setPicked, total, next, offer, slug: sells.slug, klarna: Boolean(sells.klarna), onRepriced };
+  const state: PayState = { currency, country, info, method, picked, setPicked, total, next, offer, slug: sells.slug, onRepriced };
 
   return (
     <Words.Provider value={w}>
@@ -189,7 +189,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
             </div>
 
             {stripePromise ? (
-              <Elements stripe={stripePromise} options={cardElements(INTER, "en", { total, currency })}>
+              <Elements stripe={stripePromise} options={cardElements(INTER, "en", { total, currency }, Boolean(sells.klarna))}>
                 <CardPay {...state} stripePromise={stripePromise} />
               </Elements>
             ) : (
@@ -264,7 +264,6 @@ type PayState = {
   next: string;
   offer: OrderOffer;
   slug: string;
-  klarna: boolean;
   onRepriced: (amount: number) => void;
 };
 
@@ -316,9 +315,9 @@ function CardPay({ stripePromise, ...props }: PayState & { stripePromise: Return
       <div hidden={props.method !== "card"} className={s.cardPane}>
         <Elements
           stripe={stripePromise}
-          options={{ mode: "payment", amount: Math.round(props.total * 100), currency: props.currency, allowedPaymentMethodTypes: props.klarna ? ["card", "klarna"] : ["card"] }}
+          options={{ mode: "payment", amount: Math.round(props.total * 100), currency: props.currency, allowedPaymentMethodTypes: ["card"] }}
         >
-          <Wallet pay={(st, el) => payWithWallet(st, el, billing, intent, props.next)} onReady={setHasWallet} onError={setError} klarna={props.klarna} />
+          <Wallet pay={(st, el) => payWithWallet(st, el, billing, intent, props.next)} onReady={setHasWallet} onError={setError} />
         </Elements>
         {hasWallet && (
           <div className={s.orCard}>

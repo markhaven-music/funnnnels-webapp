@@ -76,7 +76,7 @@ export const funnel = {
     revelation: "Bonus #2: REVELATION (270 full song beats)",
     "top-hits-2": "TOP HITS MIDI Bundle Vol. 2 (320 chord progressions)",
   } as Record<string, string>,
-  // Klarna (pay in instalments) next to Apple Pay / Google Pay on the order form, and allowed on its
+  // Klarna (pay in instalments) as a tab next to the card on the order form, and allowed on its
   // PaymentIntents (owner 2026-12-12, "Yes, both"): a €297 pack is easier in 3 or 4 payments. Already on in Stripe.
   klarna: true,
   // No upsells: one big offer.
