@@ -33,6 +33,8 @@ export const LANDING = {
     listNote: "Everyone else gets in at 12 PM New York.",
     cta: "Get the MIDI DRUMS BIBLE",
     note: "{price} one time · instant download",
+    // In dollars Affirm and Klarna show at checkout (funnel.ts payLater), so the buttons say it.
+    noteUsd: "{price} or pay monthly with Affirm · instant download",
   },
   letter: {
     title: "You know this night.",
@@ -148,6 +150,8 @@ export const ORDER = {
     "60-day quality guarantee",
   ],
   reviews: [] as { quote: string; name: string; role: string }[],
+  // Under the payment logos, in dollars only (Affirm and Klarna are tabs at checkout, funnel.ts payLater).
+  payLater: "Want to pay monthly? Pick **Affirm** or **Klarna** under Payment.",
   guarantee: {
     title: "60-Day Quality Guarantee",
     text: "A file doesn't work, or the pack isn't what the page says? Email {email} within {days} days and we fix it. If we can't, you get a refund.",

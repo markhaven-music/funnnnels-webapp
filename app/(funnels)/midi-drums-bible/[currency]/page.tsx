@@ -71,7 +71,8 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const f = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   const price = priceIn(f.price, currency);
   const boxPrice = priceIn(funnel.bumps[0].price, currency);
-  const note = fill(w.gate.note, { price: money(price, currency) });
+  // In dollars: "or pay monthly with Affirm" (Affirm and Klarna are tabs at checkout, USD only, funnel.ts payLater).
+  const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
   const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
   const hero = heroVideo(); // video 4 from the list time on (funnel.ts vslOpen)
   const gate = <BuyGate early={LAUNCH.early} open={LAUNCH.open} cta={cta} notifyHref={NOTIFY} w={w.gate} />;

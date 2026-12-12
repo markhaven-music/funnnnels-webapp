@@ -118,6 +118,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={s.paylogos} src={`${IMG}/payment-logos.webp`} alt="PayPal, Visa, Mastercard, American Express, Discover" width={190} height={22} />
+          {currency === "usd" && (
+            <p style={{ textAlign: "center", fontSize: 15, lineHeight: 1.45, margin: "12px auto 0", maxWidth: 360 }}>
+              <B text={w.payLater} />
+            </p>
+          )}
         </section>
       </div>
 
