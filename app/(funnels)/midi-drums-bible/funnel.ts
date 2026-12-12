@@ -44,6 +44,16 @@ export const funnel = {
       image: "/funnels/midi-drums-bible/box.svg",
       pitch: "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. Only 10 exist.",
     },
+    // TOP HITS MIDI Bundle Vol. 2 (owner 2026-12-12, "Yes, both"): 320 chord progressions of Billboard hits 2000-2025,
+    // in no other pack (Vol. 1 included), each checked against the song (T7 "17. TOP HITS MIDI Bundle 2").
+    {
+      id: "top-hits-2",
+      name: "TOP HITS MIDI Bundle Vol. 2",
+      headline: "YES! Add TOP HITS Vol. 2!",
+      price: { eur: 27, usd: 27 },
+      image: "/funnels/midi-drums-bible/bump-top-hits-2.webp",
+      pitch: "320 chord progressions from the biggest hits of the last 25 years, in MIDI.",
+    },
   ],
   // Paid zips in Cloudflare R2 (lib/r2.ts), uploaded 2026-12-11: the pack and its 10 parts (./parts.ts).
   files: {
@@ -54,6 +64,8 @@ export const funnel = {
     // #3 is ORACLE, its own page (./oracle).
     exodus: "midi-drums-bible/EXODUS.zip",
     revelation: "midi-drums-bible/REVELATION.zip",
+    // The TOP HITS Vol. 2 add-on, uploaded 2026-12-12.
+    "top-hits-2": "midi-drums-bible/TOP HITS MIDI Bundle 2.zip",
   },
   // The pack brings its 2 bonus zips. The emails say the bonuses are for the launch week only
   // (they end Dec 28 05:00 UTC with the box): take them out of `includes` once the launch week is over.
@@ -62,7 +74,11 @@ export const funnel = {
     ...PART_NAMES,
     exodus: "Bonus #1: EXODUS (210 hip-hop full song beats)",
     revelation: "Bonus #2: REVELATION (270 full song beats)",
+    "top-hits-2": "TOP HITS MIDI Bundle Vol. 2 (320 chord progressions)",
   } as Record<string, string>,
+  // Klarna (pay in instalments) next to Apple Pay / Google Pay on the order form, and allowed on its
+  // PaymentIntents (owner 2026-12-12, "Yes, both"): a €297 pack is easier in 3 or 4 payments. Already on in Stripe.
+  klarna: true,
   // No upsells: one big offer.
   offers: [] as readonly { id: string; path: string; name: string; price: { eur: number; usd: number } }[],
   checkout: {

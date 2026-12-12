@@ -187,15 +187,21 @@ export async function payWithWallet(stripe: Stripe, elements: StripeElements, bi
   if (error) throw new Error(error.message);
 }
 
-/** Apple Pay / Google Pay buttons, only on devices that have one; inside an <Elements> with the amount. */
+/**
+ * Apple Pay / Google Pay buttons, only on devices that have one; inside an <Elements> with the amount.
+ * klarna: a Klarna button too (pay in instalments), where Stripe offers it for the buyer's country and
+ * currency; the buyer finishes on Klarna and comes back to `next` like a wallet payment.
+ */
 export function Wallet({
   pay,
   onReady,
   onError,
+  klarna = false,
 }: {
   pay: (stripe: Stripe, elements: StripeElements) => Promise<void>;
   onReady: (hasWallet: boolean) => void;
   onError: (message: string | null) => void;
+  klarna?: boolean;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -211,7 +217,7 @@ export function Wallet({
         options={{
           buttonHeight: 48,
           buttonType: { applePay: "buy", googlePay: "buy" },
-          paymentMethods: { applePay: "auto", googlePay: "auto", link: "never", paypal: "never", amazonPay: "never", klarna: "never" },
+          paymentMethods: { applePay: "auto", googlePay: "auto", link: "never", paypal: "never", amazonPay: "never", klarna: klarna ? "auto" : "never" },
         }}
         onReady={(e) => {
           setShown(Boolean(e.availablePaymentMethods));

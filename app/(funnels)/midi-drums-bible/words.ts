@@ -157,6 +157,9 @@ export const ORDER = {
     box: [
       "The **Collector Box**: a printed box with a USB stick, shipped to your door. On the stick: the whole pack, plus **secret hooks and secret MIDI drums** that are not in the download. **Only 10 exist.**",
     ],
+    "top-hits-2": [
+      "Your drums will sound like a record. Make the chords sound like one too. **320 chord progressions from real hits** of the last 25 years: Taylor Swift, Rihanna, Coldplay, Bruno Mars, Lady Gaga and more. Every one checked against the song. Put one over a BIBLE beat and you hear the start of a hit in a minute. **None of them is in TOP HITS Vol. 1.**",
+    ],
   } as Record<string, string[]>,
 };
 export type OrderWords = typeof ORDER;

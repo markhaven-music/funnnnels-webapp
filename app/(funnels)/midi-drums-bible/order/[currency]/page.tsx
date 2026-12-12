@@ -111,7 +111,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               afterOrder={nextStep(product, "en", null)}
               upsell={product.offers?.[0]?.id ?? null}
               offer={offer}
-              sells={{ slug: funnel.slug, tagline: "", thankYou: funnel.checkout.thankYou }}
+              sells={{ slug: funnel.slug, tagline: "", thankYou: funnel.checkout.thankYou, klarna: funnel.klarna }}
               buttons={dk}
               words={w.form}
             />

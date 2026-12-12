@@ -15,3 +15,7 @@ create table public.bible_boxes (
   created_at timestamptz not null default now(), address_at timestamptz
 );
 alter table public.bible_boxes enable row level security;
+
+-- 2026-12-12: the TOP HITS MIDI Bundle Vol. 2 add-on (€27), the order page's second bump.
+insert into catalog (slug, name, tagline, file, status, position, store, cover) values ('top-hits-2', 'TOP HITS MIDI Bundle Vol. 2', '320 chord progressions of Billboard hits 2000-2025', 'midi-drums-bible/TOP HITS MIDI Bundle 2.zip', 'draft', 122, 'r2', '/funnels/midi-drums-bible/bump-top-hits-2.webp') on conflict (slug) do nothing;
+insert into funnel_items (funnel, role, key, product, name, price_eur_cents, price_usd_cents, position) values ('midi-drums-bible', 'bump', 'top-hits-2', 'top-hits-2', 'TOP HITS MIDI Bundle Vol. 2', 2700, 2700, 1) on conflict do nothing;

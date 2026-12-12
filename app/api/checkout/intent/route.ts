@@ -87,8 +87,9 @@ export async function POST(req: Request) {
       amount,
       currency,
       ...(customer ? { customer: customer.id, setup_future_usage: "off_session" as const } : {}),
-      // Cards only, matching the checkout's card fields (Apple Pay / Google Pay are cards).
-      allowed_payment_method_types: ["card"],
+      // Cards, matching the checkout's card fields (Apple Pay / Google Pay are cards); Klarna too where the
+      // funnel offers it (the MIDI DRUMS BIBLE: its button sits with the wallets). Never with a kept card.
+      allowed_payment_method_types: f.slug === bible.slug && bible.klarna && !customer ? ["card", "klarna"] : ["card"],
       receipt_email: email,
       description: orderDescription(f, bonus.item ? [...bumps, bonus.item] : bumps),
       metadata: {
