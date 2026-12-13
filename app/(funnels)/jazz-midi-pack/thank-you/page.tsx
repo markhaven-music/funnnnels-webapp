@@ -16,6 +16,7 @@ import { Clarity } from "../../Clarity";
 import { display } from "../fonts";
 import s from "../jazz.module.css";
 import b from "../btn.module.css";
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -142,6 +143,7 @@ export default async function ThankYou({
           )}
         </div>
       </section>
+      <BibleInvite from={funnel.slug} />
     </main>
   );
 }

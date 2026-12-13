@@ -17,6 +17,7 @@ import { LP } from "../../landingTest";
 import { Beacon } from "../../../Beacon";
 import { Clarity } from "../../../Clarity";
 import t from "../../thanks.module.css";
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 
 // The thank-you page, in the look of ClickFunnels' (thank-you-midi-drum-kit-ad):
 // "Thank you! You're in.", the products, and a download button for each
@@ -152,6 +153,7 @@ export default async function ThankYou({
         © 2026 {funnel.brand} - <a href={funnel.legal.terms}>{copy.footer.terms}</a> - <a href={funnel.legal.privacy}>{copy.footer.privacy}</a> -{" "}
         <a href={funnel.legal.refund}>{copy.footer.refund}</a> - <b>{copy.footer.contact}</b> {funnel.support}
       </footer>
+      <BibleInvite from={funnel.slug} />
     </main>
   );
 }

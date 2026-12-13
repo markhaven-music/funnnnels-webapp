@@ -15,6 +15,7 @@ import t from "../../top-hits-midi-bundle/thank-you/thanks.module.css";
 import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import { funnel, unlocked } from "../funnel";
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 
 // TOP HITS' thank-you page (../../top-hits-midi-bundle/thank-you) for this pack, as Famous Beats' is.
 
@@ -120,6 +121,7 @@ export default async function ThankYou({
           </a>
         )}
       </section>
+      <BibleInvite from={funnel.slug} />
     </main>
   );
 }

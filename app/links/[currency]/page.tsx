@@ -5,6 +5,7 @@ import { poppins } from "@/app/shop/fonts";
 import { resolveFunnel } from "@/lib/funnels";
 import { CURRENCIES, type Currency } from "@/lib/geo";
 import { storeItems, type StoreItem } from "@/lib/storefront";
+import { LAUNCH } from "@/app/free/bible/launch";
 import l from "../links.module.css";
 
 // Grind Studio's link in bio (Instagram): one page, a row per pack that opens
@@ -52,7 +53,17 @@ export default async function Links({ params }: { params: Promise<{ currency: st
       return f ? { ...p, name: f.product } : null;
     }),
   );
-  const items = [...store, ...extra.filter((x) => x !== null)];
+  // The MIDI DRUMS BIBLE first (owner 2026-12-13, "push the list"): the early-access
+  // list until the list gets in (LAUNCH.early), then its sales page.
+  const early = Date.now() < Date.parse(LAUNCH.early);
+  const bible = {
+    slug: "midi-drums-bible",
+    href: early ? "/free/bible/notify" : "/midi-drums-bible",
+    name: early ? "MIDI DRUMS BIBLE: get early access" : "MIDI DRUMS BIBLE",
+    line: early ? "Out December 21. The list gets in one hour before everyone." : "The drums of 48 styles, built the way hits are built.",
+    pic: { src: "/funnels/midi-drums-bible/bio-square.webp", width: 300, height: 300 },
+  };
+  const items = [bible, ...store, ...extra.filter((x) => x !== null)];
 
   return (
     <main className={`${l.page} ${poppins.variable}`}>

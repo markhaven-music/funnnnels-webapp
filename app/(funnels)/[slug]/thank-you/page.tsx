@@ -12,6 +12,7 @@ import { Clarity } from "../../Clarity";
 import { BRAND } from "../../_kit/brand";
 import s from "../../jazz-midi-pack/jazz.module.css";
 import b from "../../jazz-midi-pack/btn.module.css";
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 
 // Thank-you page of a launch-kit product: the template twin of
 // jazz-midi-pack/thank-you. Stripe sends the buyer here with
@@ -106,6 +107,7 @@ export default async function KitThankYou({
           )}
         </div>
       </section>
+      <BibleInvite from={f.slug} />
     </main>
   );
 }

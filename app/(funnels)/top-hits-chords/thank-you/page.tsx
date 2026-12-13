@@ -15,6 +15,7 @@ import t from "../../top-hits-midi-bundle/thank-you/thanks.module.css";
 import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import { funnel, unlocked } from "../funnel";
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 
 // The live TOP HITS funnel's thank-you page (../../top-hits-midi-bundle/thank-you) for this
 // funnel's orders: the bundle, its six bonuses, the add-ons and the upsells bought after it.
@@ -121,6 +122,7 @@ export default async function ThankYou({
           </a>
         )}
       </section>
+      <BibleInvite from={funnel.slug} />
     </main>
   );
 }

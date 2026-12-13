@@ -16,6 +16,7 @@ import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import { funnel, unlocked } from "../funnel";
 import { FBB_LP } from "../landingTest";
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 
 // TOP HITS' thank-you page (../../top-hits-midi-bundle/thank-you) for this bundle.
 
@@ -121,6 +122,7 @@ export default async function ThankYou({
           </a>
         )}
       </section>
+      <BibleInvite from={funnel.slug} />
     </main>
   );
 }

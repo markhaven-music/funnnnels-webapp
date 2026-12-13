@@ -15,6 +15,7 @@ import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import s from "../order.module.css";
 import t from "./thanks.module.css";
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -117,6 +118,7 @@ export default async function ThankYou({
           </a>
         )}
       </section>
+      <BibleInvite from={funnel.slug} />
     </main>
   );
 }
