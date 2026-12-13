@@ -19,6 +19,7 @@ import b from "../bible.module.css";
 import p from "../premium.module.css";
 import art from "../art.json";
 import { SongPlayer, Tracks, type Track } from "../Tracks";
+import { VslFacade } from "../VslFacade";
 
 // The MIDI DRUMS BIBLE sales page (the Cymatics "Launch Edition" page: the waiting-list body, the price
 // block, the box for the first 10, "Can I buy it later?"). One prebuilt page per currency, refreshed every
@@ -102,15 +103,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             <Rich text={w.hero.title} />
           </h1>
           <p className={s.sub}>{w.hero.sub}</p>
-          <div className={s.vsl}>
-            <iframe
-              src={`https://fast.wistia.net/embed/iframe/${hero.wistiaId}?playerColor=f5b800&videoFoam=false`}
-              title={hero.title}
-              allow="autoplay; fullscreen"
-              allowFullScreen
-              loading="lazy"
-            />
-          </div>
+          <VslFacade wistiaId={hero.wistiaId} title={hero.title} className={s.vsl} />
           <ul className={s.bullets}>
             {w.bullets.map((x, i) => (
               <li key={i}>
