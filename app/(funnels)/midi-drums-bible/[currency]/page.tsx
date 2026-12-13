@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { getFunnel, resolveFunnel } from "@/lib/funnels";
 import { CURRENCIES, type Currency, priceIn } from "@/lib/geo";
@@ -15,6 +16,9 @@ import { BuyGate } from "../BuyGate";
 import { funnel, heroVideo } from "../funnel";
 import { LANDING as w, STYLES } from "../words";
 import b from "../bible.module.css";
+import p from "../premium.module.css";
+import art from "../art.json";
+import { SongPlayer, Tracks, type Track } from "../Tracks";
 
 // The MIDI DRUMS BIBLE sales page (the Cymatics "Launch Edition" page: the waiting-list body, the price
 // block, the box for the first 10, "Can I buy it later?"). One prebuilt page per currency, refreshed every
@@ -53,16 +57,20 @@ a.setAttribute('href',u.pathname+u.search+u.hash);}catch(e){}},true);}catch(e){}
 // ?preview=open is the owner's look at the open page: a preview, so nothing is tracked (lib/beacon.ts fv:preview).
 const PREVIEW_SCRIPT = `try{if(/[?&]preview=open(?:&|$)/.test(location.search))sessionStorage.setItem('fv:preview','1')}catch(e){}`;
 
-// Trap, beat 1 of the pack: its full-song form (mdk2.py, 72 bars) and the hook's first bar, 16 steps.
-const FORM: [string, number][] = [["Intro", 4], ["Verse", 8], ["Verse", 8], ["Hook", 8], ["Verse", 8], ["Verse", 8], ["Hook", 8], ["Bridge", 8], ["Hook", 8], ["Outro", 4]];
-const HOOK: [string, number[]][] = [
-  ["Kick", [0, 12]],
-  ["Snare", [8]],
-  ["Clap", [8]],
-  ["Closed hat", [0, 2, 4, 6, 8, 10, 12, 14]],
-  ["Open hat", [4, 12]],
-  ["808", [0, 12]],
-];
+// The pictures and sounds are the pack's own files (tools/bible_page_art.py → ../art.json, public/…/v2).
+const STYLE_TRACKS: Track[] = art.styles.map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `style-${x.slug}.mp3`, roll: `style-${x.slug}.svg` }));
+const BONUS_TRACKS = (key: "exodus" | "revelation"): Track[] =>
+  art.bonus[key].map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `${x.slug}.mp3`, roll: `${x.slug}.svg` }));
+// Each book and bonus as a flat cover (no 3D boxes, owner 2026-12-13), its background a real roll of the pack.
+const COVERS: Record<string, { sub: string; roll: string; line?: string; hidden?: boolean }> = {
+  GENESIS: { sub: "BOOK I", roll: "full-song.svg", line: "The beats" },
+  ORACLE: { sub: "BOOK II", roll: "style-house.svg", line: "The right beat" },
+  MYSTERY: { sub: "BOOK III", roll: "part-breakdown.svg", line: "Opens at the end", hidden: true },
+  EXODUS: { sub: "BONUS #1", roll: "exodus-trap.svg", line: "210 beats" },
+  REVELATION: { sub: "BONUS #2", roll: "revelation-afrobeats.svg", line: "270 beats" },
+  "ORACLE ": { sub: "BONUS #3", roll: "style-uk-garage.svg", line: "The right beat" },
+  VAULT: { sub: "THE VAULT", roll: "style-jersey-club.svg", line: "28,800 beats" },
+};
 const NOTIFY = "/free/bible/notify?utm_source=site&utm_medium=sales-page&utm_campaign=bible";
 
 export default async function MidiDrumsBible({ params }: { params: Promise<{ currency: string }> }) {
@@ -78,18 +86,19 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const gate = <BuyGate early={LAUNCH.early} open={LAUNCH.open} cta={cta} notifyHref={NOTIFY} w={w.gate} />;
 
   return (
-    <main className={`${s.page} ${display.variable}`}>
+    <main className={`${s.page} ${p.page} ${display.variable}`}>
       <script dangerouslySetInnerHTML={{ __html: PREVIEW_SCRIPT }} />
       <Tracking value={price} currency={currency} product={funnel.product} />
       <Beacon funnel={funnel.slug} page="landing" />
       <script dangerouslySetInnerHTML={{ __html: CARRY_SCRIPT }} />
 
-      <section className={s.hero}>
+      <section className={p.hero}>
         <div className={s.narrow}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img className={s.logo} src="/funnels/drunk-swing-grooves/logo.webp" alt="GRIND STUDIO" width={180} height={21} />
+          <p className={p.wordmark}>MIDI DRUMS BIBLE</p>
           <p className={b.pre}>{w.hero.pre}</p>
-          <h1 className={s.h1}>
+          <h1 className={p.big}>
             <Rich text={w.hero.title} />
           </h1>
           <p className={s.sub}>{w.hero.sub}</p>
@@ -116,135 +125,181 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${s.section} ${s.lazy}`}>
+      <section className={p.block}>
+        <div className={p.wide}>
+          <ul className={p.numbers}>
+            {w.numbers.map(([n, label]) => (
+              <li key={label}>
+                <b>{n}</b>
+                <span>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.wide}>
+          <h2 className={p.title}>
+            <Rich text={w.hear.title} />
+          </h2>
+          <p className={p.lede}>{w.hear.sub}</p>
+          <Tracks items={STYLE_TRACKS} />
+          <p className={p.note}>{w.hear.note}</p>
+        </div>
+      </section>
+
+      <section className={`${p.block} ${p.lazy}`}>
         <div className={`${s.narrow} ${b.letter}`}>
           <h2 className={s.h2}>{w.letter.title}</h2>
-          {w.letter.body.map((p, i) => (
-            <p key={i}>{p}</p>
+          {w.letter.body.map((x, i) => (
+            <p key={i}>{x}</p>
           ))}
         </div>
       </section>
 
-      <section className={`${s.band} ${s.lazy}`}>
-        <div className={s.narrow}>
-          <h2 className={s.h2}>
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.wide}>
+          <h2 className={p.title}>
             <Rich text={w.song.title} />
           </h2>
-          <p className={s.lead}>{w.song.sub}</p>
-          <div className={b.song} role="img" aria-label="Intro, verse, verse, hook, verse, verse, hook, bridge, hook, outro: 72 bars">
-            {FORM.map(([name, bars], i) => (
-              <span key={i} className={`${b.songPart} ${name === "Hook" ? b.songHook : name === "Bridge" ? b.songBridge : ""}`} style={{ flex: bars }}>
-                {name === "Verse" ? "V" : name}
-              </span>
-            ))}
-          </div>
-          <div className={b.songBars}>
-            <span>Bar 1</span>
-            <span>Bar 72</span>
-          </div>
-          <p className={b.hookTitle}>{w.song.hook}</p>
-          <div className={b.hook} role="img" aria-label="The hook's first bar on a 16-step grid">
-            {HOOK.map(([name, on]) => (
-              <div key={name} className={b.hookRow}>
-                <span className={b.hookName}>{name}</span>
-                <span className={b.hookSteps}>
-                  {Array.from({ length: 16 }, (_, i) => (
-                    <i key={i} className={on.includes(i) ? b.on : undefined} />
-                  ))}
-                </span>
+          <p className={p.lede}>{w.song.sub}</p>
+          <SongPlayer audio="trap-1.mp3" roll="full-song.svg" form={art.full.form as [string, number][]} bars={art.full.bars} label={w.song.play} />
+        </div>
+      </section>
+
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.wide}>
+          <h2 className={p.title}>{w.parts.title}</h2>
+          <p className={p.lede}>{w.parts.sub}</p>
+          <ul className={p.parts}>
+            {w.parts.items.map(([name, text]) => {
+              const part = art.parts.find((x) => x.name === name);
+              return (
+                <li key={name}>
+                  <div>
+                    <h3>{name}</h3>
+                    <p>{text}</p>
+                    {part && <code>{part.file}</code>}
+                  </div>
+                  {part && (
+                    <div className={p.partRoll}>
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={`/funnels/midi-drums-bible/v2/rolls/part-${part.slug}.svg`} alt={`${name}, ${part.bars} bars`} loading="lazy" decoding="async" width={640} height={92} />
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </section>
+
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.wide}>
+          <h2 className={p.title}>{w.inside.title}</h2>
+          <div className={p.books}>
+            {w.inside.items.map(([name, text]) => (
+              <div key={name}>
+                <Cover name={name} small />
+                <h3>{name}</h3>
+                <p>{text}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className={`${s.section} ${s.lazy}`}>
-        <div className={s.narrow}>
-          <h2 className={s.h2}>{w.parts.title}</h2>
-          <ul className={b.parts}>
-            {w.parts.items.map(([name, text]) => (
-              <li key={name}>
-                <b>{name}</b>
-                <span>{text}</span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className={`${s.band} ${s.lazy}`}>
-        <div className={s.narrow}>
-          <h2 className={s.h2}>{w.inside.title}</h2>
-          <ul className={b.books}>
-            {w.inside.items.map(([name, text]) => (
-              <li key={name}>
-                <b>{name}</b>
-                <p>{text}</p>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </section>
-
-      <section className={`${s.section} ${s.lazy}`}>
-        <div className={s.narrow}>
-          <h2 className={s.h2}>{w.styles.title}</h2>
-          <p className={s.lead}>{w.styles.sub}</p>
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.mid}>
+          <h2 className={p.title}>{w.styles.title}</h2>
+          <p className={p.lede}>{w.styles.sub}</p>
           {STYLES.map(([family, list]) => (
-            <div key={family} className={b.family}>
+            <div key={family} className={p.wall}>
               <h3>{family}</h3>
-              <ul className={b.chips}>
-                {list.map((x) => (
-                  <li key={x}>{x}</li>
+              <p>
+                {list.map((x, i) => (
+                  <Fragment key={x}>
+                    {i > 0 && " "}
+                    <span>{x}</span>
+                  </Fragment>
                 ))}
-              </ul>
+              </p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className={`${s.band} ${s.lazy}`}>
-        <div className={s.panel}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={b.boxImg} src="/funnels/midi-drums-bible/box.svg" alt="The MIDI DRUMS BIBLE Collector Box with its USB stick" width={400} height={400} loading="lazy" decoding="async" />
-          <div className={s.panelCopy}>
-            <h2 className={s.h2}>
-              <Rich text={w.box.title} />
-            </h2>
-            {w.box.body.map((p, i) => (
-              <p key={i}>{p}</p>
-            ))}
-            <p className={b.boxPrice}>{fill(w.box.price, { price: money(boxPrice, currency) })}</p>
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.wide}>
+          <div className={p.panel}>
+            <div className={p.panelArt}>
+              <ol className={p.ten} aria-label={w.box.ten}>
+                {Array.from({ length: 10 }, (_, i) => (
+                  <li key={i}>{String(i + 1).padStart(2, "0")}</li>
+                ))}
+              </ol>
+              <p className={p.tenNote}>{w.box.ten}</p>
+            </div>
+            <div className={p.panelCopy}>
+              <h3>
+                <Rich text={w.box.title} />
+              </h3>
+              {w.box.body.map((x, i) => (
+                <p key={i}>{x}</p>
+              ))}
+              <p className={b.boxPrice}>{fill(w.box.price, { price: money(boxPrice, currency) })}</p>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className={`${s.section} ${s.lazy}`}>
-        <div className={s.narrow}>
-          <h2 className={s.h2}>
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.wide}>
+          <h2 className={p.title}>
             <Rich text={w.bonuses.title} />
           </h2>
-          <p className={s.lead}>{w.bonuses.sub}</p>
-          <ul className={b.bonuses}>
-            {w.bonuses.items.map(([n, name, text, value, link]) => (
-              <li key={n}>
-                <small>{n}</small>
-                <b>{link ? <a href={link}>{name}</a> : name}</b>
-                <span>{text}</span>
-                {value && <em>{fill(w.bonuses.value, { price: value })}</em>}
-              </li>
+          <p className={p.lede}>{w.bonuses.sub}</p>
+          <div className={p.stack}>
+            {w.bonuses.items.map(([n, name, text, , link], i) => (
+              <div key={n} className={p.panel}>
+                <Cover name={i === 2 ? "ORACLE " : name} />
+                <div className={p.panelCopy}>
+                  <span className={p.tag}>{n}</span>
+                  <h3>{name}</h3>
+                  <p>{text}</p>
+                  {i < 2 && (
+                    <>
+                      <p className={p.note} style={{ textAlign: "left", margin: "18px 0 0" }}>
+                        {w.bonuses.hear}
+                      </p>
+                      <Tracks items={BONUS_TRACKS(i === 0 ? "exodus" : "revelation")} />
+                    </>
+                  )}
+                  {link && (
+                    <a className={p.link} href={link}>
+                      {w.bonuses.oracle} →
+                    </a>
+                  )}
+                </div>
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
       </section>
 
-      <section className={`${s.band} ${s.lazy}`}>
-        <div className={s.narrow}>
-          <h2 className={`${s.h2} ${s.center}`}>{w.offer.title}</h2>
-          <ul className={b.offer}>
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={p.mid}>
+          <h2 className={p.title}>{w.offer.title}</h2>
+          <ul className={p.get}>
             {w.offer.items.map(([name, text]) => (
               <li key={name}>
-                <Tick />
+                {name.startsWith("60-day") ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img className={p.seal} src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="" width={72} height={72} loading="lazy" decoding="async" />
+                ) : (
+                  <Cover name={GET_COVER[name] ?? "GENESIS"} small />
+                )}
                 <span>
                   <b>{name}</b>
                   <span>{text}</span>
@@ -252,14 +307,15 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
               </li>
             ))}
           </ul>
-          <p className={s.today}>
-            <span>{w.offer.today}</span> <b>{money(price, currency)}</b>
+          <p className={p.price}>
+            <small>{w.offer.today}</small>
+            <b>{money(price, currency)}</b>
           </p>
           {gate}
         </div>
       </section>
 
-      <section className={`${s.section} ${s.lazy}`}>
+      <section className={`${p.block} ${p.lazy}`}>
         <div className={s.narrow}>
           <div className={s.promise}>
             <div className={s.sealRow}>
@@ -278,9 +334,9 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${s.band} ${s.lazy}`}>
+      <section className={`${p.block} ${p.lazy}`}>
         <div className={s.narrow}>
-          <h2 className={s.h2}>{w.faq.title}</h2>
+          <h2 className={p.title}>{w.faq.title}</h2>
           <div className={s.faq}>
             {w.faq.items.map(([q, a]) => (
               <details key={q}>
@@ -292,9 +348,9 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${s.final} ${s.lazy}`}>
+      <section className={`${p.block} ${p.lazy}`}>
         <div className={s.narrow}>
-          <h2 className={s.h1}>
+          <h2 className={p.big}>
             <Rich text={w.final.title} />
           </h2>
           {gate}
@@ -306,6 +362,28 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         <a href={funnel.legal.refund}>Refund policy</a> · <a href={`mailto:${funnel.support}`}>{funnel.support}</a>
       </footer>
     </main>
+  );
+}
+
+// "Everything you get": the cover beside each line.
+const GET_COVER: Record<string, string> = { GENESIS: "GENESIS", ORACLE: "ORACLE", MYSTERY: "MYSTERY", "Over one million MIDI files": "VAULT", "3 launch bonuses": "EXODUS" };
+
+function Cover({ name, small }: { name: string; small?: boolean }) {
+  const c = COVERS[name] ?? COVERS.GENESIS;
+  const label = name.trim();
+  return (
+    <div className={small ? undefined : p.panelArt}>
+      <div className={`${p.art} ${c.hidden ? p.artHidden : ""}`} role="img" aria-label={`${label}, MIDI DRUMS BIBLE`}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={`/funnels/midi-drums-bible/v2/rolls/${c.roll}`} alt="" loading="lazy" decoding="async" width={400} height={140} />
+        <div className={p.artText}>
+          <small>{c.sub}</small>
+          <b>{label}</b>
+          <i />
+          {c.line && <em>{c.line}</em>}
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -1,0 +1,218 @@
+{
+ "full": {
+  "file": "MDK2_Trap_Beat01_154bpm - FULL SONG (72 bars).mid",
+  "bars": 72,
+  "rows": [
+   "Kick",
+   "808",
+   "Snare",
+   "Clap",
+   "Closed Hat",
+   "Open Hat",
+   "Perc"
+  ],
+  "form": [
+   [
+    "Intro",
+    4
+   ],
+   [
+    "Verse",
+    8
+   ],
+   [
+    "Verse",
+    8
+   ],
+   [
+    "Hook",
+    8
+   ],
+   [
+    "Verse",
+    8
+   ],
+   [
+    "Verse",
+    8
+   ],
+   [
+    "Hook",
+    8
+   ],
+   [
+    "Bridge",
+    8
+   ],
+   [
+    "Hook",
+    8
+   ],
+   [
+    "Outro",
+    4
+   ]
+  ],
+  "bpm": 154
+ },
+ "parts": [
+  {
+   "name": "Intro",
+   "slug": "intro",
+   "bars": 4,
+   "file": "MDK2_Trap_Beat01_154bpm - 1 Intro (4 bars).mid"
+  },
+  {
+   "name": "Verse",
+   "slug": "verse",
+   "bars": 8,
+   "file": "MDK2_Trap_Beat01_154bpm - 2 Verse (8 bars).mid"
+  },
+  {
+   "name": "Pre-Hook",
+   "slug": "pre-hook",
+   "bars": 4,
+   "file": "MDK2_Trap_Beat01_154bpm - 07 Pre-Hook (4 bars).mid"
+  },
+  {
+   "name": "Hook",
+   "slug": "hook",
+   "bars": 8,
+   "file": "MDK2_Trap_Beat01_154bpm - 3 Hook (8 bars).mid"
+  },
+  {
+   "name": "Hook lift",
+   "slug": "hook-lift",
+   "bars": 8,
+   "file": "MDK2_Trap_Beat01_154bpm - 08 Hook - Lift after 4 (8 bars).mid"
+  },
+  {
+   "name": "Switch-Up",
+   "slug": "switch-up",
+   "bars": 8,
+   "file": "MDK2_Trap_Beat01_154bpm - 10 Switch-Up (8 bars).mid"
+  },
+  {
+   "name": "Breakdown",
+   "slug": "breakdown",
+   "bars": 8,
+   "file": "MDK2_Trap_Beat01_154bpm - 11 Breakdown (8 bars).mid"
+  },
+  {
+   "name": "Bridge",
+   "slug": "bridge",
+   "bars": 8,
+   "file": "MDK2_Trap_Beat01_154bpm - 4 Bridge (8 bars).mid"
+  },
+  {
+   "name": "Outro",
+   "slug": "outro",
+   "bars": 4,
+   "file": "MDK2_Trap_Beat01_154bpm - 5 Outro (4 bars).mid"
+  }
+ ],
+ "styles": [
+  {
+   "name": "Trap",
+   "slug": "trap",
+   "bpm": 154,
+   "beat": "MDK2_Trap_Beat01_154bpm"
+  },
+  {
+   "name": "Drill",
+   "slug": "drill",
+   "bpm": 144,
+   "beat": "MDK2_Drill_Beat01_144bpm"
+  },
+  {
+   "name": "Boom Bap",
+   "slug": "boom-bap",
+   "bpm": 94,
+   "beat": "MDK2_BoomBap_Beat01_94bpm"
+  },
+  {
+   "name": "Jersey Club",
+   "slug": "jersey-club",
+   "bpm": 133,
+   "beat": "MDK2_JerseyClub_Beat01_133bpm"
+  },
+  {
+   "name": "Afrobeats",
+   "slug": "afrobeats",
+   "bpm": 106,
+   "beat": "MDK2_Afrobeats_Beat01_106bpm"
+  },
+  {
+   "name": "Amapiano",
+   "slug": "amapiano",
+   "bpm": 109,
+   "beat": "MDK2_Amapiano_Beat01_109bpm"
+  },
+  {
+   "name": "Reggaeton",
+   "slug": "reggaeton",
+   "bpm": 90,
+   "beat": "MDK2_Reggaeton_Beat01_90bpm"
+  },
+  {
+   "name": "UK Garage",
+   "slug": "uk-garage",
+   "bpm": 136,
+   "beat": "MDK2_UKGarage_Beat01_136bpm"
+  },
+  {
+   "name": "House",
+   "slug": "house",
+   "bpm": 120,
+   "beat": "MDK2_House_Beat01_120bpm"
+  },
+  {
+   "name": "Drum and Bass",
+   "slug": "drum-and-bass",
+   "bpm": 173,
+   "beat": "MDK2_DrumandBass_Beat01_173bpm"
+  }
+ ],
+ "bonus": {
+  "exodus": [
+   {
+    "name": "Trap",
+    "slug": "exodus-trap",
+    "bpm": 154,
+    "beat": "EXODUS_Trap_Beat01_154bpm"
+   },
+   {
+    "name": "Drill",
+    "slug": "exodus-drill",
+    "bpm": 144,
+    "beat": "EXODUS_Drill_Beat01_144bpm"
+   },
+   {
+    "name": "Phonk",
+    "slug": "exodus-phonk",
+    "bpm": 139,
+    "beat": "EXODUS_Phonk_Beat01_139bpm"
+   }
+  ],
+  "revelation": [
+   {
+    "name": "Afrobeats",
+    "slug": "revelation-afrobeats",
+    "bpm": 106,
+    "beat": "REVELATION_Afrobeats_Beat01_106bpm"
+   },
+   {
+    "name": "Amapiano",
+    "slug": "revelation-amapiano",
+    "bpm": 109,
+    "beat": "REVELATION_Amapiano_Beat01_109bpm"
+   },
+   {
+    "name": "UK Garage",
+    "slug": "revelation-uk-garage",
+    "bpm": 136,
+    "beat": "REVELATION_UKGarage_Beat01_136bpm"
+   }
+  ]
+ }
+}

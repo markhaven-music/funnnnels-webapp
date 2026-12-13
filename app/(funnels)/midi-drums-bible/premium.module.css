@@ -1,0 +1,714 @@
+/* The MIDI DRUMS BIBLE page, premium (2026-12-13, owner: "10x più premium", the Drum Kit page's structure with
+   Cymatics' aesthetic and minimalism, "no voglio box 3d"). Pure black, a lot of air, big type, every picture a real
+   file of the pack (tools/bible_page_art.py). The funnel palette still holds: one yellow #f5b800, white text, no
+   borders, no outlines, no gradient text. Mobile first. */
+
+.page {
+  background: #000;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ─── type ───────────────────────────────────────── */
+.wordmark {
+  margin: 0 0 26px;
+  color: #fff;
+  font: 800 13px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.42em;
+  text-indent: 0.42em; /* keeps the tracked word centred */
+}
+.big {
+  margin: 0 auto 22px;
+  color: #fff;
+  font: 800 clamp(36px, 9.6vw, 76px) / 1.02 var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.03em;
+  text-align: center;
+  text-wrap: balance;
+}
+.title {
+  margin: 0 auto 18px;
+  color: #fff;
+  font: 800 clamp(30px, 7.4vw, 54px) / 1.06 var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.025em;
+  text-align: center;
+  text-wrap: balance;
+}
+.lede {
+  max-width: 600px;
+  margin: 0 auto 48px;
+  color: rgb(255 255 255 / 0.62);
+  font-size: 18px;
+  line-height: 1.6;
+  text-align: center;
+  text-wrap: pretty;
+}
+
+/* ─── rhythm: sections far apart, a lot of black ─── */
+.block {
+  padding: 110px 0;
+}
+.lazy {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 1000px;
+}
+.wide {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+.mid {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+@media (min-width: 900px) {
+  .block {
+    padding: 160px 0;
+  }
+}
+
+/* ─── the numbers ─────────────────────────────────── */
+.numbers {
+  display: grid;
+  gap: 44px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: center;
+}
+.numbers b {
+  display: block;
+  color: #fff;
+  font: 800 clamp(52px, 14vw, 104px) / 1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.numbers li:first-child b {
+  color: #f5b800;
+}
+.numbers span {
+  display: block;
+  margin-top: 10px;
+  color: rgb(255 255 255 / 0.62);
+  font-size: 15px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+@media (min-width: 900px) {
+  .numbers {
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 24px;
+  }
+}
+
+/* ─── the players (Tracks.tsx) ───────────────────── */
+.tracks {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tracks li {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
+  background: #0b0b0d;
+  transition: background 0.2s;
+}
+.tracks li:hover,
+.trackOn {
+  background: #121215 !important;
+}
+.trackBtn {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.trackName b {
+  display: block;
+  color: #fff;
+  font: 700 19px/1.2 var(--font-display), system-ui, sans-serif;
+}
+.trackName small {
+  display: block;
+  margin-top: 3px;
+  color: rgb(255 255 255 / 0.5);
+  font-size: 14px;
+}
+.trackRoll {
+  grid-column: 1 / -1;
+  display: block;
+  height: 64px;
+}
+.trackRoll img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0.8;
+}
+.trackOn .trackRoll img {
+  opacity: 1;
+}
+@media (min-width: 760px) {
+  .trackBtn {
+    grid-template-columns: auto 190px 1fr;
+    gap: 22px;
+    padding: 14px 22px 14px 16px;
+  }
+  .trackRoll {
+    grid-column: auto;
+    height: 56px;
+  }
+}
+.progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: #f5b800;
+  transform-origin: left;
+}
+
+.disc {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: #f5b800;
+  box-shadow: 0 8px 26px rgb(245 184 0 / 0.3);
+  transition: transform 0.15s;
+}
+.discBig {
+  width: 76px;
+  height: 76px;
+}
+button:active .disc {
+  transform: scale(0.94);
+}
+.triangle {
+  width: 0;
+  height: 0;
+  margin-left: 4px;
+  border-top: 9px solid transparent;
+  border-bottom: 9px solid transparent;
+  border-left: 15px solid #000;
+}
+.discBig .triangle {
+  margin-left: 6px;
+  border-top-width: 13px;
+  border-bottom-width: 13px;
+  border-left-width: 21px;
+}
+.square {
+  width: 15px;
+  height: 15px;
+  border-radius: 2px;
+  background: #000;
+}
+.discBig .square {
+  width: 22px;
+  height: 22px;
+}
+.note {
+  margin: 22px 0 0;
+  color: rgb(255 255 255 / 0.45);
+  font-size: 14px;
+  text-align: center;
+}
+
+/* ─── the full song ──────────────────────────────── */
+.song {
+  padding: 22px;
+  border-radius: 4px;
+  background: #0b0b0d;
+}
+.songHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 22px;
+}
+.songHead .progress {
+  bottom: 10px;
+}
+.songBtn {
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.songLabel {
+  color: rgb(255 255 255 / 0.62);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.songScroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.songScroll::-webkit-scrollbar {
+  display: none;
+}
+.songInner {
+  min-width: 760px;
+}
+.form {
+  display: flex;
+  gap: 3px;
+  margin-bottom: 10px;
+}
+.form > span {
+  padding: 9px 0;
+  border-radius: 3px;
+  background: #18181c;
+  color: rgb(255 255 255 / 0.7);
+  font: 700 12px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.form > .formHook {
+  background: #f5b800;
+  color: #000;
+}
+.songRoll {
+  height: 170px;
+}
+.songRoll img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.songBars {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  color: rgb(255 255 255 / 0.4);
+  font-size: 13px;
+}
+
+/* ─── every part (copy beside its roll) ──────────── */
+.parts {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.parts li {
+  display: grid;
+  gap: 16px;
+  padding: 22px;
+  border-radius: 4px;
+  background: #0b0b0d;
+}
+.parts h3 {
+  margin: 0 0 6px;
+  color: #fff;
+  font: 700 22px/1.2 var(--font-display), system-ui, sans-serif;
+}
+.parts p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.62);
+  font-size: 16px;
+  line-height: 1.5;
+}
+.parts code {
+  display: block;
+  margin-top: 12px;
+  color: rgb(255 255 255 / 0.35);
+  font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
+  word-break: break-all;
+}
+.partRoll {
+  align-self: center;
+  height: 92px;
+}
+.partRoll img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 760px) {
+  .parts li {
+    grid-template-columns: 300px 1fr;
+    gap: 36px;
+    padding: 28px 32px;
+  }
+}
+
+/* ─── flat artwork (GENESIS, ORACLE, MYSTERY, the bonuses): no boxes, a cover ─── */
+.art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 4px;
+  background: radial-gradient(ellipse 80% 60% at 50% 28%, rgb(255 255 255 / 0.07), transparent 70%), #050505;
+  isolation: isolate;
+}
+.art img {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: 9%;
+  width: 84%;
+  height: 34%;
+  opacity: 0.55;
+  z-index: -1;
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+  mask-image: linear-gradient(to top, #000 30%, transparent);
+}
+.artText {
+  margin-top: -18%;
+  text-align: center;
+}
+.artText small {
+  display: block;
+  margin-bottom: 14px;
+  color: rgb(255 255 255 / 0.55);
+  font: 700 11px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.36em;
+  text-indent: 0.36em;
+}
+.artText b {
+  display: block;
+  color: #fff;
+  font: 800 clamp(28px, 8vw, 44px) / 1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+}
+.artText i {
+  display: block;
+  width: 28px;
+  height: 2px;
+  margin: 18px auto 0;
+  background: #f5b800;
+}
+.artText em {
+  display: block;
+  margin-top: 14px;
+  color: rgb(255 255 255 / 0.5);
+  font-size: 13px;
+  font-style: normal;
+  letter-spacing: 0.08em;
+}
+.artHidden b {
+  color: transparent;
+  text-shadow: 0 0 14px rgb(255 255 255 / 0.7);
+}
+
+/* a panel: the cover left, the words right (on a phone the cover on top) */
+.stack {
+  display: grid;
+  gap: 16px;
+}
+.panel {
+  display: grid;
+  gap: 26px;
+  padding: 18px;
+  border-radius: 12px;
+  background: #0b0b0d;
+}
+.panelArt {
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+}
+.panel h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font: 800 clamp(26px, 6vw, 36px) / 1.1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+}
+.panel p {
+  margin: 0 0 16px;
+  color: rgb(255 255 255 / 0.75);
+  font-size: 18px;
+  line-height: 1.6;
+}
+.tag {
+  display: inline-block;
+  margin-bottom: 14px;
+  color: #f5b800;
+  font: 700 13px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+.panel .tracks {
+  margin-top: 22px;
+}
+.panel .trackBtn {
+  grid-template-columns: auto 1fr;
+}
+.panel .trackRoll {
+  grid-column: 1 / -1;
+  height: 52px;
+}
+.link {
+  color: #f5b800;
+  font-weight: 700;
+  text-decoration: none;
+}
+@media (min-width: 900px) {
+  .panel {
+    grid-template-columns: 380px 1fr;
+    gap: 48px;
+    padding: 28px;
+    align-items: start;
+  }
+  .panelArt {
+    position: sticky;
+    top: 28px;
+  }
+  .panelCopy {
+    padding-top: 10px;
+  }
+}
+
+/* ─── the 48 styles: a wall of names ──────────────── */
+.wall {
+  margin: 0 0 40px;
+  text-align: center;
+}
+.wall h3 {
+  margin: 0 0 18px;
+  color: rgb(255 255 255 / 0.45);
+  font: 700 12px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+}
+.wall p {
+  margin: 0;
+  color: #fff;
+  font: 700 clamp(20px, 4.4vw, 32px) / 1.45 var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.wall p span:nth-child(even) {
+  color: rgb(255 255 255 / 0.42);
+}
+.wall p span + span::before {
+  content: "· ";
+  color: rgb(255 255 255 / 0.2);
+}
+
+/* ─── the Collector Box: ten numbers ─────────────── */
+.ten {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ten li {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  background: #121215;
+  color: #fff;
+  font: 800 clamp(18px, 4.6vw, 30px) / 1 var(--font-display), system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.ten li:first-child {
+  background: #f5b800;
+  color: #000;
+}
+.tenNote {
+  margin: 14px 0 0;
+  color: rgb(255 255 255 / 0.45);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+/* ─── everything you get ─────────────────────────── */
+.get {
+  display: grid;
+  gap: 8px;
+  margin: 0 0 48px;
+  padding: 0;
+  list-style: none;
+}
+.get li {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  align-items: center;
+  gap: 18px;
+  padding: 12px;
+  border-radius: 4px;
+  background: #0b0b0d;
+}
+.get .art {
+  border-radius: 3px;
+}
+.get .artText {
+  margin-top: 0;
+}
+.get .artText small,
+.get .artText i,
+.get .artText em {
+  display: none;
+}
+.get .artText b {
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+.get li > span b {
+  display: block;
+  color: #fff;
+  font: 700 18px/1.25 var(--font-display), system-ui, sans-serif;
+}
+.get li > span span {
+  display: block;
+  margin-top: 2px;
+  color: rgb(255 255 255 / 0.6);
+  font-size: 15px;
+  line-height: 1.45;
+}
+.price {
+  margin: 0 0 30px;
+  text-align: center;
+}
+.price small {
+  display: block;
+  margin-bottom: 8px;
+  color: rgb(255 255 255 / 0.5);
+  font-size: 14px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+}
+.price b {
+  color: #fff;
+  font: 800 clamp(56px, 15vw, 96px) / 1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.04em;
+}
+
+/* ─── the hero's light: one soft neutral glow behind the video, nothing else ─── */
+.hero {
+  padding: 40px 0 90px;
+  background: radial-gradient(ellipse 60% 34% at 50% 50%, rgb(255 255 255 / 0.07), transparent 72%), #000;
+  text-align: center;
+}
+
+/* ─── fixes after the first look (2026-12-13) ─── */
+/* grids never grow past the screen: the rolls' pictures are wide */
+.tracks,
+.parts li,
+.panel,
+.stack,
+.books {
+  grid-template-columns: minmax(0, 1fr);
+}
+.trackBtn > *,
+.parts li > *,
+.panel > *,
+.books > * {
+  min-width: 0;
+}
+.trackBtn {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+@media (min-width: 760px) {
+  .trackBtn {
+    grid-template-columns: auto 190px minmax(0, 1fr);
+  }
+  .parts li {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+@media (min-width: 900px) {
+  .panel {
+    grid-template-columns: 380px minmax(0, 1fr);
+  }
+}
+.panel .trackBtn {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+.panel .tracks li {
+  background: #141417;
+}
+.hero .big {
+  font-size: clamp(30px, 8.3vw, 64px);
+}
+.wall p span {
+  white-space: nowrap;
+}
+
+/* the three books: three covers side by side on a computer, each with its words under it */
+.books {
+  display: grid;
+  gap: 40px;
+}
+.books h3 {
+  margin: 22px 0 8px;
+  color: #fff;
+  font: 800 24px/1.15 var(--font-display), system-ui, sans-serif;
+}
+.books p {
+  margin: 0;
+  color: rgb(255 255 255 / 0.65);
+  font-size: 17px;
+  line-height: 1.55;
+}
+@media (min-width: 860px) {
+  .books {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+  }
+  .books .artText b {
+    font-size: 30px;
+  }
+}
+.seal {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the full song fits a phone: the parts by their first letter, the roll squeezed to the screen */
+@media (max-width: 759px) {
+  .songInner {
+    min-width: 0;
+  }
+  .form > span > span {
+    display: none;
+  }
+  .form > span::after {
+    content: attr(data-short);
+  }
+  .songRoll {
+    height: 120px;
+  }
+  .song {
+    padding: 16px;
+  }
+}

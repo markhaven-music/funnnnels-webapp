@@ -36,6 +36,17 @@ export const LANDING = {
     // In dollars Affirm and Klarna show at checkout (funnel.ts payLater), so the buttons say it.
     noteUsd: "{price} or pay monthly with Affirm · instant download",
   },
+  // 2026-12-13 ("10x più premium", Drum Kit structure + Cymatics minimalism): the numbers, things to hear, real rolls.
+  numbers: [
+    ["1,206,210", "MIDI files"],
+    ["48", "drum styles"],
+    ["1,920", "full songs"],
+  ] as [string, string][],
+  hear: {
+    title: "Press play.|==Hear a whole song.",
+    sub: "Beat 1 of ten styles, as it comes in the pack. Each preview runs from the intro to the outro, so you hear the drums change part by part. The roll is the hook, the real MIDI file.",
+    note: "Previews played with drum sounds. The pack is MIDI: you play it with your own drums.",
+  },
   letter: {
     title: "You know this night.",
     body: [
@@ -51,9 +62,11 @@ export const LANDING = {
     title: "One beat.|==The whole song.",
     sub: "Trap, beat 1 of the pack. This is the full song file, part by part, 72 bars. Every beat in every style comes like this.",
     hook: "The hook, bar 1",
+    play: "Hear it: intro, verse, hook, the build, hook, outro.",
   },
   parts: {
-    title: "Every part a song needs",
+    title: "Every part a song needs.",
+    sub: "The same beat, every part as its own file. This is what each one looks like.",
     items: [
       ["Intro", "The drums come in one at a time, so the artist has space to start."],
       ["Verse", "Simple and steady. The kick and the snare do the work, the voice sits on top."],
@@ -62,19 +75,19 @@ export const LANDING = {
       ["Hook lift", "After 4 or 8 bars the hook gets even bigger. Same beat, more energy."],
       ["Switch-Up", "New kick, new hats. The song feels new but it is still the same song."],
       ["Breakdown", "The drums almost stop, and you wait for them to come back."],
-      ["Build", "The roll that brings the hook back."],
+      ["Bridge", "The build. The roll that brings the last hook back."],
       ["Outro", "The drums leave one by one."],
     ],
   },
   inside: {
-    title: "Three books in one bible",
+    title: "Three books in one bible.",
     items: [
       ["GENESIS", "The beats. 48 styles, and every beat is a full song, part by part, in MIDI. Over one million MIDI files in total."],
       ["ORACLE", "You tell it the speed and the feeling of your song, and it gives you the beats that fit. No more scrolling for an hour."],
       ["MYSTERY", "A hidden folder. It opens at the end."],
     ],
   },
-  styles: { title: "48 drum styles", sub: "The groove, the tempo and the parts of each style, built from how the records in that style are made." },
+  styles: { title: "48 drum styles.", sub: "The groove, the tempo and the parts of each style, built from how the records in that style are made." },
   box: {
     title: "The Collector Box.|==Only 10 exist.",
     body: [
@@ -84,6 +97,7 @@ export const LANDING = {
     ],
     price: "Add it on the order page for {price}.",
     gone: "The 10 Collector Boxes are gone.",
+    ten: "10 boxes. No more.",
   },
   // Cymatics' numbered bonus stack (owner 2026-12-08), since 2026-12-11 the bonuses the launch emails name: two packs of
   // beats that are in no other pack, and ORACLE. No value: none of them has a price of its own. Launch week only, like the box.
@@ -97,9 +111,11 @@ export const LANDING = {
       ["Bonus #3", "ORACLE", "You tell it the speed and the feeling of your song, and it finds the right beat in the pack.", "", "/midi-drums-bible/oracle"],
     ] as [string, string, string, string, string][],
     value: "{price} value",
+    hear: "Beat 1 of three of its styles, intro to outro:",
+    oracle: "See how ORACLE works",
   },
   offer: {
-    title: "Everything you get",
+    title: "Everything you get.",
     items: [
       ["GENESIS", "48 drum styles, every beat a full song, part by part, in MIDI"],
       ["ORACLE", "The right beat for your song, by speed and feeling"],

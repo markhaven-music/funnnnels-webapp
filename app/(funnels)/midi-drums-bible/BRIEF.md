@@ -11,6 +11,14 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - 2026-11-22: Collector Box, "57 €": a printed box with a USB stick, the whole pack plus secret hooks and secret MIDI
   drums only on the stick ("USB fisica piena di Hooks e MIDI Drums Segrete"). Shipped.
 - 2026-12-12, "Yes, both": Affirm + Klarna on the order page (instalments, tabs next to the card, USD only; Affirm added the same day after "se cymatics usano affirm ci sarà un motivo no?") and a TOP HITS MIDI Bundle Vol. 2 add-on at €27: 320 chord progressions of Billboard hits 2000-2025 (most present: Taylor Swift, Lady Gaga, Kelly Clarkson, Rihanna, Coldplay, Bruno Mars), in no other pack, each checked against the record. No upsell (Cymatics has none at launch).
+- 2026-12-13: "manca la pagina fatta bene modeled after the MIDI Drum Kit page with all the images", "deve essere 10x
+  volte piu premium", "a mix of that but with a Cymatics aesthetic and minimalism", "aspè no voglio box 3d". The sales
+  page now shows the pack's own files: the numbers (1,206,210 MIDI, 48 styles, 1,920 full songs), beat 1 of ten
+  styles with its preview MP3 (the pack's 4. MP3 Previews: a tour of the song, intro, verse, hook, the Bridge's build,
+  hook, outro, 40 to 76 seconds, played with drum sounds) and its hook's roll, Trap beat 1's full song as a roll with
+  its parts, every part of that beat as its own file and roll (Intro, Verse, Pre-Hook, Hook, Hook lift after 4,
+  Switch-Up, Breakdown, Bridge, Outro), flat covers for the books and bonuses (no 3D boxes), EXODUS and REVELATION
+  beat 1 of three styles each to play. All made by tools/bible_page_art.py → public/funnels/midi-drums-bible/v2.
 - 2026-11-29: "do less like 10": only the first 10 buyers can get the box (server-enforced, lib/bibleGate.ts).
 - 2026-11-27: "on december 21 THE PACK COMES OUT", hype it to the max; never "I'll show you".
 - The list gets in at 11 AM New York (16:00 UTC), everyone at 12 PM New York (17:00 UTC), Dec 21, 2026
