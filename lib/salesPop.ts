@@ -21,7 +21,7 @@ export const POP_ICON: Record<string, string> = {
   "top-hits-midi-bundle": "/funnels/top-hits-midi-bundle/box3d-160.webp?v=2",
   "top-hits-chords": "/funnels/top-hits-midi-bundle/box3d-160.webp?v=2",
   "drunk-swing-grooves": "/funnels/drunk-swing-grooves/pack-160.webp",
-  "midi-drums-bible": "/funnels/midi-drums-bible/box.svg",
+  "midi-drums-bible": "/funnels/midi-drums-bible/v2/boxes/bible-160.webp",
 };
 
 // The product's name in the line ("got the MIDI Drum Kit").

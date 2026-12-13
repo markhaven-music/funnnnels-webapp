@@ -256,7 +256,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           <div className={p.stack}>
             {w.bonuses.items.map(([n, name, text, , link], i) => (
               <div key={n} className={p.panel}>
-                <Cover name={i === 2 ? "ORACLE " : name} />
+                <Box file={["exodus", "revelation", "oracle"][i] ?? "bible"} alt={`${name} box`} />
                 <div className={p.panelCopy}>
                   <span className={p.tag}>{n}</span>
                   <h3>{name}</h3>
@@ -284,6 +284,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
       <section className={`${p.block} ${p.lazy}`}>
         <div className={p.mid}>
           <h2 className={p.title}>{w.offer.title}</h2>
+          <Box file="bible" alt="The MIDI DRUMS BIBLE box" big />
           <ul className={p.get}>
             {w.offer.items.map(([name, text]) => (
               <li key={name}>
@@ -376,6 +377,19 @@ function Cover({ name, small }: { name: string; small?: boolean }) {
           {c.line && <em>{c.line}</em>}
         </div>
       </div>
+    </div>
+  );
+}
+
+const BOX_H: Record<string, number> = { bible: 1078, exodus: 1082, revelation: 1064, oracle: 1080 };
+
+// A product's 3D box (real renders, owner 2026-12-13: "we need actual 3d boxes"), transparent webp in v2/boxes.
+function Box({ file, alt, big }: { file: string; alt: string; big?: boolean }) {
+  const src = `/funnels/midi-drums-bible/v2/boxes/${file}`;
+  return (
+    <div className={big ? p.boxBig : p.panelArt}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className={p.box3d} src={`${src}-800.webp`} srcSet={`${src}-480.webp 480w, ${src}-800.webp 800w`} sizes={big ? "(max-width: 520px) 78vw, 400px" : "(max-width: 859px) 80vw, 380px"} alt={alt} width={800} height={BOX_H[file] ?? 800} loading="lazy" decoding="async" />
     </div>
   );
 }
