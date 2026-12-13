@@ -14,12 +14,15 @@ type State = "before" | "early" | "open";
 export function BuyGate({
   early,
   open,
+  testNow = null,
   cta,
   notifyHref,
   w,
 }: {
   early: string;
   open: string;
+  /** a test clock (app/free/bible/launch.ts), never set in production */
+  testNow?: number | null;
   cta: ReactNode;
   notifyHref: string;
   w: { countdown: string; early: string; earlyNote: string; listTitle: string; listField: string; listButton: string; listNote: string };
@@ -30,12 +33,12 @@ export function BuyGate({
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   useEffect(() => {
-    setNow(Date.now());
+    setNow(testNow ?? Date.now());
     setPreview(/[?&]preview=open(?:&|$)/.test(location.search));
     setListed(/(?:^|;\s*)fv_bible_list=1/.test(document.cookie));
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    const t = setInterval(() => setNow(testNow ?? Date.now()), 1000);
     return () => clearInterval(t);
-  }, []);
+  }, [testNow]);
 
   const e = Date.parse(early);
   const o = Date.parse(open);

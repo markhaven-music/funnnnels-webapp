@@ -8,5 +8,17 @@ export const LAUNCH = {
   close: "2026-12-28T05:00:00Z", // midnight New York, Dec 27: the launch week (and the Collector Box) ends
 };
 
+/**
+ * The launch clock. Always the real time in production. On a Preview deploy or a local run, BIBLE_TEST_NOW (an ISO
+ * time, e.g. 2026-12-21T16:30:00Z) stands in for "now", so the launch hours can be tested before they come
+ * (2026-12-13, owner: "voglio che il lancio converta bene senza intoppi").
+ */
+export function testNow(): number | null {
+  const t = process.env.VERCEL_ENV === "production" ? "" : process.env.BIBLE_TEST_NOW;
+  const n = t ? Date.parse(t) : NaN;
+  return Number.isNaN(n) ? null : n;
+}
+export const launchNow = (): number => testNow() ?? Date.now();
+
 export const CONSENT_TEXT =
   "I wanna get notified. Grind Studio can text me about the MIDI DRUMS BIBLE launch, 3 messages at most. Not needed to buy anything. Message and data rates may apply. Reply HELP for help, STOP to stop.";

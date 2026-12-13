@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { LAUNCH } from "@/app/free/bible/launch";
+import { LAUNCH, launchNow, testNow } from "@/app/free/bible/launch";
 import { funnel } from "@/app/(funnels)/midi-drums-bible/funnel";
 import { supabase } from "@/lib/supabase";
 
@@ -13,7 +13,7 @@ import { supabase } from "@/lib/supabase";
 
 export type BiblePhase = "before" | "early" | "open" | "closed";
 
-export function biblePhase(now = Date.now()): BiblePhase {
+export function biblePhase(now = launchNow()): BiblePhase {
   if (now < Date.parse(LAUNCH.early)) return "before";
   if (now < Date.parse(LAUNCH.open)) return "early";
   if (now < Date.parse(LAUNCH.close)) return "open";
@@ -74,7 +74,7 @@ export async function boxesSold(): Promise<number> {
 }
 
 /** Can the box still be sold at `now`? (launch week and fewer than boxCap paid) */
-export async function boxOpen(now = Date.now()): Promise<boolean> {
+export async function boxOpen(now = launchNow()): Promise<boolean> {
   if (biblePhase(now) === "closed") return false;
   return (await boxesSold()) < funnel.boxCap;
 }
@@ -84,9 +84,10 @@ export async function boxOpen(now = Date.now()): Promise<boolean> {
  * `early` is the request's signed cookie; `bumps` the add-on ids picked.
  */
 export async function bibleCheckoutError(o: { now: number; early: string | undefined; bumps: readonly string[] }): Promise<string | null> {
-  const phase = biblePhase(o.now);
+  const now = testNow() ?? o.now; // a test clock (launch.ts) wins over the request's
+  const phase = biblePhase(now);
   if (phase === "before") return "The MIDI DRUMS BIBLE comes out on December 21 at 12 PM New York.";
   if (phase === "early" && !verifyEarly(o.early)) return "Right now only the early-access list can get in. Everyone gets in at 12 PM New York.";
-  if (o.bumps.includes("box") && !(await boxOpen(o.now))) return "The Collector Boxes are gone. Untick the box and you can still get the pack.";
+  if (o.bumps.includes("box") && !(await boxOpen(now))) return "The Collector Boxes are gone. Untick the box and you can still get the pack.";
   return null;
 }

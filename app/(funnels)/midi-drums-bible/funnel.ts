@@ -1,4 +1,4 @@
-import { LAUNCH } from "@/app/free/bible/launch";
+import { LAUNCH, launchNow } from "@/app/free/bible/launch";
 
 // MIDI DRUMS BIBLE: the €297 flagship launched on December 21, 2026 (owner 2026-11-22: "proviamo 297
 // come prezzo", name "Ci sta"), sold on the Cymatics model (owner 2026-11-29: "we're modeling it after
@@ -97,4 +97,4 @@ export const unlocked = (items: readonly string[]) => [
 ];
 
 /** The hero video right now: video 4 from the list time (LAUNCH.early) on, video 1 before. */
-export const heroVideo = (now = Date.now()) => (now >= new Date(LAUNCH.early).getTime() ? funnel.vslOpen : funnel.vsl);
+export const heroVideo = (now = launchNow()) => (now >= new Date(LAUNCH.early).getTime() ? funnel.vslOpen : funnel.vsl);
