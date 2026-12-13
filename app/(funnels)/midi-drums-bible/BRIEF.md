@@ -85,3 +85,5 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   it, also after the launch week: if it should close with the other bonuses, gate it on the order date.
 - The Collector Box must be producible (maker, shipping cost) before the first one sells.
 - The price after the launch week is not decided: the page keeps €297.
+
+- 2026-12-13, owner: "voglio che il lancio converta bene senza intoppi". Launch rehearsal on Preview deploys with a test clock (`BIBLE_TEST_NOW`, app/free/bible/launch.ts `testNow`, never read in production): list hour gate, public hour, a paid Stripe test order ($381: pack + box + TOP HITS 2), thank-you, box address, receipt email, all 14 zips in R2. Changes from it: the list's 16:00 email link carries `?k=<LAUNCH.earlyKey>` and lets that browser in without typing the email; a Collector Box order's receipt email and account have "Your Collector Box: tell us where to ship it" (back to the thank-you form, `#box`); ORACLE's button says "Open", not "Download"; the launch-week emails from 17:00 UTC on skip `buyer-midi-drums-bible`. Preview has no R2 keys (downloads answer 503 there) and no SES.

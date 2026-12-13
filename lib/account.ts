@@ -88,6 +88,8 @@ type Shelf = {
   unlocked: (items: string[]) => string[];
   cover: (order: Order) => string;
   download: (order: Order, file: string) => string;
+  /** Keys that are a page to open, not a file: their label is the whole button ("Open ORACLE…"), no "Download". */
+  plain?: readonly string[];
 };
 
 const OFFER_COVERS: Record<string, string> = {
@@ -157,10 +159,24 @@ const SHELVES: Record<string, Shelf> = {
   // link opens it with the order (the account and the receipt email list it with the downloads).
   [bible.slug]: {
     product: bible.product,
-    labels: { pack: bible.product, box: "Collector Box (shipped)", ...bible.fileNames, oracle: "Bonus #3: ORACLE, the beat finder (opens in your browser)" },
-    unlocked: (items) => [...bibleUnlocked(items), ...(bibleUnlocked(items).includes("pack") ? ["oracle"] : [])],
+    labels: {
+      pack: bible.product,
+      box: "Collector Box (shipped)",
+      ...bible.fileNames,
+      oracle: "Open ORACLE (Bonus #3): find the right beat for your song",
+      "box-address": "Your Collector Box: tell us where to ship it",
+    },
+    // A Collector Box order also gets the way back to its shipping form (the thank-you page), in the receipt
+    // email and the account: a buyer who closed the page before sending the address had no other way (2026-12-13).
+    unlocked: (items) => [...bibleUnlocked(items), ...(bibleUnlocked(items).includes("pack") ? ["oracle"] : []), ...(items.includes("box") ? ["box-address"] : [])],
     cover: () => "/funnels/midi-drums-bible/box.svg",
-    download: (o, file) => (file === "oracle" ? `/${bible.slug}/oracle?order=${o.id}` : `/${bible.slug}/download?order=${o.id}&file=${file}`),
+    download: (o, file) =>
+      file === "oracle"
+        ? `/${bible.slug}/oracle?order=${o.id}`
+        : file === "box-address"
+          ? `${bible.checkout.thankYou}?${o.id.startsWith("pi_") ? "payment_intent" : "paypal_order"}=${o.id}#box`
+          : `/${bible.slug}/download?order=${o.id}&file=${file}`,
+    plain: ["oracle", "box-address"],
   },
   [jazz.slug]: {
     product: jazz.product,
@@ -172,13 +188,13 @@ const SHELVES: Record<string, Shelf> = {
 };
 
 /** An order's downloads with their names, as links on the brand domain (the receipt email, lib/outbox.ts). Null for products without a shelf. */
-export function shelfOf(funnel: string, order: Pick<Order, "id" | "items" | "offer">): { name: string; files: { key: string; label: string; href: string }[] } | null {
+export function shelfOf(funnel: string, order: Pick<Order, "id" | "items" | "offer">): { name: string; files: { key: string; label: string; href: string; plain?: boolean }[] } | null {
   const shelf = SHELVES[funnel];
   if (!shelf) return null;
   const o = order as Order;
   return {
     name: o.offer ? (shelf.labels[o.offer] ?? o.offer) : shelf.product,
-    files: shelf.unlocked(o.items).map((k) => ({ key: k, label: shelf.labels[k] ?? k, href: `${ACCOUNT_URL.replace(/\/account$/, "")}${shelf.download(o, k)}` })),
+    files: shelf.unlocked(o.items).map((k) => ({ key: k, label: shelf.labels[k] ?? k, href: `${ACCOUNT_URL.replace(/\/account$/, "")}${shelf.download(o, k)}`, plain: shelf.plain?.includes(k) })),
   };
 }
 
@@ -269,7 +285,7 @@ export async function purchasesOf(email: string): Promise<Purchase[]> {
         lang,
         name: order.offer ? label(order.offer) : shelf.product,
         cover: shelf.cover(order),
-        files: shelf.unlocked(order.items).map((k) => ({ key: k, label: label(k), href: shelf.download(order, k) })),
+        files: shelf.unlocked(order.items).map((k) => ({ key: k, label: label(k), href: shelf.download(order, k), plain: shelf.plain?.includes(k) })),
       };
     });
   return [...current, ...(await legacyPurchases(email))];

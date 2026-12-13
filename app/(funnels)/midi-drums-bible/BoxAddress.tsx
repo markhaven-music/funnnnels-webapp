@@ -35,7 +35,7 @@ export function BoxAddress({ order }: { order: string }) {
     }
   }
   return (
-    <section style={{ maxWidth: 560, margin: "36px auto 0", textAlign: "left" }}>
+    <section id="box" style={{ maxWidth: 560, margin: "36px auto 0", textAlign: "left", scrollMarginTop: 24 }}>
       <h2 style={{ margin: "0 0 8px", fontSize: 24 }}>Where do we ship your Collector Box?</h2>
       {state === "done" ? (
         <p>Got it. Your box ships to this address, and we email you when it leaves.</p>

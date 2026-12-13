@@ -182,12 +182,12 @@ async function receipts(run: Run) {
 }
 
 /** Every file of an order and the upsells sent with it: its label and its download link (they don't expire). */
-function downloads(group: OrderRow[], f: Product, shop: Record<string, ShopLabel>): { label: string; href: string }[] {
+function downloads(group: OrderRow[], f: Product, shop: Record<string, ShopLabel>): { label: string; href: string; plain?: boolean }[] {
   // The add-ons' and upsells' names as dashboard → Products has them (an add-on added there is on no shelf).
   const names: Record<string, string> = Object.fromEntries([...(f.bumps ?? []), ...(f.bump ? [f.bump] : []), ...(f.offers ?? [])].map((x) => [x.id, x.name]));
   return group.flatMap((o) => {
     const shelf = shelfOf(o.funnel, { id: o.id, items: o.items, offer: o.offer }) ?? kitShelf(o, f, shop);
-    return shelf.files.map((file) => ({ label: names[file.key] ?? file.label, href: file.href }));
+    return shelf.files.map((file) => ({ label: names[file.key] ?? file.label, href: file.href, plain: "plain" in file && file.plain === true }));
   });
 }
 
@@ -206,8 +206,9 @@ function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLa
   const buttons: CardButton[] = [];
   const text: string[] = [c.title, "", c.lead, ""];
   for (const file of downloads(group, f, shop)) {
-    buttons.push({ label: c.download(file.label), url: file.href, primary: buttons.length === 0 });
-    text.push(`${c.download(file.label)}: ${file.href}`);
+    const label = file.plain ? file.label : c.download(file.label); // a page to open says so itself
+    buttons.push({ label, url: file.href, primary: buttons.length === 0 });
+    text.push(`${label}: ${file.href}`);
   }
   const orders = group.map((o) => c.order(o.id, money(o.amount_cents / 100, o.currency), o.provider === "paypal"));
   text.push("", ...orders, c.account, "", `${c.help} support@thegrind.studio`);
