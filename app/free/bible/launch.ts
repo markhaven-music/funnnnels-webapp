@@ -6,6 +6,9 @@ export const LAUNCH = {
   open: "2026-12-21T17:00:00Z", // 12 PM New York, 18:00 Italy
   early: "2026-12-21T16:00:00Z", // 11 AM New York, 17:00 Italy: the list gets in
   close: "2026-12-28T05:00:00Z", // midnight New York, Dec 27: the launch week (and the Collector Box) ends
+  // The key in the list's own 16:00 email link (?k=…): whoever opens that link is let in without typing their
+  // email again (2026-12-13: one step less for the warmest buyers). It only opens the 1-hour head start.
+  earlyKey: "3b4ee08ada0516c92e5dc79d",
 };
 
 /**

@@ -10,7 +10,10 @@ export const runtime = "nodejs";
 // 1 hour before everyone. Off the list → a plain answer, no cookie.
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
-  const email = String(b.email ?? "").trim().toLowerCase();
+  // The link in the list's own email (LAUNCH.earlyKey): no typing.
+  const byLink = typeof b.key === "string" && b.key === LAUNCH.earlyKey;
+  const email = byLink ? "list-link" : String(b.email ?? "").trim().toLowerCase();
+  if (byLink) return letIn(email);
   if (!isEmail(email)) return NextResponse.json({ error: "That email doesn't look right." }, { status: 400 });
   try {
     if (!(await onTheList(email))) {
@@ -20,6 +23,10 @@ export async function POST(req: Request) {
     console.error("bible early check failed", err);
     return NextResponse.json({ error: "We couldn't check the list just now. Try again in a minute." }, { status: 503 });
   }
+  return letIn(email);
+}
+
+function letIn(email: string) {
   const res = NextResponse.json({ ok: true });
   const expires = new Date(LAUNCH.close);
   res.cookies.set(EARLY_COOKIE, signEarly(email), { httpOnly: true, secure: true, sameSite: "lax", path: "/", expires });

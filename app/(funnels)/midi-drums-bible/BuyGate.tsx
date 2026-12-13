@@ -36,6 +36,13 @@ export function BuyGate({
     setNow(testNow ?? Date.now());
     setPreview(/[?&]preview=open(?:&|$)/.test(location.search));
     setListed(/(?:^|;\s*)fv_bible_list=1/.test(document.cookie));
+    // The list's own email link carries ?k=…: it lets this browser in without typing the email (server-checked).
+    const k = new URLSearchParams(location.search).get("k");
+    if (k && !/(?:^|;\s*)fv_bible_list=1/.test(document.cookie)) {
+      fetch("/api/checkout/bible/early", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: k }) })
+        .then((r) => r.ok && setListed(true))
+        .catch(() => {});
+    }
     const t = setInterval(() => setNow(testNow ?? Date.now()), 1000);
     return () => clearInterval(t);
   }, [testNow]);
