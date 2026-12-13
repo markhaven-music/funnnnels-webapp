@@ -83,14 +83,10 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={s.productImg}
-            src={`${IMG_OWN}/v2/boxes/bible-800.webp`}
-            srcSet={`${IMG_OWN}/v2/boxes/bible-480.webp 480w, ${IMG_OWN}/v2/boxes/bible-800.webp 800w`}
-            sizes="(max-width: 580px) 52vw, 300px"
+            src={`${IMG_OWN}/box.svg`}
             alt="The MIDI DRUMS BIBLE"
-            width={800}
-            height={1078}
-            // A tall box: kept small on a phone so the form stays on the first screen.
-            style={{ width: "min(52vw, 300px)", height: "auto", margin: "0 auto" }}
+            width={400}
+            height={400}
             fetchPriority="high"
           />
           <p className={s.dl}>{w.dl}</p>
