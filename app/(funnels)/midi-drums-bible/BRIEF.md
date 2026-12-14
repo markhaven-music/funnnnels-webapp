@@ -83,7 +83,15 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   then one of 10 feelings, then the pack's beats that fit with an MP3 preview, drag out (Chrome, Edge) or Download.
   Buyers only (the order, as the download route), the files from R2 `midi-drums-bible/pack/`. Every pack owner gets
   it, also after the launch week: if it should close with the other bonuses, gate it on the order date.
-- The Collector Box must be producible (maker, shipping cost) before the first one sells.
+- The Collector Box (2026-12-14, owner "Prepare it"): made and shipped by TrepStar (US, USB on demand, no minimum, no
+  setup fee): 16 GB stick printed with tools/bible_box_art.py's logo, in an Amaray case with its wrap and inside panel,
+  $20.19 a box in the US and $31.45 abroad, USPS shipping included, made 1 business day after the order. ~80% of
+  GRIND buyers are in the US. Ships in early January (page, order form, FAQ, thank-you form, support FACTS say so).
+  Shipping from Krakow was ruled out: Poczta Polska takes no goods parcels to the US since Aug 2025, couriers cost
+  35-60 EUR + duty a box. On the stick (tools/bible_usb.mjs builds it and the zip TrepStar loads): the pack's 11 zips,
+  EXODUS, REVELATION, READ ME and SECRET (tools/bible_secret.py: 40 beats in 8 styles that are in no pack, 40 hooks).
+  Still the owner's: the TrepStar account, card, artwork proof, and placing each box order (bible_boxes has the
+  addresses; support@ gets each one).
 - The price after the launch week is not decided: the page keeps €297.
 
 - 2026-12-13, owner: "voglio che il lancio converta bene senza intoppi". Launch rehearsal on Preview deploys with a test clock (`BIBLE_TEST_NOW`, app/free/bible/launch.ts `testNow`, never read in production): list hour gate, public hour, a paid Stripe test order ($381: pack + box + TOP HITS 2), thank-you, box address, receipt email, all 14 zips in R2. Changes from it: the list's 16:00 email link carries `?k=<LAUNCH.earlyKey>` and lets that browser in without typing the email; a Collector Box order's receipt email and account have "Your Collector Box: tell us where to ship it" (back to the thank-you form, `#box`); ORACLE's button says "Open", not "Download"; the launch-week emails from 17:00 UTC on skip `buyer-midi-drums-bible`. Preview has no R2 keys (downloads answer 503 there) and no SES.

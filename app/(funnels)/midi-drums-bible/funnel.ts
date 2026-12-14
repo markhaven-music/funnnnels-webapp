@@ -42,7 +42,7 @@ export const funnel = {
       headline: "YES! Ship me the Collector Box!",
       price: { eur: 57, usd: 57 },
       image: "/funnels/midi-drums-bible/box.svg",
-      pitch: "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. Only 10 exist.",
+      pitch: "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. Ships in early January. Only 10 exist.",
     },
     // TOP HITS MIDI Bundle Vol. 2 (owner 2026-12-12, "Yes, both"): 320 chord progressions of Billboard hits 2000-2025,
     // in no other pack (Vol. 1 included), each checked against the song (T7 "17. TOP HITS MIDI Bundle 2").

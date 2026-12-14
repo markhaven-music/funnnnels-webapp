@@ -45,3 +45,4 @@ next-env.d.ts
 
 # paid product files: deployed to Vercel, never committed (the repo is public)
 /private/
+bible-usb/

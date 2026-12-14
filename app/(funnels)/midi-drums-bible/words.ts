@@ -91,7 +91,7 @@ export const LANDING = {
   box: {
     title: "The Collector Box.|==Only 10 exist.",
     body: [
-      "A printed box with a USB stick inside, shipped to your door.",
+      "A printed box with a USB stick inside, shipped to your door in early January.",
       "On the stick you get the whole pack, plus secret hooks and secret MIDI drums that are not in the download.",
       "Only the first 10 buyers can get one. When they are gone I don't make more.",
     ],
@@ -142,7 +142,7 @@ export const LANDING = {
       ["Can I buy it later?", "The pack stays. The 3 bonuses end with the launch week, on December 27 at midnight New York. The Collector Box ends then too, or sooner if the 10 are gone."],
       ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
       ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
-      ["What is in the Collector Box?", "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. We ship it to the address you give us after you pay."],
+      ["What is in the Collector Box?", "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. We ship it in early January to the address you give us after you pay."],
       ["How do I get the files?", "Right after you pay: a download button on the next page and a link by email."],
     ],
   },
@@ -175,7 +175,7 @@ export const ORDER = {
   form: { ...TOP_HITS_ORDER.form, pay: "GET THE MIDI DRUMS BIBLE", paypalNote: "After you click **GET THE MIDI DRUMS BIBLE** below, you finish paying on PayPal's secure page, then come straight back to your download." },
   bumps: {
     box: [
-      "The **Collector Box**: a printed box with a USB stick, shipped to your door. On the stick: the whole pack, plus **secret hooks and secret MIDI drums** that are not in the download. **Only 10 exist.**",
+      "The **Collector Box**: a printed box with a USB stick, shipped to your door in early January. On the stick: the whole pack, plus **secret hooks and secret MIDI drums** that are not in the download. **Only 10 exist.**",
     ],
     "top-hits-2": [
       "Your drums will sound like a record. Make the chords sound like one too. **320 chord progressions from real hits** of the last 25 years: Taylor Swift, Rihanna, Coldplay, Bruno Mars, Lady Gaga and more. Every one checked against the song. Put one over a BIBLE beat and you hear the start of a hit in a minute. **None of them is in TOP HITS Vol. 1.**",
