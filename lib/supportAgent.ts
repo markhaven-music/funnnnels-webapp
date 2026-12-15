@@ -2,7 +2,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { supabase } from "@/lib/supabase";
 import { ACCOUNT_URL, purchasesOf, type Purchase } from "@/lib/account";
 import { SHOP_HOME } from "@/lib/liveUrl";
-import { listConversations, reply, sendNote, setDone, supportConfigured } from "@/lib/support";
+import { listConversations, reply, sendNote, setDone, supportConfigured, type Conversation } from "@/lib/support";
 import { fresh, getOverview } from "@/lib/supportOverview";
 import { catalogText, FACT_LINKS, FACTS } from "@/lib/supportProducts";
 
@@ -282,7 +282,7 @@ async function handleOwnerReplies(mode: AgentMode, now: number): Promise<AgentRe
       }
       if (mode === "on") {
         await reply(customer, body);
-        await setDone(owner, true).catch(() => {});
+        await setDone([owner, customer], true).catch(() => {});
         await tell(`Sent to ${name !== "unknown" ? `${name} <${customer}>` : customer}:\n\n${body}`);
       }
       await save({ customer, action: "replied", reply: body, note: `Owner's answer sent. ${d.message_to_owner}`, usage });
@@ -292,6 +292,53 @@ async function handleOwnerReplies(mode: AgentMode, now: number): Promise<AgentRe
       await db.from("support_agent").insert({ customer, answers: `failed:${key}:${Date.now()}`, action: "failed", topic: "owner_answer", note: err instanceof Error ? err.message : String(err) });
       if (err instanceof Anthropic.AuthenticationError || err instanceof Anthropic.PermissionDeniedError) break;
     }
+  }
+  return out;
+}
+
+/**
+ * The conversations that need the owner, for the Support badge (owner 2026-12-15: "why do we still
+ * have 12 support tickets even if we have a dedicated agent"; it counted every unopened email,
+ * the ones the agent had already answered included). Open, from a person (not spam, not the
+ * owner's own replies to the agent), and either:
+ *   - escalated to him, with nothing sent to them since (his answer goes out as an "out" email);
+ *   - or their last email is one the agent won't or didn't take: agent off, 3 failures, older than
+ *     MAX_AGE_MS, or still unhandled well after the agent should have run.
+ */
+export async function needsOwner(conversations: Conversation[], spam: Set<string>, now = Date.now()): Promise<Set<string>> {
+  const owner = ownerEmail();
+  const open = conversations.filter((c) => !c.done && !spam.has(c.customer) && c.customer !== owner);
+  const out = new Set<string>();
+  if (!open.length) return out;
+  const mode = agentMode();
+  const customers = open.map((c) => c.customer);
+  const db = supabase();
+  const [{ data: msgs }, { data: rows }] = await Promise.all([
+    db.from("support_messages").select("customer, message_id, direction, sent_at").in("customer", customers).order("sent_at", { ascending: false }).limit(5000),
+    db.from("support_agent").select("customer, answers, action, created_at").in("customer", customers).neq("action", "dry"),
+  ]);
+  const lastIn = new Map<string, { id: string; at: number }>();
+  const lastOut = new Map<string, number>();
+  for (const m of msgs ?? []) {
+    if (m.direction === "in" && !lastIn.has(m.customer)) lastIn.set(m.customer, { id: m.message_id, at: Date.parse(m.sent_at) });
+    if (m.direction === "out" && !lastOut.has(m.customer)) lastOut.set(m.customer, Date.parse(m.sent_at));
+  }
+  const byCustomer = new Map<string, { answers: string; action: string; created_at: string }[]>();
+  for (const r of rows ?? []) byCustomer.set(r.customer, [...(byCustomer.get(r.customer) ?? []), r]);
+
+  for (const c of open) {
+    const mine = (byCustomer.get(c.customer) ?? []).sort((a, b) => Date.parse(a.created_at) - Date.parse(b.created_at));
+    const esc = [...mine].reverse().find((r) => r.action === "escalated");
+    if (esc && !((lastOut.get(c.customer) ?? 0) > Date.parse(esc.created_at) + 60_000)) {
+      out.add(c.customer);
+      continue;
+    }
+    const li = lastIn.get(c.customer);
+    if (c.lastDirection !== "in" || !li) continue;
+    if (mine.some((r) => r.answers === li.id)) continue; // the agent replied to it, skipped it or escalated it
+    const fails = mine.filter((r) => r.answers.startsWith(`failed:${li.id}:`)).length;
+    const age = now - li.at;
+    if (mode === "off" || fails >= 3 || age > MAX_AGE_MS || age > SETTLE_MS + 30 * 60_000) out.add(c.customer);
   }
   return out;
 }
@@ -415,6 +462,8 @@ export async function runSupportAgent({ budgetMs = 45_000, now = Date.now(), per
         if (!body) throw new Error("empty reply");
         await reply(c.customer, body);
         await record({ action: "replied", topic, reply: body, note, usage });
+        // Answered: done (2026-12-15). Their next email opens it again.
+        await setDone(c.customer, true).catch(() => {});
       } else {
         const holding = body && !(body.match(URL_RE) ?? []).some((u) => !allowed.has(u)) ? body : "";
         if (holding) await reply(c.customer, holding);

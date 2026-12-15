@@ -90,6 +90,8 @@ function Message({ m }: { m: SupportMessage }) {
 
 export function SupportPanel({ onUnread }: { onUnread?: (n: number) => void }) {
   const [list, setList] = useState<Conversation[]>([]);
+  // Waiting on the owner (api/support `needsYou`): what the sidebar badge counts.
+  const [needsYou, setNeedsYou] = useState<string[] | null>(null);
   const [configured, setConfigured] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -109,8 +111,9 @@ export function SupportPanel({ onUnread }: { onUnread?: (n: number) => void }) {
     try {
       const r = await fetch("/api/support", { cache: "no-store" });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const j = (await r.json()) as { configured: boolean; conversations: Conversation[] };
+      const j = (await r.json()) as { configured: boolean; conversations: Conversation[]; needsYou?: string[] };
       setList(j.conversations);
+      setNeedsYou(j.needsYou ?? null);
       setConfigured(j.configured);
       setError("");
     } catch (err) {
@@ -131,10 +134,12 @@ export function SupportPanel({ onUnread }: { onUnread?: (n: number) => void }) {
   }, [listKey]);
   const spam = useMemo(() => new Set((overview?.items ?? []).filter((i) => i.priority === "ignore").map((i) => i.customer)), [overview]);
 
-  // The sidebar's count follows the list, people only.
+  // The sidebar's count: what waits on the owner, not every unopened email (2026-12-15).
   useEffect(() => {
-    if (!loading && overview) onUnread?.(list.filter((c) => c.unread > 0 && !c.done && !spam.has(c.customer)).length);
-  }, [list, loading, overview, spam, onUnread]);
+    if (loading || !needsYou) return;
+    const open = new Set(list.filter((c) => !c.done).map((c) => c.customer));
+    onUnread?.(needsYou.filter((c) => open.has(c)).length);
+  }, [list, loading, needsYou, onUnread]);
 
   useEffect(() => {
     load();
