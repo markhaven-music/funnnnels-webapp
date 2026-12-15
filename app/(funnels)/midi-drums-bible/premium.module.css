@@ -1700,3 +1700,126 @@ main.page a[data-cta] svg {
 .stack .panel:nth-child(4) {
   --halo: rgb(255 196 60 / 0.3);
 }
+
+/* ─── the value stack (owner 2026-12-15): each line's price, the sum struck, the launch price ─── */
+.get li {
+  grid-template-columns: 64px 1fr auto;
+  gap: 14px;
+}
+.val {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+  color: var(--bone);
+  font: 700 19px/1 var(--font-display), system-ui, sans-serif;
+  font-style: normal;
+  white-space: nowrap;
+}
+.val s {
+  color: rgb(239 230 211 / 0.55);
+  font-weight: 600;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 2px;
+}
+.val i {
+  color: var(--y);
+  font: 700 12px/1 var(--font-title), serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.get {
+  margin-bottom: 26px;
+}
+.total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: 0 0 40px;
+  padding: 18px 12px 0;
+  border-top: 1px solid rgb(217 181 108 / 0.4);
+  color: var(--bone);
+  font: 700 15px/1 var(--font-title), serif;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.total s {
+  color: rgb(239 230 211 / 0.7);
+  font: 700 30px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: -0.02em;
+  text-decoration-color: var(--red);
+  text-decoration-thickness: 3px;
+}
+.price {
+  margin-bottom: 14px;
+}
+.price small {
+  color: var(--y);
+}
+.save {
+  max-width: 420px;
+  margin: 0 auto 30px;
+  color: var(--bone);
+  font-size: 16px;
+  line-height: 1.5;
+  text-align: center;
+  text-wrap: balance;
+}
+
+/* ─── trap first, and parts you can play (owner 2026-12-15) ─── */
+.tracksHead {
+  margin: 34px 0 12px;
+  color: var(--y);
+  font: 700 14px/1.2 var(--font-title), serif;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+.tracksLead .trackBtn {
+  padding-top: 18px;
+  padding-bottom: 18px;
+}
+.tracksLead .trackName b {
+  font-size: 1.2em;
+}
+.partBtn {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 0 0 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.partBtn h3 {
+  margin: 0;
+}
+.partBtn .disc {
+  flex: none;
+  width: 46px;
+  height: 46px;
+}
+button.partRoll {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.playhead {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--y-gloss);
+  box-shadow: 0 0 10px var(--y);
+  pointer-events: none;
+}
+.parts li.partOn {
+  background: #14100a;
+}

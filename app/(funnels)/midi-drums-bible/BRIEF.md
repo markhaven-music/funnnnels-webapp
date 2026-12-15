@@ -101,3 +101,21 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   render (`v3/collector-360.webp`). The order summary shows the glass box. On the `bible-brand` branch, not live yet.
 
 - 2026-12-15, owner: "€25 sullo shop", then "la gift card è un bonus": launch bonus #4, launch week only (no card is made for an order after Dec 28 05:00 UTC, `lib/gift.ts` `issuing`). A launch-week buyer of the pack gets a gift card worth 25 in the currency they paid in (€25, $25, £25, CHF 25) to spend in the shop (m.thegrind.studio/shop), lib/gift.ts, db/gift-cards.sql. One card per order (the pack's own order, not an upsell), code BIBLE-XXXX-XXXX, issued when the order is recorded. The buyer finds it on the thank-you page ("Your {sign}25 gift card", "Pick any pack in the shop. It is on us.", the code, "Spend it in the shop" → /shop/cart?gift=CODE), in the receipt email and in the account. In the cart: "Gift card code" + Apply under the total; a cart the card covers is free ("Get my downloads"), otherwise the rest is paid by card or PayPal, and what is not spent stays on the card. The shop sells in € and $ only, so a £ or CHF card takes 25 off in the shop's currency. No expiry date has been decided, and none is stated anywhere. The thank-you page's pictures are `public/funnels/midi-drums-bible/v3/gift-{eur,usd,gbp,chf}-{480,240}.webp` (480×361).
+
+- 2026-12-15, owner, asked for the value stack's numbers, the USB and the T7: "Decidi tu". Decided:
+  - **Value stack** ("offer stack devi far vedere meglio i prezzi value di tutto e poi sommi e aggiungi vari discounts
+    così 297 sembra una super offerta"): the offer lists the pack at €497, EXODUS €97, REVELATION €97, ORACLE €47, the
+    gift card €25 (bonuses struck, "Free"), total value €763 struck, "Launch week price" €297, "You save €466. After
+    December 27 the 4 bonuses are gone and the pack is €497." Same numbers in $ (`funnel.ts` `regular`, `values`).
+    **These are the prices from December 28 and must be made true then**: the pack's price goes to 497 (funnel.ts and
+    Dashboard → Products), the bonuses leave `includes`, EXODUS and REVELATION go in the shop at 97 each, ORACLE is
+    sold apart at 47. This replaces "the price after the launch week is not decided".
+  - **USB**: stays inside the Collector Box (the €57 add-on on the order page). No free stick for the first 10 orders
+    (it would cost €35 to €60 a stick plus duty, need every buyer's address, and undercut the box).
+  - **Trap first** ("la maggior parte delle persone fa beat trap"): "Press play" opens with four trap beats (1 to 4),
+    then "9 more of the 48 styles".
+  - **Parts you can play** ("la demo delle varie parti del beat non è interattiva"): each of the nine parts of Trap
+    beat 1 has a play button and a playhead on its roll (`tools/bible_page_demos.py`, rendered with the pack's kit).
+  - **Drum and Bass demo** ("togli il basso da drum and bass demo"): the page's preview is rendered again without its
+    bass row. The pack's own preview and MIDI still have it.
+

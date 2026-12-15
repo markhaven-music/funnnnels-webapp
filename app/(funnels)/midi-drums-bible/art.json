@@ -60,55 +60,64 @@
    "name": "Intro",
    "slug": "intro",
    "bars": 4,
-   "file": "MDK2_Trap_Beat01_154bpm - 1 Intro (4 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 1 Intro (4 bars).mid",
+   "audio": "part-intro.mp3"
   },
   {
    "name": "Verse",
    "slug": "verse",
    "bars": 8,
-   "file": "MDK2_Trap_Beat01_154bpm - 2 Verse (8 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 2 Verse (8 bars).mid",
+   "audio": "part-verse.mp3"
   },
   {
    "name": "Pre-Hook",
    "slug": "pre-hook",
    "bars": 4,
-   "file": "MDK2_Trap_Beat01_154bpm - 07 Pre-Hook (4 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 07 Pre-Hook (4 bars).mid",
+   "audio": "part-pre-hook.mp3"
   },
   {
    "name": "Hook",
    "slug": "hook",
    "bars": 8,
-   "file": "MDK2_Trap_Beat01_154bpm - 3 Hook (8 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 3 Hook (8 bars).mid",
+   "audio": "part-hook.mp3"
   },
   {
    "name": "Hook lift",
    "slug": "hook-lift",
    "bars": 8,
-   "file": "MDK2_Trap_Beat01_154bpm - 08 Hook - Lift after 4 (8 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 08 Hook - Lift after 4 (8 bars).mid",
+   "audio": "part-hook-lift.mp3"
   },
   {
    "name": "Switch-Up",
    "slug": "switch-up",
    "bars": 8,
-   "file": "MDK2_Trap_Beat01_154bpm - 10 Switch-Up (8 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 10 Switch-Up (8 bars).mid",
+   "audio": "part-switch-up.mp3"
   },
   {
    "name": "Breakdown",
    "slug": "breakdown",
    "bars": 8,
-   "file": "MDK2_Trap_Beat01_154bpm - 11 Breakdown (8 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 11 Breakdown (8 bars).mid",
+   "audio": "part-breakdown.mp3"
   },
   {
    "name": "Bridge",
    "slug": "bridge",
    "bars": 8,
-   "file": "MDK2_Trap_Beat01_154bpm - 4 Bridge (8 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 4 Bridge (8 bars).mid",
+   "audio": "part-bridge.mp3"
   },
   {
    "name": "Outro",
    "slug": "outro",
    "bars": 4,
-   "file": "MDK2_Trap_Beat01_154bpm - 5 Outro (4 bars).mid"
+   "file": "MDK2_Trap_Beat01_154bpm - 5 Outro (4 bars).mid",
+   "audio": "part-outro.mp3"
   }
  ],
  "styles": [
@@ -214,5 +223,25 @@
     "beat": "REVELATION_UKGarage_Beat01_136bpm"
    }
   ]
- }
+ },
+ "trap": [
+  {
+   "name": "Trap, beat 2",
+   "slug": "trap-2",
+   "bpm": 155,
+   "beat": "MDK2_Trap_Beat02_155bpm"
+  },
+  {
+   "name": "Trap, beat 3",
+   "slug": "trap-3",
+   "bpm": 83,
+   "beat": "MDK2_Trap_Beat03_83bpm"
+  },
+  {
+   "name": "Trap, beat 4",
+   "slug": "trap-4",
+   "bpm": 148,
+   "beat": "MDK2_Trap_Beat04_148bpm"
+  }
+ ]
 }

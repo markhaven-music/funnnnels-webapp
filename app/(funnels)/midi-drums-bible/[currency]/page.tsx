@@ -17,7 +17,7 @@ import { LANDING as w, STYLES } from "../words";
 import b from "../bible.module.css";
 import p from "../premium.module.css";
 import art from "../art.json";
-import { SongPlayer, Tracks, type Track } from "../Tracks";
+import { Parts, SongPlayer, Tracks, type Track } from "../Tracks";
 import { StyleWall, type WallStyle } from "../StyleWall";
 import beats from "../oracle/beats.json";
 import { VslFacade } from "../VslFacade";
@@ -62,9 +62,15 @@ const PREVIEW_SCRIPT = `try{if(/[?&]preview=open(?:&|$)/.test(location.search))s
 
 // The pictures and sounds are the pack's own files (tools/bible_page_art.py → ../art.json, public/…/v2).
 const STYLE_TRACKS: Track[] = art.styles.map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `style-${x.slug}.mp3`, roll: `style-${x.slug}.svg` }));
+// Trap leads (owner 2026-12-15: most people make trap): beat 1 and three more trap beats, then the nine other styles.
+const TRAP_TRACKS: Track[] = [
+  ...STYLE_TRACKS.filter((x) => x.slug === "trap").map((x) => ({ ...x, name: "Trap, beat 1" })),
+  ...art.trap.map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `style-${x.slug}.mp3`, roll: `style-${x.slug}.svg` })),
+];
+const OTHER_TRACKS = STYLE_TRACKS.filter((x) => x.slug !== "trap");
 const BONUS_TRACKS = (key: "exodus" | "revelation"): Track[] =>
   art.bonus[key].map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `${x.slug}.mp3`, roll: `${x.slug}.svg` }));
-// The brand's pictures (owner 2026-12-15, Higgsfield renders, originals in docs/brand-kit/bible-2026-12-15): one family
+// The brand's pictures (owner 2026-12-15, Higgsfield renders, originals on the T7: 02. All products/18. MIDI Drum Kit Vol.2/Brand 2026-12-15): one family
 // of leather-bound boxes with the same gold-foil blackletter. Heights are for the 800px-wide file.
 const V3 = "/funnels/midi-drums-bible/v3";
 const BOXES = { bible: 1131, exodus: 1130, revelation: 1133, oracle: 1132, genesis: 1189, mystery: 1175, glass: 1292 } as const; // glass: for its 1000px file
@@ -77,6 +83,15 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const f = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   const price = priceIn(f.price, currency);
   const gift = money(25, currency); // bonus #4, the gift card (owner 2026-12-15: "€25 sullo shop")
+  // The value stack: what each line costs from December 28 (funnel.ts `regular`, `values`), and their sum.
+  const worth = {
+    pack: priceIn(funnel.regular, currency),
+    exodus: priceIn(funnel.values.exodus, currency),
+    revelation: priceIn(funnel.values.revelation, currency),
+    oracle: priceIn(funnel.values.oracle, currency),
+    gift: 25,
+  };
+  const total = worth.pack + worth.exodus + worth.revelation + worth.oracle + worth.gift;
   // In dollars: "or pay monthly with Affirm" (Affirm and Klarna are tabs at checkout, USD only, funnel.ts payLater).
   const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
   const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
@@ -159,7 +174,10 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             <Rich text={w.hear.title} />
           </h2>
           <p className={p.lede}>{w.hear.sub}</p>
-          <Tracks items={STYLE_TRACKS} />
+          <h3 className={p.tracksHead}>{w.hear.trap}</h3>
+          <Tracks items={TRAP_TRACKS} lead />
+          <h3 className={p.tracksHead}>{w.hear.more}</h3>
+          <Tracks items={OTHER_TRACKS} />
           <p className={p.note}>{w.hear.note}</p>
         </div>
       </section>
@@ -187,26 +205,13 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         <div className={p.wide}>
           <h2 className={p.title}>{w.parts.title}</h2>
           <p className={p.lede}>{w.parts.sub}</p>
-          <ul className={p.parts}>
-            {w.parts.items.map(([name, text]) => {
+          <Parts
+            bpm={art.full.bpm}
+            items={w.parts.items.flatMap(([name, text]) => {
               const part = art.parts.find((x) => x.name === name);
-              return (
-                <li key={name}>
-                  <div>
-                    <h3>{name}</h3>
-                    <p>{text}</p>
-                    {part && <code>{part.file}</code>}
-                  </div>
-                  {part && (
-                    <div className={p.partRoll}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={`/funnels/midi-drums-bible/v2/rolls/part-${part.slug}.svg`} alt={`${name}, ${part.bars} bars`} loading="lazy" decoding="async" width={640} height={92} />
-                    </div>
-                  )}
-                </li>
-              );
+              return part ? [{ name, text, file: part.file, slug: part.slug, bars: part.bars, audio: part.audio }] : [];
             })}
-          </ul>
+          />
         </div>
       </section>
 
@@ -291,7 +296,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
         <div className={p.mid}>
           <ul className={p.get}>
-            {w.offer.items.map(([name, text]) => (
+            {w.offer.items.map(([name, text, key]) => (
               <li key={name}>
                 <span className={p.thumbs}>
                   {(GET_ART[name] ?? ["box-glass-160"]).map((n) => {
@@ -305,13 +310,31 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
                   <b>{name}</b>
                   <span>{fill(text, { gift })}</span>
                 </span>
+                {/* what it costs from December 28: the pack's own price plain, a bonus struck and free */}
+                <em className={p.val}>
+                  {key === "pack" ? (
+                    money(worth.pack, currency)
+                  ) : key ? (
+                    <>
+                      <s>{money(worth[key as keyof typeof worth], currency)}</s>
+                      <i>{w.offer.free}</i>
+                    </>
+                  ) : (
+                    <i>{w.offer.included}</i>
+                  )}
+                </em>
               </li>
             ))}
           </ul>
+          <p className={p.total}>
+            <span>{w.offer.total}</span>
+            <s>{money(total, currency)}</s>
+          </p>
           <p className={p.price}>
             <small>{w.offer.today}</small>
             <b>{money(price, currency)}</b>
           </p>
+          <p className={p.save}>{fill(w.offer.save, { save: money(total - price, currency), regular: money(worth.pack, currency) })}</p>
           {gate}
         </div>
       </section>
@@ -373,11 +396,11 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
 // The picture beside each line of "Everything you get". A launch bonus never goes without its picture (owner
 // 2026-12-15): the bonuses' line shows all three boxes; the license and the guarantee are cards of the family.
 const GET_ART: Record<string, string[]> = {
-  GENESIS: ["box-genesis-160"],
-  ORACLE: ["box-oracle-160"],
-  MYSTERY: ["box-mystery-160"],
-  "Over one million MIDI files": ["box-glass-160"],
-  "4 launch bonuses": ["box-exodus-160", "box-revelation-160", "box-oracle-160", "gift"],
+  "MIDI DRUMS BIBLE": ["box-glass-160"],
+  "Bonus #1: EXODUS": ["box-exodus-160"],
+  "Bonus #2: REVELATION": ["box-revelation-160"],
+  "Bonus #3: ORACLE": ["box-oracle-160"],
+  "Bonus #4: Gift card": ["gift"],
   "Commercial license": ["card-license-240"],
   "60-day quality guarantee": ["card-guarantee-240"],
 };

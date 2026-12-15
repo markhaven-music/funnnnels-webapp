@@ -21,7 +21,7 @@ function Disc({ on, big }: { on: boolean; big?: boolean }) {
 }
 
 /** Rows of beats: play, name, tempo, the hook's roll, how far the preview is. */
-export function Tracks({ items, play = "Play" }: { items: Track[]; play?: string }) {
+export function Tracks({ items, play = "Play", lead }: { items: Track[]; play?: string; lead?: boolean }) {
   const [on, setOn] = useState<string | null>(null);
   const [pos, setPos] = useState(0);
   const turn = useRef<object | null>(null);
@@ -61,7 +61,7 @@ export function Tracks({ items, play = "Play" }: { items: Track[]; play?: string
   }
 
   return (
-    <ul className={p.tracks}>
+    <ul className={`${p.tracks} ${lead ? p.tracksLead : ""}`}>
       {items.map((t) => {
         const playing = on === t.slug;
         return (
@@ -80,6 +80,80 @@ export function Tracks({ items, play = "Play" }: { items: Track[]; play?: string
             </button>
             {/* how far the preview is (it tours the whole song, so it is not a playhead on the hook's roll) */}
             <i className={p.progress} style={{ transform: `scaleX(${playing ? pos : 0})` }} aria-hidden />
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export type Part = { name: string; text: string; file: string; slug: string; bars: number; audio: string };
+
+/**
+ * Every part of one beat, each with its own play button (owner 2026-12-15: "la demo delle varie parti del beat non è
+ * interattiva non si capisce"). The roll is the part's own MIDI file and the clip is that file played, so the line
+ * that crosses the roll is a true playhead: `bpm` and the part's bars give its length (the clip has a short tail).
+ */
+export function Parts({ items, bpm, play = "Play" }: { items: Part[]; bpm: number; play?: string }) {
+  const [on, setOn] = useState<string | null>(null);
+  const [pos, setPos] = useState(0);
+  const turn = useRef<object | null>(null);
+  const raf = useRef(0);
+
+  useEffect(() => () => {
+    cancelAnimationFrame(raf.current);
+    if (turn.current) stopClip();
+  }, []);
+
+  async function toggle(t: Part) {
+    cancelAnimationFrame(raf.current);
+    if (on === t.slug) {
+      turn.current = null;
+      stopClip();
+      setOn(null);
+      return;
+    }
+    const mine = {};
+    turn.current = mine;
+    setOn(t.slug);
+    setPos(0);
+    const h = await playClip(`${BASE}/audio/${t.audio}`, {
+      onEnd: () => {
+        if (turn.current !== mine) return;
+        cancelAnimationFrame(raf.current);
+        setOn(null);
+        setPos(0);
+      },
+    });
+    if (!h || turn.current !== mine) return;
+    const length = (t.bars * 4 * 60) / bpm;
+    const tick = () => {
+      setPos(Math.min(1, h.position() / length));
+      raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+  }
+
+  return (
+    <ul className={p.parts}>
+      {items.map((t) => {
+        const playing = on === t.slug;
+        return (
+          <li key={t.slug} className={playing ? p.partOn : undefined}>
+            <div>
+              <button type="button" className={p.partBtn} aria-pressed={playing} onClick={() => void toggle(t)}>
+                <Disc on={playing} />
+                <h3>{t.name}</h3>
+                <span className={p.srOnly}>{playing ? "Stop" : `${play} ${t.name}`}</span>
+              </button>
+              <p>{t.text}</p>
+              <code>{t.file}</code>
+            </div>
+            <button type="button" className={p.partRoll} tabIndex={-1} aria-hidden onClick={() => void toggle(t)}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={`${BASE}/rolls/part-${t.slug}.svg`} alt="" loading="lazy" decoding="async" width={640} height={92} />
+              {playing && <i className={p.playhead} style={{ left: `${pos * 100}%` }} />}
+            </button>
           </li>
         );
       })}

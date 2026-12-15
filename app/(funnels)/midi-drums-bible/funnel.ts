@@ -30,8 +30,19 @@ export const funnel = {
   vsl: { wistiaId: "nl6o2a0jlc", title: "Why your beats stay loops" },
   vslOpen: { wistiaId: "olwag9yq77", title: "It is out" },
   tagline: "48 drum styles. Every beat comes as a full song, part by part, in MIDI.",
-  // The launch price. The price after the launch week is not decided yet (POST_LAUNCH_PRICE stays equal).
+  // The launch price.
   price: { eur: 297, usd: 297 },
+  // The value stack on the sales page (owner 2026-12-15: "offer stack devi far vedere meglio i prezzi value di tutto e
+  // poi sommi e aggiungi vari discounts così 297 sembra una super offerta"; asked for the numbers he answered
+  // "Decidi tu"). These are the prices from December 28, when the launch week is over, and they must be made true
+  // then: the pack goes to `regular`, EXODUS and REVELATION go in the shop at their value, ORACLE is sold apart at
+  // its value. The gift card is worth its face (25). The page says "after December 27 the pack is {regular}".
+  regular: { eur: 497, usd: 497 },
+  values: {
+    exodus: { eur: 97, usd: 97 },
+    revelation: { eur: 97, usd: 97 },
+    oracle: { eur: 47, usd: 47 },
+  },
   // The Collector Box: a printed box with a USB stick (the whole pack + secret hooks + secret MIDI drums
   // that are only on the stick), shipped. Owner 2026-11-22: "57 €"; 2026-11-29: "do less like 10".
   boxCap: 10,

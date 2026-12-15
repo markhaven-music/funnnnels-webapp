@@ -46,7 +46,11 @@ export const LANDING = {
   ] as [string, string][],
   hear: {
     title: "Press play.|==Hear a whole song.",
-    sub: "Beat 1 of ten styles, as it comes in the pack. Each preview runs from the intro to the outro, so you hear the drums change part by part. The roll is the hook, the real MIDI file.",
+    // trap first (owner 2026-12-15: "la maggior parte delle persone fa beat trap quindi le demo messe così per generi
+    // mettono sullo stesso piano tutti i generi"): four trap beats lead, the other styles follow.
+    sub: "Four trap beats first, then beat 1 of nine other styles, as they come in the pack. Each preview runs from the intro to the outro, so you hear the drums change part by part. The roll is the hook, the real MIDI file.",
+    trap: "Trap",
+    more: "9 more of the 48 styles",
     note: "Previews played with drum sounds. The pack is MIDI: you play it with your own drums.",
   },
   letter: {
@@ -68,7 +72,8 @@ export const LANDING = {
   },
   parts: {
     title: "Every part a song needs.",
-    sub: "The same beat, every part as its own file. This is what each one looks like.",
+    // playable (owner 2026-12-15: "la demo delle varie parti del beat non è interattiva non si capisce")
+    sub: "The same beat, every part as its own file. Press play on each one.",
     items: [
       ["Intro", "The drums come in one at a time, so the artist has space to start."],
       ["Verse", "Simple and steady. The kick and the snare do the work, the voice sits on top."],
@@ -118,17 +123,24 @@ export const LANDING = {
   },
   offer: {
     title: "Everything you get.",
+    // The value stack (owner 2026-12-15: "devi far vedere meglio i prezzi value di tutto e poi sommi e aggiungi vari
+    // discounts così 297 sembra una super offerta"): every line with what it costs from December 28 (funnel.ts
+    // `regular`, `values`), the sum struck, the launch price under it. [name, text, value key]; "" = it comes with it.
     items: [
-      ["GENESIS", "48 drum styles, every beat a full song, part by part, in MIDI"],
-      ["ORACLE", "The right beat for your song, by speed and feeling"],
-      ["MYSTERY", "The hidden folder"],
-      ["Over one million MIDI files", "Drum-rack and GM versions, any DAW"],
-      ["4 launch bonuses", "EXODUS (210 hip-hop beats), REVELATION (270 beats in 27 other styles), ORACLE (the beat finder) and a {gift} gift card"],
+      ["MIDI DRUMS BIBLE", "GENESIS: 48 drum styles, every beat a full song, part by part, in MIDI. The hidden MYSTERY folder. Over one million MIDI files, drum-rack and GM versions, any DAW", "pack"],
+      ["Bonus #1: EXODUS", "210 more hip-hop beats", "exodus"],
+      ["Bonus #2: REVELATION", "270 more beats in 27 other styles", "revelation"],
+      ["Bonus #3: ORACLE", "The right beat for your song, by speed and feeling", "oracle"],
+      ["Bonus #4: Gift card", "{gift} to spend in the shop", "gift"],
       // owner 2026-12-15: "anche la card commercial license"; the words are the license section's
-      ["Commercial license", "Royalty-free. You keep 100% of the money"],
-      ["60-day quality guarantee", "On every file"],
-    ],
-    today: "One time",
+      ["Commercial license", "Royalty-free. You keep 100% of the money", ""],
+      ["60-day quality guarantee", "On every file", ""],
+    ] as [string, string, string][],
+    free: "Free",
+    included: "Included",
+    total: "Total value",
+    today: "Launch week price",
+    save: "You save {save}. After December 27 the 4 bonuses are gone and the pack is {regular}.",
   },
   guarantee: {
     title: "60-day quality guarantee",
@@ -143,7 +155,7 @@ export const LANDING = {
     items: [
       ["When does it come out?", "December 21, 2026. The early-access list gets in at 11 AM New York (5 PM in Italy). Everyone else at 12 PM New York."],
       ["How do I get in first?", "Join the early-access list. At 11 AM New York you get a text and an email with the link, and on this page you type the email you joined with."],
-      ["Can I buy it later?", "The pack stays. The 4 bonuses end with the launch week, on December 27 at midnight New York."],
+      ["Can I buy it later?", "The pack stays, at a higher price. The 4 bonuses and the launch price end with the launch week, on December 27 at midnight New York."],
       ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
       ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
       ["How do I get the files?", "Right after you pay: a download button on the next page and a link by email."],
