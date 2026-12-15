@@ -247,6 +247,9 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         <div className={p.wide}>
           <div className={p.panel}>
             <div className={p.panelArt}>
+              {/* the stick as TrepStar prints it: black, MIDI DRUMS BIBLE in gold (a render, not a photo) */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className={p.usb} src={`${V3}/usb-240.webp`} srcSet={`${V3}/usb-240.webp 240w, ${V3}/usb-480.webp 480w`} sizes="90px" alt="The Collector Box's USB stick" width={480} height={1350} loading="lazy" decoding="async" />
               <ol className={p.ten} aria-label={w.box.ten}>
                 {Array.from({ length: 10 }, (_, i) => (
                   <li key={i}>{String(i + 1).padStart(2, "0")}</li>
@@ -318,17 +321,12 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           <ul className={p.get}>
             {w.offer.items.map(([name, text]) => (
               <li key={name}>
-                {name.startsWith("60-day") ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img className={p.seal} src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="" width={72} height={72} loading="lazy" decoding="async" />
-                ) : (
-                  <span className={p.thumbs}>
-                    {(GET_BOX[name] ?? ["glass"]).map((n) => (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img key={n} src={`${V3}/box-${n}-160.webp`} alt="" width={160} height={226} loading="lazy" decoding="async" />
-                    ))}
-                  </span>
-                )}
+                <span className={p.thumbs}>
+                  {(GET_ART[name] ?? ["box-glass-160"]).map((n) => (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img key={n} className={n.startsWith("card") ? p.cardThumb : undefined} src={`${V3}/${n}.webp`} alt="" width={n.startsWith("card") ? 240 : 160} height={n.startsWith("card") ? 204 : 226} loading="lazy" decoding="async" />
+                  ))}
+                </span>
                 <span>
                   <b>{name}</b>
                   <span>{text}</span>
@@ -398,8 +396,17 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
 }
 
 // "Everything you get": the box beside each line.
-// A launch bonus never goes without its picture (owner 2026-12-15): the bonuses' line shows all three boxes.
-const GET_BOX: Record<string, BoxName[]> = { GENESIS: ["genesis"], ORACLE: ["oracle"], MYSTERY: ["mystery"], "Over one million MIDI files": ["glass"], "3 launch bonuses": ["exodus", "revelation", "oracle"] };
+// The picture beside each line of "Everything you get". A launch bonus never goes without its picture (owner
+// 2026-12-15): the bonuses' line shows all three boxes; the license and the guarantee are cards of the family.
+const GET_ART: Record<string, string[]> = {
+  GENESIS: ["box-genesis-160"],
+  ORACLE: ["box-oracle-160"],
+  MYSTERY: ["box-mystery-160"],
+  "Over one million MIDI files": ["box-glass-160"],
+  "3 launch bonuses": ["box-exodus-160", "box-revelation-160", "box-oracle-160"],
+  "Commercial license": ["card-license-240"],
+  "60-day quality guarantee": ["card-guarantee-240"],
+};
 
 const slug = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -424,6 +431,16 @@ function Stage() {
         {(["genesis", "exodus", "mystery", "revelation", "oracle"] as BoxName[]).map((n) => (
           // eslint-disable-next-line @next/next/no-img-element
           <img key={n} src={`${V3}/box-${n}-480.webp`} srcSet={`${V3}/box-${n}-160.webp 160w, ${V3}/box-${n}-480.webp 480w`} sizes="(max-width: 759px) 24vw, 210px" alt={n.toUpperCase()} width={800} height={BOXES[n]} loading="lazy" decoding="async" />
+        ))}
+      </div>
+      {/* Cymatics lays cards among its boxes (owner 2026-12-15: "anche la card commercial license") */}
+      <div className={p.cards}>
+        {[
+          ["license", "Commercial license: royalty-free, you keep 100%"],
+          ["guarantee", "60-day quality guarantee"],
+        ].map(([n, alt]) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={n} src={`${V3}/card-${n}-480.webp`} srcSet={`${V3}/card-${n}-240.webp 240w, ${V3}/card-${n}-480.webp 480w`} sizes="(max-width: 759px) 40vw, 270px" alt={alt} width={480} height={408} loading="lazy" decoding="async" />
         ))}
       </div>
     </div>

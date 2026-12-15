@@ -1414,3 +1414,33 @@ main.page a[data-cta]:hover {
     animation: none;
   }
 }
+
+/* ─── the cards among the boxes, the stick of the Collector Box (owner 2026-12-15, third pass) ─── */
+.cards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5%;
+  margin: 34px auto 0;
+}
+.cards img {
+  display: block;
+  width: 40%;
+  max-width: 270px;
+  height: auto;
+  rotate: -5deg;
+  filter: drop-shadow(0 16px 18px rgb(0 0 0 / 0.75));
+}
+.cards img + img {
+  rotate: 5deg;
+}
+.get .thumbs img.cardThumb {
+  width: 70px;
+}
+.usb {
+  display: block;
+  width: auto;
+  height: 250px;
+  margin: 6px auto 26px;
+  filter: drop-shadow(0 20px 22px rgb(0 0 0 / 0.75)) drop-shadow(0 0 40px rgb(217 181 108 / 0.22));
+}

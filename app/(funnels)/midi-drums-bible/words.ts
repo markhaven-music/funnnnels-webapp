@@ -125,6 +125,8 @@ export const LANDING = {
       ["MYSTERY", "The hidden folder"],
       ["Over one million MIDI files", "Drum-rack and GM versions, any DAW"],
       ["3 launch bonuses", "EXODUS (210 hip-hop beats), REVELATION (270 beats in 27 other styles), ORACLE"],
+      // owner 2026-12-15: "anche la card commercial license"; the words are the license section's
+      ["Commercial license", "Royalty-free. You keep 100% of the money"],
       ["60-day quality guarantee", "On every file"],
     ],
     today: "One time",
