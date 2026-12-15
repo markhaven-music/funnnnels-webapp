@@ -181,7 +181,7 @@ export function OrdersPanel() {
                   ))}
                 </span>
                 <span className={e.strong}>{money(o.totalCents, o.currency)}</span>
-                <span className={e.dim}>{o.provider === "paypal" ? "PayPal" : "Card"}</span>
+                <span className={e.dim}>{o.provider === "paypal" ? "PayPal" : o.provider === "gift" ? "Gift card" : "Card"}</span>
                 <span className={e.mono}>{o.lang}</span>
                 <span className={`${e.chip} ${r.cls}`} title={r.title}>
                   {r.label}

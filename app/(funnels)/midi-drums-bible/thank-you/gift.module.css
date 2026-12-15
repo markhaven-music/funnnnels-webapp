@@ -1,0 +1,37 @@
+/* The buyer's gift card for the shop on the thank-you page (lib/gift.ts): a panel like the funnels' (a dark
+   surface, 12px corners, no border), its picture on top, the code in big letters to read or copy. */
+.gift {
+  margin: 34px 0 0;
+  padding: 24px 20px 22px;
+  border-radius: 12px;
+  background: #0d0c10;
+}
+.pic {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto 20px;
+  border-radius: 8px;
+}
+.title {
+  margin: 0 0 8px;
+  font-size: clamp(24px, 5vw, 32px);
+  font-weight: 900;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+.text {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #d5d5d5;
+}
+.code {
+  margin: 0 0 18px;
+  font: 700 clamp(22px, 6vw, 30px) / 1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.06em;
+  color: #fff;
+  user-select: all;
+  overflow-wrap: anywhere;
+}

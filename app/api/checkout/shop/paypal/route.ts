@@ -4,6 +4,7 @@ import { BRAND } from "@/app/(funnels)/_kit/brand";
 import { isEmail } from "@/lib/contacts";
 import { isDryRun } from "@/lib/funnels";
 import { currencyFor, visitorCountry, priceIn } from "@/lib/geo";
+import { GIFT_WORDS, applyGift, claimable, hold, release } from "@/lib/gift";
 import { money, toCents } from "@/lib/launch";
 import { cleanVisitorId } from "@/lib/neoIds";
 import { notePayPalOrder } from "@/lib/orders";
@@ -20,6 +21,11 @@ export const runtime = "nodejs";
 // PayPal's page for approving it. PayPal then sends the buyer to
 // /api/checkout/paypal/return?funnel=shop, which takes the money and goes on
 // to /shop/thank-you.
+//
+// With `gift` (a gift card's code, lib/gift.ts): the order keeps its lines at their prices and takes the card's
+// part off as PayPal's `discount`, the record (notePayPalOrder) has what PayPal is asked to charge, and the
+// card gets a hold for this order. The return captures it only while that hold stands (claimForCapture).
+// A code that is wrong, empty or used up is an error, never an order at the full price.
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
@@ -38,13 +44,34 @@ export async function POST(req: Request) {
     return { error: "We couldn't start the PayPal payment. Please try again." };
   });
   if ("error" in cart) return NextResponse.json({ error: cart.error }, { status: 409 });
-  if (typeof body.expected === "number" && Math.round(body.expected * 100) !== cart.amount) {
+  // What PayPal is asked for: the cart, less what a gift card takes off.
+  let amount = cart.amount;
+  let gift: { code: string; cents: number } | null = null;
+  if (body.gift !== undefined) {
+    const card = await claimable(body.gift).catch((err) => {
+      console.error("shop paypal: gift card check failed", err);
+      return { error: GIFT_WORDS.failed };
+    });
+    if ("error" in card) return NextResponse.json({ error: card.error }, { status: 409 });
+    const { use, due } = applyGift(cart.amount, card.balance);
+    if (use <= 0) return NextResponse.json({ error: GIFT_WORDS.usedUp }, { status: 409 });
+    // Nothing left to pay is not a PayPal order: the cart page sends that order to /api/checkout/shop/gift.
+    if (due <= 0) return NextResponse.json({ error: "Your gift card covers this order. Refresh the page to get your downloads." }, { status: 409 });
+    amount = due;
+    gift = { code: card.code, cents: use };
+  }
+  if (typeof body.expected === "number" && Math.round(body.expected * 100) !== amount) {
     return NextResponse.json(
-      { error: `A price just changed: the total is now ${money(cart.amount / 100, currency)}. Check your cart and pay again.`, amount: cart.amount / 100 },
+      {
+        error: gift
+          ? `Your total changed: it is now ${money(amount / 100, currency)}. Refresh the page and pay again.`
+          : `A price just changed: the total is now ${money(cart.amount / 100, currency)}. Check your cart and pay again.`,
+        amount: amount / 100,
+      },
       { status: 409 },
     );
   }
-  if (isDryRun(body)) return NextResponse.json({ dryRun: true, amount: cart.amount, currency, items: cart.items.map((i) => i.slug) });
+  if (isDryRun(body)) return NextResponse.json({ dryRun: true, amount, currency, items: cart.items.map((i) => i.slug), ...(gift ? { gift: gift.cents } : {}) });
 
   const origin = returnOrigin(body.origin);
   // custom_id (127 characters): what the thank-you page and Analytics need,
@@ -68,8 +95,12 @@ export async function POST(req: Request) {
             description: cart.items.map((i) => i.name).join(" + ").slice(0, 127),
             amount: {
               currency_code: code,
-              value: paypalValue(cart.amount),
-              breakdown: { item_total: { currency_code: code, value: paypalValue(cart.amount) } },
+              value: paypalValue(amount),
+              // item_total less discount must equal the value: the lines keep their prices, the gift card is the discount.
+              breakdown: {
+                item_total: { currency_code: code, value: paypalValue(cart.amount) },
+                ...(gift ? { discount: { currency_code: code, value: paypalValue(gift.cents) } } : {}),
+              },
             },
             items: cart.items.map((i) => ({
               name: i.name.slice(0, 127),
@@ -97,7 +128,22 @@ export async function POST(req: Request) {
     });
     const approve = order.links?.find((l) => l.rel === "payer-action" || l.rel === "approve");
     if (!approve) throw new Error(`PayPal order ${order.id} came back without an approval link`);
-    await notePayPalOrder({ id: order.id, funnel: SHOP_SLUG, amountCents: cart.amount, currency, items: cart.items.map((i) => i.slug), ...buyerDevice(req.headers) });
+    if (gift) {
+      // The hold, now that the order has an id. Without it the buyer never gets PayPal's page for this order
+      // (and a card that couldn't cover it leaves the order a 'released' row, which the return refuses to capture).
+      const held = await hold(order.id, gift.code, gift.cents).catch((err) => {
+        console.error(`shop paypal: no hold for ${order.id}`, err);
+        return null;
+      });
+      if (!held) return NextResponse.json({ error: held === false ? GIFT_WORDS.usedUp : GIFT_WORDS.failed }, { status: 409 });
+    }
+    try {
+      await notePayPalOrder({ id: order.id, funnel: SHOP_SLUG, amountCents: amount, currency, items: cart.items.map((i) => i.slug), ...buyerDevice(req.headers) });
+    } catch (err) {
+      // Not recorded, so never handed to the buyer: the card gets its cents back.
+      if (gift) await release(order.id).catch((e) => console.error(`shop paypal: hold of ${order.id} not released`, e));
+      throw err;
+    }
     return NextResponse.json({ orderId: order.id, approveUrl: approve.href });
   } catch (err) {
     console.error("shop paypal order failed", err);

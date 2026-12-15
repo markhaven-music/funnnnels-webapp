@@ -1,8 +1,11 @@
 import type { Currency } from "@/lib/geo";
+import { BIBLE_FUNNEL } from "@/lib/bibleCounts";
 import { productsOfOrders, ownsTags } from "@/lib/catalog";
 import { upsertContact } from "@/lib/contacts";
 import { resolveFunnel } from "@/lib/funnels";
+import { noteGift, settle } from "@/lib/gift";
 import type { Order } from "@/lib/orders";
+import { SHOP_SLUG } from "@/lib/shop";
 import { supabase } from "@/lib/supabase";
 
 // Every paid order, saved once in `orders` (db/orders.sql + db/email.sql):
@@ -50,6 +53,17 @@ export async function recordSale(order: Order, funnel: string, lang?: string | n
     .select("id");
   if (error) throw error;
 
+  // Gift cards (lib/gift.ts), every time and not only the first, so a step that failed once is done on the next
+  // call: a paid shop order that was started with a card turns its hold into a use (a card payment says so in
+  // its metadata, a PayPal order has a row of its own or nothing happens), and a MIDI DRUMS BIBLE order earns
+  // its card. Never in the way of the order itself: a failure is logged and the order stays recorded.
+  try {
+    if (funnel === SHOP_SLUG && (order.gift || order.provider === "paypal")) await settle(order.id, order.gift);
+  } catch (err) {
+    console.error(`order ${order.id}: its gift card's hold was not settled`, err);
+  }
+  if (funnel === BIBLE_FUNNEL) await noteGift(order, funnel);
+
   // A new buyer: tag them (which can start a sequence, db/email.sql).
   if (inserted?.length && email) {
     try {
@@ -92,7 +106,7 @@ export async function hasPaidOrder(funnel: string, email: string): Promise<boole
 
 export type OrderRow = {
   id: string;
-  provider: "stripe" | "paypal";
+  provider: "stripe" | "paypal" | "gift";
   funnel: string;
   items: string[];
   amountCents: number;

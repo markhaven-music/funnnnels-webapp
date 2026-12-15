@@ -76,7 +76,7 @@ export async function customerCard(email: string, orders: OrderRow[], legacy: Le
       cents: o.amountCents,
       currency: o.currency,
       at: o.createdAt,
-      via: o.provider === "paypal" ? "PayPal" : "Card",
+      via: o.provider === "paypal" ? "PayPal" : o.provider === "gift" ? "Gift card" : "Card",
       status: paid ? "paid" : st === "refunded" ? "refunded" : st === "disputed" ? "disputed" : "unpaid",
       ref: o.id,
     });

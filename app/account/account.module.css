@@ -327,6 +327,21 @@
   border-color: #22c55e;
   color: #fff;
 }
+/* A MIDI DRUMS BIBLE order's gift card for the shop (lib/gift.ts). */
+.gift {
+  margin: 14px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #e5e5e5;
+}
+.gift b {
+  color: #fff;
+  letter-spacing: 0.04em;
+}
+.gift a {
+  color: #22c55e;
+  font-weight: 600;
+}
 .support {
   margin: 28px 16px 0;
   font-size: 13px;

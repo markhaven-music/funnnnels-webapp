@@ -9,7 +9,8 @@ import { supabase } from "@/lib/supabase";
 
 export type Order = {
   id: string;
-  provider: "stripe" | "paypal";
+  // "gift": an order a gift card paid in full (lib/gift.ts): no payment, its id is gf_… and it lives in `orders`.
+  provider: "stripe" | "paypal" | "gift";
   status: string; // Stripe PaymentIntent status: "succeeded", "processing", … (PayPal mapped onto it)
   email: string | null;
   amount: number; // in currency units, e.g. 36
@@ -27,6 +28,9 @@ export type Order = {
   country?: string | null;
   lang?: string | null;
   waiver?: boolean;
+  // The gift card a card payment was started with and the cents it took off (Stripe metadata gift_code,
+  // gift_cents; lib/gift.ts settle). Only on an order that used one.
+  gift?: { code: string; cents: number };
 };
 
 // Until orders live in the database (Phase 3b), the Stripe PaymentIntent or
@@ -35,7 +39,64 @@ export type Order = {
 export async function getOrder(id: unknown, funnelSlug: string): Promise<Order | null> {
   if (typeof id === "string" && /^pi_[A-Za-z0-9]+$/.test(id)) return getStripeOrder(id, funnelSlug);
   if (isPayPalOrderId(id)) return getPayPalOrder(id, funnelSlug);
+  if (isGiftOrderId(id)) return getGiftOrder(id, funnelSlug);
   return null;
+}
+
+// An order a gift card paid in full (app/api/checkout/shop/gift): there is no payment to ask Stripe or PayPal
+// about, so the database is the judge. It counts only when both its rows are there: the order (provider
+// "gift", succeeded) and the card's use of the same id ('used'). The id is 32 random hex characters, as hard
+// to guess as a PaymentIntent's.
+const GIFT_ORDER = /^gf_[a-f0-9]{32}$/;
+export const isGiftOrderId = (id: unknown): id is string => typeof id === "string" && GIFT_ORDER.test(id);
+
+type GiftOrderRow = { id: string; funnel: string; items: string[] | null; amount_cents: number; currency: string; email: string | null; name: string | null; country: string | null; lang: string | null; withdrawal_waiver: boolean | null; created_at: string };
+const GIFT_ORDER_COLUMNS = "id, funnel, items, amount_cents, currency, email, name, country, lang, withdrawal_waiver, created_at";
+
+const giftOrder = (r: GiftOrderRow): Order => ({
+  id: r.id,
+  provider: "gift",
+  status: "succeeded",
+  email: r.email,
+  amount: r.amount_cents / 100,
+  currency: r.currency,
+  items: r.items ?? [],
+  visitorId: null,
+  offer: null,
+  parent: null,
+  name: r.name,
+  country: r.country,
+  lang: r.lang,
+  waiver: r.withdrawal_waiver ?? false,
+});
+
+async function getGiftOrder(id: string, funnelSlug: string): Promise<Order | null> {
+  try {
+    const db = supabase();
+    const [{ data: row, error }, { data: use, error: useErr }] = await Promise.all([
+      db.from("orders").select(GIFT_ORDER_COLUMNS).eq("id", id).eq("provider", "gift").eq("status", "succeeded").maybeSingle(),
+      db.from("gift_uses").select("status").eq("order_id", id).maybeSingle(),
+    ]);
+    if (error) throw error;
+    if (useErr) throw useErr;
+    if (!row || row.funnel !== funnelSlug || use?.status !== "used") return null;
+    return giftOrder(row as GiftOrderRow);
+  } catch {
+    return null;
+  }
+}
+
+/** The orders this email got with a gift card alone, for the customer library (lib/account.ts). */
+export async function giftOrdersOf(email: string): Promise<{ order: Order; funnel: string; date: Date; lang: string }[]> {
+  const db = supabase();
+  const { data, error } = await db.from("orders").select(GIFT_ORDER_COLUMNS).eq("provider", "gift").eq("status", "succeeded").eq("email", email.trim().toLowerCase()).limit(200);
+  if (error) throw error;
+  const rows = (data ?? []) as GiftOrderRow[];
+  if (!rows.length) return [];
+  const { data: uses, error: useErr } = await db.from("gift_uses").select("order_id").in("order_id", rows.map((r) => r.id)).eq("status", "used");
+  if (useErr) throw useErr;
+  const used = new Set((uses ?? []).map((u) => u.order_id as string));
+  return rows.filter((r) => used.has(r.id)).map((r) => ({ order: giftOrder(r), funnel: r.funnel, date: new Date(r.created_at), lang: r.lang || "en" }));
 }
 
 async function getStripeOrder(id: string, funnelSlug: string): Promise<Order | null> {
@@ -74,7 +135,15 @@ export function orderFromIntent(intent: Stripe.PaymentIntent): Order {
     country: intent.metadata.country || null,
     lang: intent.metadata.lang || null,
     waiver: intent.metadata.withdrawal_waiver === "accepted",
+    ...giftOfIntent(intent),
   };
+}
+
+/** `gift`, for a PaymentIntent a gift card took something off (app/api/checkout/shop/intent); nothing otherwise. */
+function giftOfIntent(intent: Stripe.PaymentIntent): Pick<Order, "gift"> {
+  const code = intent.metadata.gift_code;
+  const cents = Number(intent.metadata.gift_cents);
+  return code && Number.isInteger(cents) && cents > 0 ? { gift: { code, cents } } : {};
 }
 
 // Every PayPal order this server creates, with what it sells and for how

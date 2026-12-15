@@ -350,7 +350,7 @@ export function SupportPanel({ onUnread }: { onUnread?: (n: number) => void }) {
                       {!o.offer && o.items.length > 1 ? ` + ${o.items.length - 1} add-on${o.items.length > 2 ? "s" : ""}` : ""}
                     </span>
                     <span className="mono">
-                      {money(o.amountCents, o.currency)} · {o.provider === "paypal" ? "PayPal" : "Card"} · {new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })}
+                      {money(o.amountCents, o.currency)} · {o.provider === "paypal" ? "PayPal" : o.provider === "gift" ? "Gift card" : "Card"} · {new Date(o.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "2-digit" })}
                       {o.emailSentAt ? " · receipt sent" : ""}
                     </span>
                   </div>

@@ -1,6 +1,7 @@
 import { checkoutPages, nextStep, offerOf, resolveFunnel } from "@/lib/funnels";
 import { after } from "next/server";
 import { recordPayPalSale } from "@/lib/analytics";
+import { claimForCapture, unclaim } from "@/lib/gift";
 import { getOrder, notePayPalVault } from "@/lib/orders";
 import { sendSaleToNeo } from "@/lib/neo";
 import { noteSale } from "@/lib/sales";
@@ -26,6 +27,17 @@ export async function GET(req: Request) {
   const offer = offerOf(f, url.searchParams.get("offer"));
   const parent = url.searchParams.get("paypal_order");
 
+  // An order a gift card took something off (the shop's, lib/gift.ts) is captured only while the card's hold
+  // for it stands. If the hold was released (the buyer started another payment with the same card since),
+  // PayPal would take the lower price for a balance that went elsewhere: nothing is captured, and the
+  // thank-you page says the payment was not completed. Asked by the order's id, whatever `funnel` the
+  // address says (it is the visitor's to type); an order without a gift card costs one read and goes on as always.
+  const gift = await claimForCapture(orderId);
+  if (gift === "gone") {
+    console.warn(`paypal capture refused: order ${orderId} lost its gift card hold`);
+    return redirect(`${pages.thankYou}?paypal_order=${orderId}`);
+  }
+
   let captured = false;
   let capture: PayPalOrder | null = null;
   try {
@@ -36,12 +48,15 @@ export async function GET(req: Request) {
     // Logged: it was the one way an approved upsell could go unpaid without a trace.
     if (err instanceof PayPalError && err.issue === "INSTRUMENT_DECLINED") {
       console.warn(`paypal capture declined (INSTRUMENT_DECLINED): order ${orderId}, funnel ${f.slug}${offer ? `, upsell ${offer.id}` : ""}`);
+      if (gift === "claimed") await unclaim(orderId);
       return redirect(paypalCheckoutUrl(orderId));
     }
     // A reload or a double redirect: the money is already in. Anything else,
     // the thank-you page shows "not completed" with a way back to checkout.
     if (!(err instanceof PayPalError && err.issue === "ORDER_ALREADY_CAPTURED")) {
       console.error("paypal capture failed", err);
+      // No money taken: the gift card's use is a hold again.
+      if (gift === "claimed") await unclaim(orderId);
     } else {
       captured = true;
     }

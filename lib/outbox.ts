@@ -2,10 +2,11 @@ import { priceIn, isCurrency } from "@/lib/geo";
 import { ABANDON_SERIES_FUNNELS, abandonSeries, statedPrice } from "@/lib/abandonCopy";
 import { purchasesOf, shelfOf } from "@/lib/account";
 import { backupCopy } from "@/lib/backupCopy";
-import { applyBibleCounts, bibleCounts, usesBibleCounts } from "@/lib/bibleCounts";
+import { BIBLE_FUNNEL, applyBibleCounts, bibleCounts, usesBibleCounts } from "@/lib/bibleCounts";
 import { checkoutPages, resolveFunnel, type Product } from "@/lib/funnels";
-import type { Currency } from "@/lib/geo";
-import { KIT_HOME } from "@/lib/liveUrl";
+import { SIGN, type Currency } from "@/lib/geo";
+import { noteGift, type GiftCard } from "@/lib/gift";
+import { KIT_HOME, SHOP_HOME } from "@/lib/liveUrl";
 import { money } from "@/lib/launch";
 import { card, letter, resumeToken, type CardButton } from "@/lib/mail";
 import { mailCopy } from "@/lib/mailCopy";
@@ -116,7 +117,7 @@ const errorText = (err: unknown) =>
 
 type OrderRow = {
   id: string;
-  provider: "stripe" | "paypal";
+  provider: "stripe" | "paypal" | "gift"; // gift: a shop order a gift card paid in full (lib/gift.ts)
   funnel: string;
   items: string[];
   amount_cents: number;
@@ -165,7 +166,10 @@ async function receipts(run: Run) {
       if (!f) throw new Error(`unknown product ${main.funnel}`);
       // The shop's products are named in the database.
       const shop = f.kind === "shop" ? await shopLabels(group.flatMap((o) => o.items)) : {};
-      const id = await run.send(receiptEmail(group, f, shop));
+      // A MIDI DRUMS BIBLE order's gift card (lib/gift.ts): issued when the order was recorded, here again if
+      // that failed (the same card either way). No card, no block: the receipt goes out all the same.
+      const gift = main.funnel === BIBLE_FUNNEL && !main.offer ? await noteGift({ id: main.id, status: "succeeded", email: main.email, offer: main.offer, parent: main.parent }, main.funnel) : null;
+      const id = await run.send(receiptEmail(group, f, shop, gift));
       if (id === null && !run.dryRun) await db.from("orders").update({ email_sent_at: null }).in("id", ids);
       else run.report.receipts++;
     } catch (err) {
@@ -200,7 +204,7 @@ function orderProduct(main: OrderRow, f: Product, shop: Record<string, ShopLabel
       : f.product;
 }
 
-function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLabel>): Email {
+function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLabel>, gift: GiftCard | null = null): Email {
   const main = group[0];
   const c = mailCopy(main.lang).receipt;
   const buttons: CardButton[] = [];
@@ -210,13 +214,27 @@ function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLa
     buttons.push({ label, url: file.href, primary: buttons.length === 0 });
     text.push(`${label}: ${file.href}`);
   }
-  const orders = group.map((o) => c.order(o.id, money(o.amount_cents / 100, o.currency), o.provider === "paypal"));
+  // An order a gift card paid in full has no payment to name (the shop's emails are in English).
+  const orders = group.map((o) => (o.provider === "gift" ? `Order ${o.id} · paid with your gift card` : c.order(o.id, money(o.amount_cents / 100, o.currency), o.provider === "paypal")));
+  // The buyer's gift card for the shop, in the currency they paid in (English: the MIDI DRUMS BIBLE's only language).
+  const giftLine = gift ? `Your ${SIGN[main.currency] ?? ""}${gift.amountCents / 100} gift card: ${gift.code}.` : "";
+  const giftUrl = gift ? `${SHOP_HOME}/shop/cart?gift=${gift.code}` : "";
+  if (gift) text.push("", `${giftLine} Spend it in the shop: ${giftUrl}`);
   text.push("", ...orders, c.account, "", `${c.help} support@thegrind.studio`);
   return {
     to: main.email!,
     subject: c.subject(orderProduct(main, f, shop)),
     // Tracked for dashboard → Orders (opened, downloads clicked); not an email Insights credits sales to.
-    html: card({ lang: main.lang, title: c.title, lead: c.lead, buttons, notes: [...orders, c.account], help: c.help, track: { t: { kind: "receipt", ref: main.id }, email: main.email! } }),
+    html: card({
+      lang: main.lang,
+      title: c.title,
+      lead: c.lead,
+      buttons,
+      notes: [...orders, c.account],
+      help: c.help,
+      track: { t: { kind: "receipt", ref: main.id }, email: main.email! },
+      ...(gift ? { extra: { text: giftLine, link: { label: "Spend it in the shop", url: giftUrl } } } : {}),
+    }),
     text: text.join("\n"),
   };
 }

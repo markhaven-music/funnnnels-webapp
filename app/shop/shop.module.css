@@ -470,6 +470,90 @@
   font-size: 20px;
   font-weight: 800;
 }
+/* The gift card under the total (lib/gift.ts): its code field, and once applied the lines it adds. */
+.sumLine {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding-top: 12px;
+  color: var(--cream-2);
+}
+.sumLine + .total {
+  margin-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.giftLeft {
+  padding-top: 6px;
+  font-size: 15px;
+  color: var(--mute);
+  text-align: right;
+}
+.gift {
+  margin-top: 22px;
+  max-width: 26rem;
+}
+.giftLabel {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--cream-2);
+}
+.giftRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 8px;
+}
+/* 17px: under 16px an iPhone zooms the page on focus. */
+.giftInput {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: var(--ink-3);
+  color: var(--cream);
+  font: inherit;
+  font-size: 17px;
+}
+.giftInput::placeholder {
+  color: rgb(255 255 255 / 0.4);
+}
+.giftInput:focus-visible {
+  outline: none;
+  border-color: var(--cream);
+}
+.giftApply {
+  min-height: 52px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--cream);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.giftApply:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.giftError {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #ff8a80;
+}
+/* An order the gift card pays in full: an email and one button where the checkout was. */
+.free {
+  display: grid;
+  gap: 14px;
+  max-width: 32rem;
+}
+.freeTitle {
+  color: var(--cream);
+  font-size: 22px;
+  font-weight: 800;
+}
 .keep {
   display: inline-block;
   margin-top: 18px;

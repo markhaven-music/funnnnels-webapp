@@ -16,6 +16,10 @@ import s from "../shop.module.css";
 // After a shop order: Stripe sends the buyer here with ?payment_intent=pi_…,
 // the PayPal return with ?paypal_order=…; we ask the provider whether it
 // paid, the URL alone proves nothing. One download per product.
+// An order a gift card paid in full (app/api/checkout/shop/gift) comes with
+// ?gift_order=gf_… and is read from the database (lib/orders.ts): nothing was
+// charged, so no purchase goes to the pixel or to neo, and no payment
+// provider is said to have sent a receipt.
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: `Thank you · ${BRAND.name}`, robots: { index: false, follow: false } };
@@ -23,23 +27,24 @@ export const metadata: Metadata = { title: `Thank you · ${BRAND.name}`, robots:
 export default async function ShopThankYou({
   searchParams,
 }: {
-  searchParams: Promise<{ payment_intent?: string; paypal_order?: string }>;
+  searchParams: Promise<{ payment_intent?: string; paypal_order?: string; gift_order?: string }>;
 }) {
-  const { payment_intent, paypal_order } = await searchParams;
-  const order = await getOrder(payment_intent ?? paypal_order, SHOP_SLUG);
+  const { payment_intent, paypal_order, gift_order } = await searchParams;
+  const order = await getOrder(payment_intent ?? paypal_order ?? gift_order, SHOP_SLUG);
+  const free = order?.provider === "gift";
   const labels: Record<string, ShopLabel> = order ? await shopLabels(order.items).catch(() => ({})) : {};
   const title = order ? orderTitle(order.items, labels) : "";
   // The sale also goes to neo, labelled funnnnels (lib/neo.ts), and into the orders.
-  if (order) reportSaleToNeo(order, title);
-  if (order) after(() => noteSale(order, SHOP_SLUG, "en"));
+  if (order && !free) reportSaleToNeo(order, title);
+  if (order && !free) after(() => noteSale(order, SHOP_SLUG, "en"));
   const paid = order?.status === "succeeded";
   const pending = order?.status === "processing";
 
   return (
     <ShopFrame>
       <Beacon funnel={SHOP_SLUG} page="thank-you" />
-      <Clarity purchase={paid && !!order} />
-      {paid && order && <KitPurchasePixel product={title} orderId={order.id} value={order.amount} currency={order.currency} />}
+      <Clarity purchase={paid && !!order && !free} />
+      {paid && order && !free && <KitPurchasePixel product={title} orderId={order.id} value={order.amount} currency={order.currency} />}
       {paid && order && <ClearCart slugs={order.items} />}
       <section className={`${s.wrap} ${s.thanks}`}>
         <p className={s.eyebrow}>{paid ? "Order complete" : "Your order"}</p>
@@ -60,7 +65,7 @@ export default async function ShopThankYou({
         </h1>
         <p className={s.intro}>
           {paid
-            ? "Payment received. Your files are below. Bookmark this page: the buttons keep working when you come back."
+            ? `${free ? "Your gift card paid for this order." : "Payment received."} Your files are below. Bookmark this page: the buttons keep working when you come back.`
             : pending
               ? "Your bank is still confirming the payment. Refresh this page in a minute and your downloads will appear."
               : "Nothing was charged. Go back to your cart and try again with another card or PayPal."}
@@ -81,7 +86,7 @@ export default async function ShopThankYou({
         )}
         {paid && (
           <p className={s.fine} data-clarity-mask="True">
-            {order?.provider === "paypal" ? "PayPal" : "Stripe"} has emailed your receipt
+            {free ? "Your download links are on their way" : `${order?.provider === "paypal" ? "PayPal" : "Stripe"} has emailed your receipt`}
             {order?.email ? ` to ${order.email}` : ""}. A file doesn&rsquo;t open? Email <a href={`mailto:${BRAND.support}`}>{BRAND.support}</a> and we fix it.
           </p>
         )}

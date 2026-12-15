@@ -165,7 +165,7 @@ function Body({ d, onClose, onOpen }: { d: Detail; onClose: () => void; onOpen: 
           <div className={s.when}>{full(o.createdAt)}</div>
           <div className={s.chips}>
             <span className={`${e.chip} ${o.status === "succeeded" ? e.chip_sent : e.chip_scheduled}`}>{o.status === "succeeded" ? "paid" : o.status}</span>
-            <span className={e.chip}>{o.provider === "paypal" ? "PayPal" : "Stripe"}</span>
+            <span className={e.chip}>{o.provider === "paypal" ? "PayPal" : o.provider === "gift" ? "Gift card" : "Stripe"}</span>
             {refunded ? <span className={`${e.chip} ${e.chip_failed}`}>{fullRefund ? "refunded" : `refunded ${money(p.refundedCents, o.currency)}`}</span> : null}
             {p?.disputed ? <span className={`${e.chip} ${e.chip_failed}`}>disputed</span> : null}
             {o.offer ? <span className={e.chip}>upsell</span> : null}
@@ -336,7 +336,7 @@ function Body({ d, onClose, onOpen }: { d: Detail; onClose: () => void; onOpen: 
             </>
           ) : (
             <p className={s.sub} style={{ fontSize: 13, margin: "0 0 10px" }}>
-              Couldn&apos;t read the payment from {o.provider === "paypal" ? "PayPal" : "Stripe"}.
+              {o.provider === "gift" ? "A gift card paid this order in full: there is no payment." : <>Couldn&apos;t read the payment from {o.provider === "paypal" ? "PayPal" : "Stripe"}.</>}
             </p>
           )}
         </Section>

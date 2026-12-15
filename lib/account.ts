@@ -9,7 +9,7 @@ import { funnel as topHits } from "@/app/(funnels)/top-hits-midi-bundle/funnel";
 import { funnel as topHitsChords, unlocked as topHitsChordsUnlocked } from "@/app/(funnels)/top-hits-chords/funnel";
 import { resolveFunnel } from "@/lib/funnels";
 import { SHOP_HOME } from "@/lib/liveUrl";
-import { getOrder, orderFromIntent, type Order } from "@/lib/orders";
+import { getOrder, giftOrdersOf, orderFromIntent, type Order } from "@/lib/orders";
 import { SHOP_SLUG, orderTitle, shopLabels, type ShopLabel } from "@/lib/shop";
 import { stripe, stripeConfigured } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
@@ -20,6 +20,8 @@ import { supabase } from "@/lib/supabase";
 //   - the link and the session are signed tokens (email, language, expiry);
 //   - the purchases are asked to Stripe (metadata.email) and read from
 //     paypal_sales, then each one is checked like on the thank-you pages;
+//     the shop orders a gift card paid in full are read from `orders`
+//     (lib/orders.ts giftOrdersOf: no payment to ask about);
 //   - purchases made before funnnnels (ClickFunnels) are rows of
 //     legacy_purchases (db/legacy-purchases.sql), downloaded from /shop/download.
 
@@ -209,6 +211,7 @@ export type Purchase = {
   name: string; // the product, or the upsell bought after it
   date: Date | null; // unknown for some legacy purchases
   lang: string; // the language of the funnel it was bought in
+  currency?: string; // what it was paid in (the account shows a MIDI DRUMS BIBLE order's gift card in it)
   cover: string;
   files: { key: string; label: string; href: string }[];
 };
@@ -245,6 +248,15 @@ export async function purchasesOf(email: string): Promise<Purchase[]> {
       .map(async (r) => ({ order: await getOrder(r.order_id, r.funnel), funnel: r.funnel as string, date: new Date(r.created_at), lang: r.lang as string })),
   );
   for (const p of paypal) if (p.order?.status === "succeeded") found.push({ ...p, order: p.order });
+
+  // The shop orders a gift card paid in full (lib/gift.ts): in no Stripe search and no paypal_sales row.
+  const gifted = isEmail(email)
+    ? await giftOrdersOf(email).catch((err) => {
+        console.error("account: gift card orders", err instanceof Error ? err.message : err);
+        return [];
+      })
+    : [];
+  found.push(...gifted.filter((p) => owned(p.funnel)));
 
   // Newest order first, each followed by the one-click upsells bought after it.
   const byDate = (a: { date: Date }, b: { date: Date }) => b.date.getTime() - a.date.getTime();
@@ -284,6 +296,7 @@ export async function purchasesOf(email: string): Promise<Purchase[]> {
         date,
         lang,
         name: order.offer ? label(order.offer) : shelf.product,
+        currency: order.currency,
         cover: shelf.cover(order),
         files: shelf.unlocked(order.items).map((k) => ({ key: k, label: label(k), href: shelf.download(order, k), plain: shelf.plain?.includes(k) })),
       };

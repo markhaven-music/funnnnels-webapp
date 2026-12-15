@@ -82,6 +82,10 @@ type Props = {
   // carry (in place of the A/B cookie's).
   was?: number;
   variant?: string;
+  // The shop's cart with a gift card applied (app/shop/CartView.tsx, lib/gift.ts): its code goes to the shop's
+  // checkout APIs as `gift`, and the summary shows what it takes off; `price` is already what is left to pay.
+  // No other page gives it: without it nothing here changes.
+  gift?: { code: string; amount: number };
 };
 
 type Info = { firstName: string; lastName: string; email: string };
@@ -402,6 +406,7 @@ function PayStep({ stripePromise, ...props }: Props & BodyState & { stripePromis
       body: JSON.stringify({
         funnel: props.funnel,
         ...(props.cart ? { items: props.cart.map((l) => l.slug) } : {}),
+        ...(props.gift ? { gift: props.gift.code } : {}),
         ...props.info,
         ...bumpBody(props, props.picked),
         country: cookieCountry(props.currency, props.country),
@@ -487,7 +492,8 @@ function PayStepBody({
   bonusLive,
   was,
   variant,
-}: Pick<Props, "funnel" | "country" | "currency" | "price" | "product" | "cart" | "abCookie" | "bumps" | "fiveMinBonus" | "was" | "variant"> &
+  gift,
+}: Pick<Props, "funnel" | "country" | "currency" | "price" | "product" | "cart" | "abCookie" | "bumps" | "fiveMinBonus" | "was" | "variant" | "gift"> &
   BodyState & {
     onCard?: () => void;
     cardPaying?: boolean;
@@ -511,6 +517,7 @@ function PayStepBody({
         body: JSON.stringify({
           funnel,
           ...(cart ? { items: cart.map((l) => l.slug) } : {}),
+          ...(gift ? { gift: gift.code } : {}),
           ...info,
           ...bumpBody({ bumps }, picked),
           country: cookieCountry(currency, country),
@@ -612,6 +619,12 @@ function PayStepBody({
               <s>{money(fiveMinBonus.price, currency)}</s>
               {(fiveMinBonus.words ?? JAZZ_BONUS_WORDS).free}
             </span>
+          </div>
+        )}
+        {gift && (
+          <div className={s.sumRow}>
+            <span>Gift card</span>
+            <span>−{money(gift.amount, currency)}</span>
           </div>
         )}
         <div className={`${s.sumRow} ${s.sumTotal}`}>

@@ -16,10 +16,15 @@ import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import { funnel, unlocked } from "../funnel";
 import { noteBoxOrder } from "@/lib/bibleBox";
+import { SIGN, isCurrency } from "@/lib/geo";
+import { GIFT_CENTS, noteGift } from "@/lib/gift";
 import { BoxAddress } from "../BoxAddress";
+import g from "./gift.module.css";
 
 // TOP HITS' thank-you page (../../top-hits-midi-bundle/thank-you) for the MIDI DRUMS BIBLE, as Drunk Swing
 // Grooves' is. A Collector Box order also gets the shipping form, and support@ hears about it (lib/bibleBox.ts).
+// Every buyer gets a gift card for the shop (owner 2026-12-15, "€25 sullo shop"; lib/gift.ts): its code is shown
+// here, in the receipt email and in the account.
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -68,6 +73,9 @@ export default async function ThankYou({
   after(async () => {
     for (const o of [order, ...upsells]) await noteSale(o, funnel.slug, "en");
   });
+  // The buyer's gift card: issued when the order was recorded, here again if that hasn't happened yet (the same
+  // card either way: one per order). Never in the way of the downloads: no card, no block.
+  const card = order ? await noteGift(order, funnel.slug) : null;
   const box = !!order && order.status === "succeeded" && order.items.includes("box");
   if (box) after(() => noteBoxOrder(order).catch((err) => console.error("bible box note failed", err)));
   // The dashboard's preview (?preview=1, not counted: lib/beacon.ts) with no order:
@@ -81,6 +89,9 @@ export default async function ThankYou({
       ? [order, ...upsells].flatMap((o) => unlocked(o.items).map((key) => ({ order: o.id, key })))
       : [];
   const state = paid ? w.paid : pending ? w.pending : w.failed;
+  // The gift card in the buyer's currency: €25, $25, £25 or CHF 25, with that currency's picture.
+  const giftCurrency = order && isCurrency(order.currency) ? order.currency : "eur";
+  const gift = sample ? { code: "BIBLE-XXXX-XXXX", worth: GIFT_CENTS / 100 } : paid && card ? { code: card.code, worth: card.amountCents / 100 } : null;
 
   return (
     <main className={`${s.page} ${fontVars}`}>
@@ -111,6 +122,23 @@ export default async function ThankYou({
           <div className={t.list}>
             <a className={t.ghost} href={order ? `/${funnel.slug}/oracle?order=${order.id}` : "#"}>
               Open ORACLE: find the right beat for your song
+            </a>
+          </div>
+        )}
+        {gift && (
+          <div className={g.gift}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className={g.pic} src={`/funnels/midi-drums-bible/v3/gift-${giftCurrency}.webp`} alt="" width={480} height={310} loading="lazy" decoding="async" />
+            <h2 className={g.title}>
+              Your {SIGN[giftCurrency]}
+              {gift.worth} gift card
+            </h2>
+            <p className={g.text}>Pick any pack in the shop. It is on us.</p>
+            <p className={g.code} data-clarity-mask="True">
+              {gift.code}
+            </p>
+            <a className={t.ghost} href={sample ? "#" : `/shop/cart?gift=${gift.code}`}>
+              Spend it in the shop
             </a>
           </div>
         )}

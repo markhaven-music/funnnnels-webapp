@@ -296,8 +296,13 @@ export type CardButton = { label: string; url: string; primary?: boolean };
  * A tall card on black, like the sign-in email: title, lead, buttons, small print, support.
  * With `track`, its buttons go through the click link and it carries the open pixel.
  */
-export function card(o: { lang: string; title: string; lead: string; buttons: CardButton[]; notes: string[]; help: string; track?: { t: Track; email: string } }): string {
+// `extra`: one more line with a link of its own, between the buttons and the notes (the MIDI DRUMS BIBLE
+// receipt's gift card, lib/outbox.ts). Without it the card is what it always was.
+export function card(o: { lang: string; title: string; lead: string; buttons: CardButton[]; notes: string[]; help: string; track?: { t: Track; email: string }; extra?: { text: string; link: CardButton } }): string {
   const tr = o.track;
+  const extra = o.extra
+    ? `\n<tr><td style="padding:32px 36px 0;text-align:center;color:#fff;font-size:17px;line-height:1.6;font-weight:700">${esc(o.extra.text)}<br><a href="${esc(tr ? clickUrl(tr.t, tr.email, o.extra.link.url) : o.extra.link.url)}" style="color:#22c55e;font-weight:700">${esc(o.extra.link.label)}</a></td></tr>`
+    : "";
   const buttons = o.buttons
     .map((b) => (tr ? { ...b, url: clickUrl(tr.t, tr.email, b.url) } : b))
     .map((b, i) => {
@@ -312,7 +317,7 @@ export function card(o: { lang: string; title: string; lead: string; buttons: Ca
 <tr><td style="padding:48px 36px 0;text-align:center;color:#fff;font-size:15px;font-weight:700;letter-spacing:.2em">GRIND ◆ STUDIO</td></tr>
 <tr><td style="padding:44px 36px 0;text-align:center;color:#fff;font-size:28px;line-height:1.25;font-weight:800">${esc(o.title)}</td></tr>
 <tr><td style="padding:16px 36px 0;text-align:center;color:#d6d6d6;font-size:17px;line-height:1.6">${esc(o.lead)}</td></tr>
-${buttons}
+${buttons}${extra}
 <tr><td style="padding:28px 0 0"></td></tr>
 ${notes}
 <tr><td style="padding:36px 36px 44px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid #2a2a2a;padding-top:28px;text-align:center;color:#7a7a7a;font-size:13px;line-height:1.6">${esc(o.help)}<br><a href="mailto:${SUPPORT}" style="color:#d6d6d6;text-decoration:none;font-weight:700">${SUPPORT}</a></td></tr></table></td></tr>

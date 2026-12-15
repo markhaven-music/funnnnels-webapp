@@ -132,7 +132,8 @@ export async function getOrderDetail(id: string): Promise<OrderDetail | null> {
   const [funnel, items, payment, attribution, related, emails, extra] = await Promise.all([
     part("product", () => resolveFunnel(row.funnel), undefined),
     part("prices", () => funnelItems(row.funnel), [] as FunnelItem[]),
-    part(row.provider === "paypal" ? "PayPal" : "Stripe", () => (row.provider === "paypal" ? paypalPayment(id) : stripePayment(id)), null),
+    // An order a gift card paid in full (provider "gift", lib/gift.ts) has no payment to read.
+    part(row.provider === "paypal" ? "PayPal" : "Stripe", () => (row.provider === "gift" ? Promise.resolve(null) : row.provider === "paypal" ? paypalPayment(id) : stripePayment(id)), null),
     part("source (neo)", () => neoAttribution(id, row.createdAt), null),
     part("related orders", () => relatedOrders(row), { parent: null, upsells: [], others: [] as OrderRow[] }),
     part("emails", () => (email ? emailHistory(email) : Promise.resolve(NO_HISTORY)), NO_HISTORY),
