@@ -25,10 +25,11 @@ export const funnel = {
     refund: "/refund-policy",
   },
   // The hero video: launch video 1 (the loop vs the song) until the list gets in, then video 4 "It is out" (the
-  // open-cart video: EXODUS 210 beats, REVELATION 270, ORACLE, 10 Collector Boxes, ends Dec 27 midnight New York).
+  // open-cart video, v2 of 2026-12-15: EXODUS 210 beats, REVELATION 270, ORACLE, the gift card as bonus four, no Collector Box
+  // (owner: "the collector box is only on the order bump page"), the four bonuses end Dec 27 midnight New York).
   // Switched at render time by heroVideo() (the page revalidates every minute), so launch day needs no deploy.
   vsl: { wistiaId: "nl6o2a0jlc", title: "Why your beats stay loops" },
-  vslOpen: { wistiaId: "olwag9yq77", title: "It is out" },
+  vslOpen: { wistiaId: "lq12tp0znn", title: "It is out" },
   tagline: "48 drum styles. Every beat comes as a full song, part by part, in MIDI.",
   // The launch price.
   price: { eur: 297, usd: 297 },

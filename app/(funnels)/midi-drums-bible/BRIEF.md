@@ -44,8 +44,12 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   Phonk, Jersey Club, West Coast) and /free/download/revelation-sampler (Reggaeton, Afrobeats, Amapiano, House, UK
   Garage, Drum and Bass): Beat 1 of each style, whole folder + MP3 (app/free/packs.ts, R2 free/…).
 - Hero video: launch video 1 (Wistia nl6o2a0jlc) until 2026-12-21 16:00 UTC (the list time), then video 4 "It is
-  out" (olwag9yq77, 2:19: EXODUS 210 beats, REVELATION 270, ORACLE, 10 Collector Boxes, ends Dec 27 midnight New
-  York), switched at render time (funnel.ts heroVideo).
+  out" v2 (lq12tp0znn, 2:13, owner 2026-12-15 "Sì, rifallo": EXODUS 210 beats, REVELATION 270, ORACLE, bonus four
+  = the gift card "twenty-five euros to spend in our shop, or twenty-five dollars if you pay in dollars", no
+  Collector Box, the four bonuses end Dec 27 midnight New York; v1 olwag9yq77 said three bonuses and named the 10
+  boxes, still in Wistia, unused), switched at render time (funnel.ts heroVideo). Script
+  ~/Desktop/MIDI Drum Kit 2 Tools/launch/video4-voice.md (v1 kept as video4-voice.v1.md), voice folder
+  /Volumes/T7/builds/bible-video4-v2, poster = the frame at 69.7 s (v2/vsl-<id>-640/960.webp, also Wistia's still).
 - 2026-12-08: a VST bonus asked about; advised against for Dec 21 (no own plugin, signing, two platforms).
 - 2026-11-22 + 2026-12-11 ("yes we need beats 70 to 90"): trap is also written slow. 71 of the pack's trap beats
   (and 1,066 in the Vault, 12 in EXODUS) are written full-time at 70 to 90 bpm: snare or clap on 2 and 4, hats in
