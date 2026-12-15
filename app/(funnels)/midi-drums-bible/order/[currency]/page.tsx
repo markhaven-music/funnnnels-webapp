@@ -23,7 +23,7 @@ import skin from "../../../famous-beats-bundle/order.module.css";
 // The MIDI DRUMS BIBLE order page: Drunk Swing Grooves' (TOP HITS' template with the MIDI Drum Kit's
 // form), with this pack's picture, words and the Collector Box. Rendered on every visit, because it
 // follows the launch (lib/bibleGate.ts): before 11 AM New York on Dec 21 it sends you back to the sales
-// page, from 11 AM only the early-access list (its signed cookie) gets in, from 12 PM everyone; the box
+// page, from 11 AM only the early-access list (its signed cookie) gets in, from 12 PM everyone, and when the launch week is over (Dec 28 05:00 UTC) it sends you back again: the pack is off sale; the box
 // shows while fewer than 10 are paid and the launch week lasts. ?preview=open: the owner's look at any time
 // (the checkout APIs still refuse a payment before the hour).
 
@@ -47,7 +47,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const preview = (await searchParams).preview === "open";
   const phase = biblePhase();
   const early = verifyEarly((await cookies()).get(EARLY_COOKIE)?.value);
-  if (!preview && (phase === "before" || (phase === "early" && !early))) redirect(`/${funnel.slug}`);
+  if (!preview && (phase === "before" || phase === "closed" || (phase === "early" && !early))) redirect(`/${funnel.slug}`);
   const withBox = preview || (await boxOpen());
   // What it sells, as dashboard → Products has it (../../offer.ts); saving there revalidates the page.
   const product = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;

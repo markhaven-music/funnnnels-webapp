@@ -7,7 +7,8 @@ import { supabase } from "@/lib/supabase";
 //   before LAUNCH.early   nobody buys: the page is the launch teaser
 //   early → open          only the early-access list (launch_signups) buys: 1 hour head start
 //   open → close          everyone, the Collector Box while the first 10 last
-//   after close           the pack stays on sale, the box is gone
+//   after close           nobody buys: the pack is off sale (owner 2026-12-15: "dopo il pack viene tolto e inizia
+//                         evergreen solo per nuovi acquisti"; the evergreen is not built yet)
 // The list proves itself by typing its email once (/api/checkout/bible/early): a signed cookie then
 // lets that browser through, on the order page and in the checkout APIs.
 
@@ -19,6 +20,8 @@ export function biblePhase(now = launchNow()): BiblePhase {
   if (now < Date.parse(LAUNCH.close)) return "open";
   return "closed";
 }
+
+const CLOSE_GRACE_MS = 15 * 60_000;
 
 export const EARLY_COOKIE = "fv_bible_early"; // httpOnly, signed: what the server trusts
 export const EARLY_FLAG = "fv_bible_list"; // readable by the page, only to pick what to show
@@ -88,6 +91,8 @@ export async function bibleCheckoutError(o: { now: number; early: string | undef
   const phase = biblePhase(now);
   if (phase === "before") return "The MIDI DRUMS BIBLE comes out on December 21 at 12 PM New York.";
   if (phase === "early" && !verifyEarly(o.early)) return "Right now only the early-access list can get in. Everyone gets in at 12 PM New York.";
+  // Off sale when the launch week is over. A buyer already on the order page at midnight gets 15 minutes to finish.
+  if (now >= Date.parse(LAUNCH.close) + CLOSE_GRACE_MS) return "The launch week is over. The MIDI DRUMS BIBLE is off sale.";
   if (o.bumps.includes("box") && !(await boxOpen(now))) return "The Collector Boxes are gone. Untick the box and you can still get the pack.";
   return null;
 }

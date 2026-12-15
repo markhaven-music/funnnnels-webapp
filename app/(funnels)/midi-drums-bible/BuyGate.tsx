@@ -6,14 +6,16 @@ import s from "./bible.module.css";
 //   before 11 AM New York (Dec 21)  the countdown and "Get early access"
 //   11 AM to 12 PM                  the list types its email once, then the button
 //   from 12 PM                      the button
+//   after the launch week           "The launch week is over": the pack is off sale (owner 2026-12-15)
 // ?preview=open shows the button at any time (the owner's preview; tracking is off, see the page's inline script).
 // The page is prebuilt, so the state is picked in the browser and moves on by itself when the clock gets there.
 
-type State = "before" | "early" | "open";
+type State = "before" | "early" | "open" | "closed";
 
 export function BuyGate({
   early,
   open,
+  close,
   testNow = null,
   cta,
   notifyHref,
@@ -21,11 +23,13 @@ export function BuyGate({
 }: {
   early: string;
   open: string;
+  /** the end of the launch week: from then on there is no button */
+  close: string;
   /** a test clock (app/free/bible/launch.ts), never set in production */
   testNow?: number | null;
   cta: ReactNode;
   notifyHref: string;
-  w: { countdown: string; early: string; earlyNote: string; listTitle: string; listField: string; listButton: string; listNote: string };
+  w: { countdown: string; early: string; earlyNote: string; listTitle: string; listField: string; listButton: string; listNote: string; closedTitle: string; closedNote: string };
 }) {
   const [now, setNow] = useState<number | null>(null);
   const [preview, setPreview] = useState(false);
@@ -50,7 +54,7 @@ export function BuyGate({
   const e = Date.parse(early);
   const o = Date.parse(open);
   // Until the browser knows the time, the server-free default is the teaser (never a button too early).
-  const state: State = preview ? "open" : now === null || now < e ? "before" : now < o ? "early" : "open";
+  const state: State = preview ? "open" : now === null || now < e ? "before" : now < o ? "early" : now < Date.parse(close) ? "open" : "closed";
 
   async function join(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -65,6 +69,15 @@ export function BuyGate({
   }
 
   if (state === "open" || (state === "early" && listed)) return <>{cta}</>;
+
+  if (state === "closed") {
+    return (
+      <div className={s.gate}>
+        <p className={s.gateTitle}>{w.closedTitle}</p>
+        <p className={s.gateNote}>{w.closedNote}</p>
+      </div>
+    );
+  }
 
   if (state === "early") {
     return (

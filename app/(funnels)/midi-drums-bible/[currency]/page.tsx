@@ -96,7 +96,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
   const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
   const hero = heroVideo(); // video 4 from the list time on (funnel.ts vslOpen)
-  const gate = <BuyGate early={LAUNCH.early} open={LAUNCH.open} testNow={testNow()} cta={cta} notifyHref={NOTIFY} w={w.gate} />;
+  const gate = <BuyGate early={LAUNCH.early} open={LAUNCH.open} close={LAUNCH.close} testNow={testNow()} cta={cta} notifyHref={NOTIFY} w={w.gate} />;
 
   return (
     <main className={`${s.page} ${p.page} ${display.variable} ${title.variable} ${black.variable}`}>

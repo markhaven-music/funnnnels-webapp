@@ -33,6 +33,9 @@ export const LANDING = {
     listField: "The email you joined the list with",
     listButton: "Let me in",
     listNote: "Everyone else gets in at 12 PM New York.",
+    // After the launch week (LAUNCH.close): no button, the pack is off sale (owner 2026-12-15).
+    closedTitle: "The launch week is over.",
+    closedNote: "The MIDI DRUMS BIBLE is off sale.",
     cta: "Get the MIDI DRUMS BIBLE",
     note: "{price} one time · instant download",
     // In dollars Affirm and Klarna show at checkout (funnel.ts payLater), so the buttons say it.
@@ -140,7 +143,7 @@ export const LANDING = {
     included: "Included",
     total: "Total value",
     today: "Launch week price",
-    save: "You save {save}. After December 27 the 4 bonuses are gone.",
+    save: "You save {save}. After December 27 the pack comes off sale and the 4 bonuses are gone.",
   },
   guarantee: {
     title: "60-day quality guarantee",
@@ -155,7 +158,7 @@ export const LANDING = {
     items: [
       ["When does it come out?", "December 21, 2026. The early-access list gets in at 11 AM New York (5 PM in Italy). Everyone else at 12 PM New York."],
       ["How do I get in first?", "Join the early-access list. At 11 AM New York you get a text and an email with the link, and on this page you type the email you joined with."],
-      ["Can I buy it later?", "The pack stays, at a higher price. The 4 bonuses and the launch price end with the launch week, on December 27 at midnight New York."],
+      ["Can I buy it later?", "No. On December 27 at midnight New York the pack comes off sale, and the 4 bonuses and the launch price go with it."],
       ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
       ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
       ["How do I get the files?", "Right after you pay: a download button on the next page and a link by email."],

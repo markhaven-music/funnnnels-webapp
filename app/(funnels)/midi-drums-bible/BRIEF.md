@@ -115,7 +115,11 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
     e inizia evergreen solo per nuovi acquisti".** When the launch week closes (Dec 28 05:00 UTC) the pack comes off
     sale; it does not go to 497 and the bonuses are not sold in the shop. Afterwards it is sold only in an evergreen
     launch for new buyers (not built; price and bonuses not decided). The 497 / 97 / 97 / 47 are stated values. The
-    page line is now "You save €466. After December 27 the 4 bonuses are gone." Never write a later price for the
+    page line is "You save €466. After December 27 the pack comes off sale and the 4 bonuses are gone." and the FAQ
+    "Can I buy it later?" answers "No." (owner, asked whether to say it on the page and in the Dec 27/28 emails: "Sì,
+    scrivilo"). It closes by itself at LAUNCH.close: the buttons turn into "The launch week is over. The MIDI DRUMS
+    BIBLE is off sale.", the order page sends back to the sales page and the checkout APIs refuse (15 minutes of
+    grace for a buyer already paying, lib/bibleGate.ts). Never write a later price for the
     pack, on a page, in an email, in a video or in support FACTS.
   - **USB**: stays inside the Collector Box (the €57 add-on on the order page). No free stick for the first 10 orders
     (it would cost €35 to €60 a stick plus duty, need every buyer's address, and undercut the box).
