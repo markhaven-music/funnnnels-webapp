@@ -90,7 +90,16 @@ export const LANDING = {
       ["MYSTERY", "A hidden folder. It opens at the end."],
     ],
   },
-  styles: { title: "48 drum styles.", sub: "The groove, the tempo and the parts of each style, built from how the records in that style are made." },
+  styles: {
+    title: "48 drum styles.",
+    sub: "The groove, the tempo and the parts of each style, built from how the records in that style are made.",
+    // a box opens its 40 beats to hear (owner 2026-12-15)
+    hint: "Tap a box to hear its 40 beats",
+    count: "40 full songs",
+    beat: "Beat",
+    cta: "Get all 48 styles",
+    close: "Close",
+  },
   box: {
     title: "The Collector Box.|==Only 10 exist.",
     body: [
@@ -101,17 +110,23 @@ export const LANDING = {
     price: "Add it on the order page for {price}.",
     gone: "The 10 Collector Boxes are gone.",
     ten: "10 boxes. No more.",
+    // it is sold apart, on the order page (owner 2026-12-15: "collector box è a parte dovrebbe essere un order bump")
+    tag: "Optional add-on",
   },
   // Cymatics' numbered bonus stack (owner 2026-12-08), since 2026-12-11 the bonuses the launch emails name: two packs of
   // beats that are in no other pack, and ORACLE. No value: none of them has a price of its own. Launch week only, like the box.
   // [number, name, text, value, link]
+  // owner 2026-12-15: "la gift card è un bonus", "spiega meglio cosa sono i bonus nn si capisce": each bonus says what
+  // it is in plain words under its name. {gift} = 25 in the visitor's currency.
+  // [number, name, what it is, text, link]
   bonuses: {
-    title: "3 bonuses.|==Launch week only.",
-    sub: "Get the MIDI DRUMS BIBLE before December 27 at midnight New York and these come with it.",
+    title: "4 bonuses.|==Launch week only.",
+    sub: "Buy the MIDI DRUMS BIBLE before December 27 at midnight New York and these 4 come with it, free. After that they are gone.",
     items: [
-      ["Bonus #1", "EXODUS", "210 hip-hop beats that never came out. Trap, drill, boom bap, phonk, Jersey club and 16 more styles, 10 beats each. Every beat is a full song, part by part, in MIDI. It is in no other pack.", "", ""],
-      ["Bonus #2", "REVELATION", "270 beats that never came out: reggaeton, Afrobeats, amapiano, house, UK garage, techno, drum and bass and 20 more styles, 10 beats each. Every beat is a full song, part by part, in MIDI. It is in no other pack.", "", ""],
-      ["Bonus #3", "ORACLE", "You tell it the speed and the feeling of your song, and it finds the right beat in the pack.", "", "/midi-drums-bible/oracle"],
+      ["Bonus #1", "EXODUS", "210 more hip-hop beats", "A second pack, only hip-hop. 210 beats that are not in the BIBLE and not in any other pack: trap, drill, boom bap, phonk, Jersey club and 16 more styles, 10 beats each. Every beat is a full song, part by part, in MIDI. When you have used your favourite beats, you open this one.", ""],
+      ["Bonus #2", "REVELATION", "270 more beats in 27 other styles", "A third pack, for everything that is not hip-hop: reggaeton, Afrobeats, amapiano, house, UK garage, techno, drum and bass and 20 more styles, 10 beats each. Not in the BIBLE, not in any other pack. An artist asks you for an Afrobeats song and you already have the drums.", ""],
+      ["Bonus #3", "ORACLE", "The beat finder", "A page that finds the right beat for you. You type the speed of your song, you pick the feeling (sad, summer, club) and it shows you the beats in the pack that fit. You press play and you drag the MIDI onto your track. It opens in your browser, nothing to install. No more scrolling through folders for an hour.", "/midi-drums-bible/oracle"],
+      ["Bonus #4", "GIFT CARD", "{gift} to spend in the shop", "A gift card for the Grind Studio shop. You get your code right after you pay, and in your email. Pick any pack in the shop and it takes {gift} off the price. A pack that costs less is yours for nothing.", ""],
     ] as [string, string, string, string, string][],
     value: "{price} value",
     hear: "Beat 1 of three of its styles, intro to outro:",
@@ -124,7 +139,7 @@ export const LANDING = {
       ["ORACLE", "The right beat for your song, by speed and feeling"],
       ["MYSTERY", "The hidden folder"],
       ["Over one million MIDI files", "Drum-rack and GM versions, any DAW"],
-      ["3 launch bonuses", "EXODUS (210 hip-hop beats), REVELATION (270 beats in 27 other styles), ORACLE"],
+      ["4 launch bonuses", "EXODUS (210 hip-hop beats), REVELATION (270 beats in 27 other styles), ORACLE (the beat finder) and a {gift} gift card"],
       // owner 2026-12-15: "anche la card commercial license"; the words are the license section's
       ["Commercial license", "Royalty-free. You keep 100% of the money"],
       ["60-day quality guarantee", "On every file"],
@@ -144,7 +159,7 @@ export const LANDING = {
     items: [
       ["When does it come out?", "December 21, 2026. The early-access list gets in at 11 AM New York (5 PM in Italy). Everyone else at 12 PM New York."],
       ["How do I get in first?", "Join the early-access list. At 11 AM New York you get a text and an email with the link, and on this page you type the email you joined with."],
-      ["Can I buy it later?", "The pack stays. The 3 bonuses end with the launch week, on December 27 at midnight New York. The Collector Box ends then too, or sooner if the 10 are gone."],
+      ["Can I buy it later?", "The pack stays. The 4 bonuses end with the launch week, on December 27 at midnight New York. The Collector Box ends then too, or sooner if the 10 are gone."],
       ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
       ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
       ["What is in the Collector Box?", "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. We ship it in early January to the address you give us after you pay."],
@@ -165,7 +180,7 @@ export const ORDER = {
     "Every part on its own: intro, verse, hook, switch-up, outro",
     "GENESIS, ORACLE and MYSTERY",
     "Over one million MIDI files",
-    "3 launch bonuses: EXODUS (210 hip-hop beats), REVELATION (270 beats) and ORACLE",
+    "4 launch bonuses: EXODUS (210 hip-hop beats), REVELATION (270 beats), ORACLE and a gift card for the shop",
     "Drum-rack and GM versions, any DAW",
     "Royalty-free",
     "60-day quality guarantee",

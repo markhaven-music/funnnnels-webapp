@@ -18,6 +18,8 @@ import b from "../bible.module.css";
 import p from "../premium.module.css";
 import art from "../art.json";
 import { SongPlayer, Tracks, type Track } from "../Tracks";
+import { StyleWall, type WallStyle } from "../StyleWall";
+import beats from "../oracle/beats.json";
 import { VslFacade } from "../VslFacade";
 import { black, title } from "../fonts";
 
@@ -75,6 +77,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const f = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   const price = priceIn(f.price, currency);
   const boxPrice = priceIn(funnel.bumps[0].price, currency);
+  const gift = money(25, currency); // bonus #4, the gift card (owner 2026-12-15: "€25 sullo shop")
   // In dollars: "or pay monthly with Affirm" (Affirm and Klarna are tabs at checkout, USD only, funnel.ts payLater).
   const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
   const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
@@ -227,19 +230,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         <div className={p.wide}>
           <h2 className={p.title}>{w.styles.title}</h2>
           <p className={p.lede}>{w.styles.sub}</p>
-          {STYLES.map(([family, list]) => (
-            <div key={family} className={p.wall}>
-              <h3>{family}</h3>
-              <ul className={p.shelf}>
-                {list.map((x) => (
-                  <li key={x}>
-                    <StyleBox name={x} />
-                    <span>{x}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          <StyleWall families={WALL} words={w.styles} />
         </div>
       </section>
 
@@ -247,17 +238,18 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         <div className={p.wide}>
           <div className={p.panel}>
             <div className={p.panelArt}>
-              {/* the stick as TrepStar prints it: black, MIDI DRUMS BIBLE in gold (a render, not a photo) */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className={p.usb} src={`${V3}/usb-240.webp`} srcSet={`${V3}/usb-240.webp 240w, ${V3}/usb-480.webp 480w`} sizes="90px" alt="The Collector Box's USB stick" width={480} height={1350} loading="lazy" decoding="async" />
-              <ol className={p.ten} aria-label={w.box.ten}>
-                {Array.from({ length: 10 }, (_, i) => (
-                  <li key={i}>{String(i + 1).padStart(2, "0")}</li>
-                ))}
-              </ol>
+              {/* an actual box, the stick beside it (owner 2026-12-15: "dovrebbe essere an actual box non l'usb"); the
+                  ten numbered tiles looked like buttons ("sembrano dover essere cliccabili") and are gone. Renders. */}
+              <div className={p.collector}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={p.collectorCase} src={`${V3}/collector-360.webp`} srcSet={`${V3}/collector-360.webp 360w, ${V3}/collector-640.webp 640w`} sizes="(max-width: 759px) 52vw, 280px" alt="The Collector Box" width={640} height={1017} loading="lazy" decoding="async" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={p.collectorUsb} src={`${V3}/usb-240.webp`} alt="The USB stick inside it" width={480} height={1350} loading="lazy" decoding="async" />
+              </div>
               <p className={p.tenNote}>{w.box.ten}</p>
             </div>
             <div className={p.panelCopy}>
+              <span className={p.tag}>{w.box.tag}</span>
               <h3 className={p.plainTitle}>
                 <Rich text={w.box.title} />
               </h3>
@@ -277,15 +269,21 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           </h2>
           <p className={p.lede}>{w.bonuses.sub}</p>
           <div className={p.stack}>
-            {w.bonuses.items.map(([n, name, text, , link], i) => (
+            {w.bonuses.items.map(([n, name, what, text, link], i) => (
               <div key={n} className={p.panel}>
                 <div className={p.panelArt}>
-                  <Box name={name.toLowerCase() as BoxName} />
+                  {name === "GIFT CARD" ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className={p.giftArt} src={`${V3}/gift-${currency}-480.webp`} srcSet={`${V3}/gift-${currency}-240.webp 240w, ${V3}/gift-${currency}-480.webp 480w`} sizes="(max-width: 759px) 70vw, 340px" alt={`${gift} gift card`} width={480} height={361} loading="lazy" decoding="async" />
+                  ) : (
+                    <Box name={name.toLowerCase() as BoxName} />
+                  )}
                 </div>
                 <div className={p.panelCopy}>
                   <span className={p.tag}>{n}</span>
                   <h3>{name}</h3>
-                  <p>{text}</p>
+                  <p className={p.what}>{fill(what, { gift })}</p>
+                  <p>{fill(text, { gift })}</p>
                   {i < 2 && (
                     <>
                       <p className={p.note} style={{ textAlign: "left", margin: "18px 0 0" }}>
@@ -322,14 +320,16 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             {w.offer.items.map(([name, text]) => (
               <li key={name}>
                 <span className={p.thumbs}>
-                  {(GET_ART[name] ?? ["box-glass-160"]).map((n) => (
+                  {(GET_ART[name] ?? ["box-glass-160"]).map((n) => {
+                    const file = n === "gift" ? `gift-${currency}-240` : n;
+                    const card = !file.startsWith("box");
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img key={n} className={n.startsWith("card") ? p.cardThumb : undefined} src={`${V3}/${n}.webp`} alt="" width={n.startsWith("card") ? 240 : 160} height={n.startsWith("card") ? 204 : 226} loading="lazy" decoding="async" />
-                  ))}
+                    return <img key={n} className={card ? p.cardThumb : undefined} src={`${V3}/${file}.webp`} alt="" width={card ? 240 : 160} height={card ? 204 : 226} loading="lazy" decoding="async" />;
+                  })}
                 </span>
                 <span>
                   <b>{name}</b>
-                  <span>{text}</span>
+                  <span>{fill(text, { gift })}</span>
                 </span>
               </li>
             ))}
@@ -403,12 +403,22 @@ const GET_ART: Record<string, string[]> = {
   ORACLE: ["box-oracle-160"],
   MYSTERY: ["box-mystery-160"],
   "Over one million MIDI files": ["box-glass-160"],
-  "3 launch bonuses": ["box-exodus-160", "box-revelation-160", "box-oracle-160"],
+  "4 launch bonuses": ["box-exodus-160", "box-revelation-160", "box-oracle-160", "gift"],
   "Commercial license": ["card-license-240"],
   "60-day quality guarantee": ["card-guarantee-240"],
 };
 
 const slug = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// The wall: each style with its place in ORACLE's index and the tempo of its 40 beats (oracle/beats.json).
+const WALL = STYLES.map(([family, list]) => {
+  const styles: WallStyle[] = list.map((name) => {
+    const i = beats.styles.findIndex((x) => x.name === name);
+    const bpm = beats.beats.filter((b) => b[0] === i).sort((a, c) => a[1] - c[1]).map((b) => b[2]);
+    return { name, slug: slug(name), i, bpm };
+  });
+  return [family, styles] as const;
+});
 
 // The main box is glass and stands alone, bigger than everything (owner 2026-12-15: "si distingua ancora di più",
 // "effetto trasparente vetro come cymatics"); the leather boxes line up at its feet.
@@ -448,12 +458,6 @@ function Stage() {
 }
 
 // One box per style folder of the pack (owner 2026-12-15: "box per sottocartelle così l'utente vede un sacco di boxes").
-function StyleBox({ name }: { name: string }) {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={`${V3}/styles/${slug(name)}-180.webp`} srcSet={`${V3}/styles/${slug(name)}-180.webp 180w, ${V3}/styles/${slug(name)}-360.webp 360w`} sizes="(max-width: 759px) 30vw, 170px" alt={`${name}, 40 full songs`} width={360} height={484} loading="lazy" decoding="async" />
-  );
-}
 
 function Box({ name, big }: { name: BoxName; big?: boolean }) {
   return (
