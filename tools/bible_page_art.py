@@ -19,7 +19,7 @@ OUT = os.path.join(ROOT, "public/funnels/midi-drums-bible/v2")
 DATA = os.path.join(ROOT, "app/(funnels)/midi-drums-bible/art.json")
 
 ROWS = ["Kick", "808", "Snare", "Clap", "Closed Hat", "Open Hat", "Perc"]
-YELLOW, WHITE = "#f5b800", "#ffffff"
+YELLOW, WHITE = "#d9b56c", "#ffffff"
 
 
 def notes(path):

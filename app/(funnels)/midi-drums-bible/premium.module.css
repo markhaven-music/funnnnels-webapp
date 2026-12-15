@@ -1,7 +1,7 @@
 /* The MIDI DRUMS BIBLE page, premium (2026-12-13, owner: "10x più premium", the Drum Kit page's structure with
    Cymatics' aesthetic and minimalism, "no voglio box 3d"). Pure black, a lot of air, big type, every picture a real
-   file of the pack (tools/bible_page_art.py). The funnel palette still holds: one yellow #f5b800, white text, no
-   borders, no outlines, no gradient text. Mobile first. */
+   file of the pack (tools/bible_page_art.py). Since 2026-12-15 the page has its own brand (the end of this file):
+   antique gold, blood crimson and bone on warm black, not the funnels' yellow. No borders, no outlines. Mobile first. */
 
 .page {
   background: #000;
@@ -92,7 +92,7 @@
   font-variant-numeric: tabular-nums;
 }
 .numbers li:first-child b {
-  color: #f5b800;
+  color: var(--y, #f5b800);
 }
 .numbers span {
   display: block;
@@ -184,7 +184,7 @@
   right: 0;
   bottom: 0;
   height: 2px;
-  background: #f5b800;
+  background: var(--y, #f5b800);
   transform-origin: left;
 }
 
@@ -195,8 +195,8 @@
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: #f5b800;
-  box-shadow: 0 8px 26px rgb(245 184 0 / 0.3);
+  background: var(--y, #f5b800);
+  box-shadow: 0 8px 26px color-mix(in srgb, var(--y, #f5b800) 30%, transparent);
   transition: transform 0.15s;
 }
 .discBig {
@@ -291,7 +291,7 @@ button:active .disc {
   overflow: hidden;
 }
 .form > .formHook {
-  background: #f5b800;
+  background: var(--y, #f5b800);
   color: #000;
 }
 .songRoll {
@@ -407,7 +407,7 @@ button:active .disc {
   width: 28px;
   height: 2px;
   margin: 18px auto 0;
-  background: #f5b800;
+  background: var(--y, #f5b800);
 }
 .artText em {
   display: block;
@@ -454,7 +454,7 @@ button:active .disc {
 .tag {
   display: inline-block;
   margin-bottom: 14px;
-  color: #f5b800;
+  color: var(--y, #f5b800);
   font: 700 13px/1 var(--font-display), system-ui, sans-serif;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -470,7 +470,7 @@ button:active .disc {
   height: 52px;
 }
 .link {
-  color: #f5b800;
+  color: var(--y, #f5b800);
   font-weight: 700;
   text-decoration: none;
 }
@@ -537,7 +537,7 @@ button:active .disc {
   font-variant-numeric: tabular-nums;
 }
 .ten li:first-child {
-  background: #f5b800;
+  background: var(--y, #f5b800);
   color: #000;
 }
 .tenNote {
@@ -735,5 +735,376 @@ button:active .disc {
 }
 .vslDisc {
   position: relative;
-  box-shadow: 0 10px 40px rgb(0 0 0 / 0.6), 0 0 0 10px rgb(245 184 0 / 0.18);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.6), 0 0 0 10px color-mix(in srgb, var(--y, #f5b800) 18%, transparent);
+}
+
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════════════
+   THE BRAND (owner 2026-12-15: "più simile alle pagine di lancio di Cymatics", "impressive", "usa nuovi colori
+   e come up with a brand for the product"). A sacred book in black leather: antique gold foil, blood crimson,
+   bone. Titles cut like an inscription (--font-title), names and numbers in the boxes' blackletter (--font-black).
+   The page breaks the funnels' one-yellow rule on purpose; the tokens below repaint the shared button, ticks
+   and highlights (landing.module.css and btn.module.css read --y*).
+   ════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+main.page {
+  --y: #d9b56c;
+  --y-gloss: #f8e7b2;
+  --y-deep: #a67a30;
+  --y-lip: #4a3310;
+  --y-glow: rgb(217 181 108 / 0.4);
+  --red: #b4141f;
+  --bone: #efe6d3;
+  --foil: linear-gradient(176deg, #fbeebf 8%, #e2bd70 38%, #a87a2e 70%, #e9c983 96%);
+  --text: rgb(239 230 211 / 0.86);
+  --muted: rgb(239 230 211 / 0.6);
+  background: #060504;
+  color: var(--text);
+}
+main.page b {
+  color: var(--bone);
+}
+
+/* the bar that stays on top (Cymatics' launch pages): the logo, three jumps, one button */
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 16px;
+  background: rgb(6 5 4 / 0.82);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.bar img {
+  display: block;
+  width: 128px;
+  height: auto;
+  opacity: 0.92;
+}
+.bar nav {
+  display: none;
+  gap: 34px;
+}
+.bar nav a {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.bar nav a:hover {
+  color: var(--bone);
+}
+.barBtn {
+  padding: 11px 18px;
+  border-radius: 3px;
+  background: var(--foil);
+  color: #140d02;
+  font: 700 13px/1 var(--font-title), serif;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+@media (min-width: 760px) {
+  .bar {
+    padding: 12px 28px;
+  }
+  .bar nav {
+    display: flex;
+  }
+}
+
+/* type */
+.big,
+.title {
+  color: var(--bone);
+  font-family: var(--font-title), Georgia, serif;
+  font-weight: 900;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.big {
+  font-size: clamp(27px, 7.4vw, 60px);
+  line-height: 1.08;
+}
+.hero .big {
+  font-size: clamp(25px, 6.9vw, 52px);
+}
+.title {
+  font-size: clamp(24px, 6.2vw, 44px);
+  line-height: 1.12;
+}
+/* the highlighted line is gold foil */
+.big span,
+.title span,
+.panel h3 span {
+  background: var(--foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+/* the gem in its halo, over each section's title */
+.title::before {
+  content: "";
+  display: block;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 22px;
+  background: url("/funnels/midi-drums-bible/v3/sigil.svg") center / contain no-repeat;
+}
+.lede {
+  color: var(--muted);
+}
+.pre {
+  margin: 0 0 14px;
+  color: var(--red);
+  font: 700 12px/1 var(--font-title), serif;
+  letter-spacing: 0.34em;
+  text-indent: 0.34em;
+  text-transform: uppercase;
+  filter: brightness(1.45);
+}
+
+/* ─── hero: the shaft of light, the logo in foil, the family of books ─── */
+.hero {
+  position: relative;
+  padding: 34px 0 70px;
+  background: #060504;
+  isolation: isolate;
+  overflow: hidden;
+}
+.light {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  opacity: 0.55;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+  mask-image: linear-gradient(to bottom, #000 55%, transparent 96%);
+}
+.lockup {
+  display: block;
+  width: min(74vw, 430px);
+  height: auto;
+  margin: 0 auto 26px;
+  filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.7));
+}
+.family {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  max-width: 1180px;
+  margin: 64px auto 0;
+  padding: 0 14px;
+}
+.family img {
+  display: block;
+  width: 25%;
+  height: auto;
+  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.75));
+}
+.family .famMain {
+  order: -1;
+  width: 62%;
+  margin: 0 19% 18px;
+  filter: drop-shadow(0 30px 44px rgb(0 0 0 / 0.8)) drop-shadow(0 0 60px rgb(217 181 108 / 0.16));
+}
+@media (min-width: 760px) {
+  .family {
+    flex-wrap: nowrap;
+  }
+  .family img {
+    width: 19%;
+    margin: 0 -1.2%;
+  }
+  .family img:nth-child(2),
+  .family img:nth-child(4) {
+    width: 21.5%;
+    z-index: 1;
+  }
+  .family .famMain {
+    order: 0;
+    width: 27%;
+    margin: 0 -1.6%;
+    z-index: 2;
+  }
+}
+
+/* ─── a real box (the bonuses, the three books, the offer) ─── */
+.boxArt {
+  display: block;
+  width: 100%;
+  max-width: 340px;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.7));
+}
+.boxBig {
+  width: min(70vw, 380px);
+  max-width: none;
+  margin: 0 auto 46px;
+  filter: drop-shadow(0 30px 44px rgb(0 0 0 / 0.8)) drop-shadow(0 0 70px rgb(217 181 108 / 0.14));
+}
+.books > div {
+  text-align: center;
+}
+.books .boxArt {
+  max-width: 270px;
+}
+
+/* names and numbers in blackletter */
+.numbers b,
+.price b,
+.books h3,
+.panel h3,
+.ten li {
+  font-family: var(--font-black), var(--font-title), serif;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+}
+.numbers b {
+  color: var(--bone);
+  font-size: clamp(60px, 16vw, 116px);
+  letter-spacing: 0;
+}
+.numbers li:first-child b,
+.price b {
+  background: var(--foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.price b {
+  font-size: clamp(72px, 19vw, 124px);
+}
+.books h3 {
+  margin-top: 26px;
+  font-size: 38px;
+  color: var(--y);
+}
+.panel h3 {
+  font-size: clamp(40px, 10vw, 58px);
+  color: var(--y);
+  line-height: 1;
+}
+.tag {
+  color: var(--red);
+  filter: brightness(1.45);
+  font-family: var(--font-title), serif;
+}
+.trackName b,
+.parts h3,
+.get li > span b,
+.form > span {
+  font-family: var(--font-title), serif;
+  letter-spacing: 0.03em;
+}
+
+/* surfaces: warm black leather, never a border */
+.tracks li,
+.song,
+.parts li,
+.get li {
+  background: #0d0b09;
+}
+.tracks li:hover,
+.trackOn {
+  background: #14110d !important;
+}
+.panel {
+  background: linear-gradient(180deg, #100d0a, #0a0807);
+}
+.panel .tracks li {
+  background: #17130f;
+}
+.form > span {
+  background: #1a1612;
+}
+.form > .formHook {
+  background: var(--foil);
+  color: #140d02;
+}
+.disc {
+  background: var(--foil);
+}
+.ten li {
+  background: #14110d;
+  color: var(--bone);
+}
+.ten li:first-child {
+  background: var(--foil);
+  color: #140d02;
+}
+.wall h3 {
+  color: var(--red);
+  filter: brightness(1.45);
+  font-family: var(--font-title), serif;
+}
+.wall p {
+  color: var(--bone);
+  font-family: var(--font-title), serif;
+  font-weight: 700;
+  font-size: clamp(17px, 3.9vw, 27px);
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+.wall p span:nth-child(even) {
+  color: var(--y);
+}
+.get li {
+  grid-template-columns: 54px 1fr;
+}
+.get li img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* the letter opens like a page of the book: a red initial */
+.letterPage p:first-of-type::first-letter {
+  float: left;
+  margin: 6px 12px 0 0;
+  color: var(--red);
+  font: 400 74px/0.74 var(--font-black), serif;
+  filter: brightness(1.35);
+}
+
+/* the last call stands in the light again */
+.last {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  text-align: center;
+}
+.last .light {
+  opacity: 0.5;
+  object-position: 50% 30%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 30%, #000 70%, transparent);
+}
+.last .lockup {
+  width: min(56vw, 300px);
+}
+
+/* a sentence as a title (the letter, the Collector Box): the inscription face, never blackletter */
+.panel h3.plainTitle,
+.plainTitle {
+  color: var(--bone);
+  font-family: var(--font-title), Georgia, serif;
+  font-weight: 900;
+  font-size: clamp(24px, 6vw, 34px);
+  line-height: 1.14;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+}
+.last .big {
+  font-size: clamp(22px, 5.9vw, 52px);
 }

@@ -20,6 +20,7 @@ import p from "../premium.module.css";
 import art from "../art.json";
 import { SongPlayer, Tracks, type Track } from "../Tracks";
 import { VslFacade } from "../VslFacade";
+import { black, title } from "../fonts";
 
 // The MIDI DRUMS BIBLE sales page (the Cymatics "Launch Edition" page: the waiting-list body, the price
 // block, the box for the first 10, "Can I buy it later?"). One prebuilt page per currency, refreshed every
@@ -62,16 +63,11 @@ const PREVIEW_SCRIPT = `try{if(/[?&]preview=open(?:&|$)/.test(location.search))s
 const STYLE_TRACKS: Track[] = art.styles.map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `style-${x.slug}.mp3`, roll: `style-${x.slug}.svg` }));
 const BONUS_TRACKS = (key: "exodus" | "revelation"): Track[] =>
   art.bonus[key].map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `${x.slug}.mp3`, roll: `${x.slug}.svg` }));
-// Each book and bonus as a flat cover (no 3D boxes, owner 2026-12-13), its background a real roll of the pack.
-const COVERS: Record<string, { sub: string; roll: string; line?: string; hidden?: boolean }> = {
-  GENESIS: { sub: "BOOK I", roll: "full-song.svg", line: "The beats" },
-  ORACLE: { sub: "BOOK II", roll: "style-house.svg", line: "The right beat" },
-  MYSTERY: { sub: "BOOK III", roll: "part-breakdown.svg", line: "Opens at the end", hidden: true },
-  EXODUS: { sub: "BONUS #1", roll: "exodus-trap.svg", line: "210 beats" },
-  REVELATION: { sub: "BONUS #2", roll: "revelation-afrobeats.svg", line: "270 beats" },
-  "ORACLE ": { sub: "BONUS #3", roll: "style-uk-garage.svg", line: "The right beat" },
-  VAULT: { sub: "THE VAULT", roll: "style-jersey-club.svg", line: "28,800 beats" },
-};
+// The brand's pictures (owner 2026-12-15, Higgsfield renders, originals in docs/brand-kit/bible-2026-12-15): one family
+// of leather-bound boxes with the same gold-foil blackletter. Heights are for the 800px-wide file.
+const V3 = "/funnels/midi-drums-bible/v3";
+const BOXES = { bible: 1131, exodus: 1130, revelation: 1133, oracle: 1132, genesis: 1189, mystery: 1178 } as const;
+type BoxName = keyof typeof BOXES;
 const NOTIFY = "/free/bible/notify?utm_source=site&utm_medium=sales-page&utm_campaign=bible";
 
 export default async function MidiDrumsBible({ params }: { params: Promise<{ currency: string }> }) {
@@ -87,18 +83,42 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const gate = <BuyGate early={LAUNCH.early} open={LAUNCH.open} testNow={testNow()} cta={cta} notifyHref={NOTIFY} w={w.gate} />;
 
   return (
-    <main className={`${s.page} ${p.page} ${display.variable}`}>
+    <main className={`${s.page} ${p.page} ${display.variable} ${title.variable} ${black.variable}`}>
       <script dangerouslySetInnerHTML={{ __html: PREVIEW_SCRIPT }} />
       <Tracking value={price} currency={currency} product={funnel.product} />
       <Beacon funnel={funnel.slug} page="landing" />
       <script dangerouslySetInnerHTML={{ __html: CARRY_SCRIPT }} />
 
+      <header className={p.bar}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/funnels/drunk-swing-grooves/logo.webp" alt="GRIND STUDIO" width={180} height={21} />
+        <nav>
+          {w.nav.links.map(([label, to]) => (
+            <a key={to} href={to}>
+              {label}
+            </a>
+          ))}
+        </nav>
+        <a className={p.barBtn} href="#get">
+          {w.nav.cta}
+        </a>
+      </header>
+
       <section className={p.hero}>
+        <Light eager />
         <div className={s.narrow}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={s.logo} src="/funnels/drunk-swing-grooves/logo.webp" alt="GRIND STUDIO" width={180} height={21} />
-          <p className={p.wordmark}>MIDI DRUMS BIBLE</p>
-          <p className={b.pre}>{w.hero.pre}</p>
+          <img
+            className={p.lockup}
+            src={`${V3}/logo-600.webp`}
+            srcSet={`${V3}/logo-440.webp 440w, ${V3}/logo-600.webp 600w, ${V3}/logo-1000.webp 1000w`}
+            sizes="(max-width: 580px) 74vw, 430px"
+            alt="MIDI DRUMS BIBLE"
+            width={600}
+            height={438}
+            fetchPriority="high"
+          />
+          <p className={p.pre}>{w.hero.pre}</p>
           <h1 className={p.big}>
             <Rich text={w.hero.title} />
           </h1>
@@ -116,6 +136,23 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           </ul>
           {gate}
         </div>
+        <div className={p.family}>
+          {(["genesis", "exodus", "bible", "revelation", "oracle"] as BoxName[]).map((n) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              key={n}
+              className={n === "bible" ? p.famMain : undefined}
+              src={`${V3}/box-${n}-480.webp`}
+              srcSet={n === "bible" ? `${V3}/box-${n}-480.webp 480w, ${V3}/box-${n}-800.webp 800w` : `${V3}/box-${n}-160.webp 160w, ${V3}/box-${n}-480.webp 480w`}
+              sizes={n === "bible" ? "(max-width: 759px) 62vw, 320px" : "(max-width: 759px) 25vw, 240px"}
+              alt={n === "bible" ? "The MIDI DRUMS BIBLE" : n.toUpperCase()}
+              width={800}
+              height={BOXES[n]}
+              loading="lazy"
+              decoding="async"
+            />
+          ))}
+        </div>
       </section>
 
       <section className={p.block}>
@@ -131,7 +168,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${p.block} ${p.lazy}`}>
+      <section id="hear" className={`${p.block} ${p.lazy}`}>
         <div className={p.wide}>
           <h2 className={p.title}>
             <Rich text={w.hear.title} />
@@ -143,8 +180,8 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
       </section>
 
       <section className={`${p.block} ${p.lazy}`}>
-        <div className={`${s.narrow} ${b.letter}`}>
-          <h2 className={s.h2}>{w.letter.title}</h2>
+        <div className={`${s.narrow} ${b.letter} ${p.letterPage}`}>
+          <h2 className={`${s.h2} ${p.plainTitle}`}>{w.letter.title}</h2>
           {w.letter.body.map((x, i) => (
             <p key={i}>{x}</p>
           ))}
@@ -194,7 +231,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           <div className={p.books}>
             {w.inside.items.map(([name, text]) => (
               <div key={name}>
-                <Cover name={name} small />
+                <Box name={name.toLowerCase() as BoxName} />
                 <h3>{name}</h3>
                 <p>{text}</p>
               </div>
@@ -235,7 +272,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
               <p className={p.tenNote}>{w.box.ten}</p>
             </div>
             <div className={p.panelCopy}>
-              <h3>
+              <h3 className={p.plainTitle}>
                 <Rich text={w.box.title} />
               </h3>
               {w.box.body.map((x, i) => (
@@ -247,7 +284,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${p.block} ${p.lazy}`}>
+      <section id="bonuses" className={`${p.block} ${p.lazy}`}>
         <div className={p.wide}>
           <h2 className={p.title}>
             <Rich text={w.bonuses.title} />
@@ -256,7 +293,9 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           <div className={p.stack}>
             {w.bonuses.items.map(([n, name, text, , link], i) => (
               <div key={n} className={p.panel}>
-                <Cover name={i === 2 ? "ORACLE " : name} />
+                <div className={p.panelArt}>
+                  <Box name={name.toLowerCase() as BoxName} />
+                </div>
                 <div className={p.panelCopy}>
                   <span className={p.tag}>{n}</span>
                   <h3>{name}</h3>
@@ -281,9 +320,10 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${p.block} ${p.lazy}`}>
+      <section id="get" className={`${p.block} ${p.lazy}`}>
         <div className={p.mid}>
           <h2 className={p.title}>{w.offer.title}</h2>
+          <Box name="bible" big />
           <ul className={p.get}>
             {w.offer.items.map(([name, text]) => (
               <li key={name}>
@@ -291,7 +331,8 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={p.seal} src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="" width={72} height={72} loading="lazy" decoding="async" />
                 ) : (
-                  <Cover name={GET_COVER[name] ?? "GENESIS"} small />
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={`${V3}/box-${GET_BOX[name] ?? "bible"}-160.webp`} alt="" width={160} height={226} loading="lazy" decoding="async" />
                 )}
                 <span>
                   <b>{name}</b>
@@ -327,7 +368,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${p.block} ${p.lazy}`}>
+      <section id="faq" className={`${p.block} ${p.lazy}`}>
         <div className={s.narrow}>
           <h2 className={p.title}>{w.faq.title}</h2>
           <div className={s.faq}>
@@ -341,8 +382,11 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${p.block} ${p.lazy}`}>
+      <section className={`${p.block} ${p.lazy} ${p.last}`}>
+        <Light />
         <div className={s.narrow}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className={p.lockup} src={`${V3}/logo-440.webp`} alt="" width={440} height={321} loading="lazy" decoding="async" />
           <h2 className={p.big}>
             <Rich text={w.final.title} />
           </h2>
@@ -358,25 +402,41 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   );
 }
 
-// "Everything you get": the cover beside each line.
-const GET_COVER: Record<string, string> = { GENESIS: "GENESIS", ORACLE: "ORACLE", MYSTERY: "MYSTERY", "Over one million MIDI files": "VAULT", "3 launch bonuses": "EXODUS" };
+// "Everything you get": the box beside each line.
+const GET_BOX: Record<string, BoxName> = { GENESIS: "genesis", ORACLE: "oracle", MYSTERY: "mystery", "Over one million MIDI files": "bible", "3 launch bonuses": "exodus" };
 
-function Cover({ name, small }: { name: string; small?: boolean }) {
-  const c = COVERS[name] ?? COVERS.GENESIS;
-  const label = name.trim();
+function Box({ name, big }: { name: BoxName; big?: boolean }) {
   return (
-    <div className={small ? undefined : p.panelArt}>
-      <div className={`${p.art} ${c.hidden ? p.artHidden : ""}`} role="img" aria-label={`${label}, MIDI DRUMS BIBLE`}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/funnels/midi-drums-bible/v2/rolls/${c.roll}`} alt="" loading="lazy" decoding="async" width={400} height={140} />
-        <div className={p.artText}>
-          <small>{c.sub}</small>
-          <b>{label}</b>
-          <i />
-          {c.line && <em>{c.line}</em>}
-        </div>
-      </div>
-    </div>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={`${p.boxArt} ${big ? p.boxBig : ""}`}
+      src={`${V3}/box-${name}-480.webp`}
+      srcSet={`${V3}/box-${name}-480.webp 480w, ${V3}/box-${name}-800.webp 800w`}
+      sizes={big ? "(max-width: 560px) 70vw, 380px" : "(max-width: 560px) 80vw, 340px"}
+      alt={name === "bible" ? "The MIDI DRUMS BIBLE box" : `${name.toUpperCase()}, MIDI DRUMS BIBLE`}
+      width={800}
+      height={BOXES[name]}
+      loading="lazy"
+      decoding="async"
+    />
+  );
+}
+
+// The shaft of light behind the hero and the last call (decoration: empty alt).
+function Light({ eager }: { eager?: boolean }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      className={p.light}
+      src={`${V3}/hero-bg-800.webp`}
+      srcSet={`${V3}/hero-bg-800.webp 800w, ${V3}/hero-bg-1400.webp 1400w`}
+      sizes="100vw"
+      alt=""
+      width={800}
+      height={1072}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+    />
   );
 }
 

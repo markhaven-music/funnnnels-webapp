@@ -11,6 +11,8 @@ export const STYLES = [
 ] as const;
 
 export const LANDING = {
+  // The bar on top (Cymatics' launch pages): three jumps and the way to the price.
+  nav: { links: [["Hear it", "#hear"], ["Bonuses", "#bonuses"], ["FAQ", "#faq"]] as [string, string][], cta: "Get the Bible" },
   hero: {
     pre: "Comes out December 21",
     title: "Every beat you need.|==As a full song.",

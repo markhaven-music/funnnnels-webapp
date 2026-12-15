@@ -1,9 +1,9 @@
 /* The MIDI DRUMS BIBLE page's own pieces, on top of Drunk Swing Grooves' landing.module.css (the funnel
-   palette: one yellow #f5b800, black bands, white text, no bordered boxes). */
+   palette: one yellow var(--y, #f5b800), black bands, white text, no bordered boxes). */
 
 .pre {
   margin: 18px 0 10px;
-  color: #f5b800;
+  color: var(--y, #f5b800);
   font-weight: 700;
   font-size: 15px;
   letter-spacing: 0.04em;
@@ -38,8 +38,8 @@
   background: #141414;
 }
 .countCell b {
-  color: #f5b800 !important;
-  font: 800 34px/1 var(--font-display), system-ui, sans-serif;
+  color: var(--y, #f5b800) !important;
+  font: 800 34px/1 var(--font-black, var(--font-display)), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .countCell small {
@@ -53,8 +53,8 @@
   display: inline-block;
   padding: 20px 34px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #ffe14d, #f5b800);
-  box-shadow: 0 5px 0 #c99700, 0 0 34px rgba(245, 184, 0, 0.35);
+  background: linear-gradient(180deg, var(--y-gloss, #ffe14d), var(--y, #f5b800));
+  box-shadow: 0 5px 0 var(--y-deep, #c99700), 0 0 34px color-mix(in srgb, var(--y, #f5b800) 35%, transparent);
   color: #000;
   font: 800 20px/1 var(--font-display), system-ui, sans-serif;
   text-decoration: none;
@@ -63,7 +63,7 @@
 }
 .earlyBtn:active {
   transform: translateY(4px);
-  box-shadow: 0 1px 0 #c99700;
+  box-shadow: 0 1px 0 var(--y-deep, #c99700);
 }
 .gateNote {
   margin: 14px 0 0;
@@ -89,7 +89,7 @@
   padding: 0 24px;
   border: 0;
   border-radius: 4px;
-  background: #f5b800;
+  background: var(--y, #f5b800);
   color: #000;
   font: 800 17px/1 var(--font-display), system-ui, sans-serif;
   cursor: pointer;
@@ -143,7 +143,7 @@
 }
 .songHook {
   height: 120px;
-  background: #f5b800;
+  background: var(--y, #f5b800);
   color: #000;
 }
 .songBridge {
@@ -195,7 +195,7 @@
   background: #232323;
 }
 .hookSteps i.on {
-  background: #f5b800;
+  background: var(--y, #f5b800);
 }
 @media (max-width: 480px) {
   .hookRow {
@@ -225,7 +225,7 @@
   color: rgba(255, 255, 255, 0.88);
 }
 .parts b {
-  color: #f5b800 !important;
+  color: var(--y, #f5b800) !important;
 }
 @media (max-width: 520px) {
   .parts li {
@@ -245,7 +245,7 @@
 .books b {
   display: block;
   margin-bottom: 6px;
-  color: #f5b800 !important;
+  color: var(--y, #f5b800) !important;
   font: 800 34px/1 var(--font-display), system-ui, sans-serif;
   letter-spacing: 0.04em;
 }
@@ -290,7 +290,7 @@
   display: block;
 }
 .boxPrice {
-  color: #f5b800;
+  color: var(--y, #f5b800);
   font-weight: 700;
 }
 
@@ -333,7 +333,7 @@
   background: #1a1a1a;
 }
 .bonuses small {
-  color: #f5b800;
+  color: var(--y, #f5b800);
   font-size: 13px;
   font-weight: 700;
   text-transform: uppercase;
@@ -346,7 +346,7 @@
 .bonuses b a {
   color: inherit;
   text-decoration: underline;
-  text-decoration-color: #f5b800;
+  text-decoration-color: var(--y, #f5b800);
   text-underline-offset: 4px;
 }
 .bonuses span {
@@ -355,7 +355,7 @@
 }
 .bonuses em {
   margin-top: auto;
-  color: #f5b800;
+  color: var(--y, #f5b800);
   font-style: normal;
   font-weight: 700;
 }
