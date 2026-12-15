@@ -171,7 +171,7 @@ const SHELVES: Record<string, Shelf> = {
     // A Collector Box order also gets the way back to its shipping form (the thank-you page), in the receipt
     // email and the account: a buyer who closed the page before sending the address had no other way (2026-12-13).
     unlocked: (items) => [...bibleUnlocked(items), ...(bibleUnlocked(items).includes("pack") ? ["oracle"] : []), ...(items.includes("box") ? ["box-address"] : [])],
-    cover: () => "/funnels/midi-drums-bible/v3/box-glass-640.webp",
+    cover: () => "/funnels/midi-drums-bible/v3/box-glass-640.webp?v=2",
     download: (o, file) =>
       file === "oracle"
         ? `/${bible.slug}/oracle?order=${o.id}`

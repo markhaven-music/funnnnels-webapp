@@ -425,8 +425,8 @@ function Stage() {
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className={p.glass}
-        src={`${V3}/box-glass-640.webp`}
-        srcSet={`${V3}/box-glass-360.webp 360w, ${V3}/box-glass-640.webp 640w, ${V3}/box-glass-1000.webp 1000w`}
+        src={`${V3}/box-glass-640.webp?v=2`}
+        srcSet={`${V3}/box-glass-360.webp 360w, ${V3}/box-glass-640.webp?v=2 640w, ${V3}/box-glass-1000.webp 1000w`}
         sizes="(max-width: 759px) 80vw, 460px"
         alt="The MIDI DRUMS BIBLE"
         width={1000}
