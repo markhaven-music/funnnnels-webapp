@@ -23,8 +23,8 @@ import g from "./gift.module.css";
 
 // TOP HITS' thank-you page (../../top-hits-midi-bundle/thank-you) for the MIDI DRUMS BIBLE, as Drunk Swing
 // Grooves' is. A Collector Box order also gets the shipping form, and support@ hears about it (lib/bibleBox.ts).
-// Every buyer gets a gift card for the shop (owner 2026-12-15, "€25 sullo shop"; lib/gift.ts): its code is shown
-// here, in the receipt email and in the account.
+// A launch-week buyer gets a gift card for the shop, bonus #4 (owner 2026-12-15, "€25 sullo shop", "la gift card è
+// un bonus"; lib/gift.ts): its code is shown here, in the receipt email and in the account.
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
@@ -128,7 +128,7 @@ export default async function ThankYou({
         {gift && (
           <div className={g.gift}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className={g.pic} src={`/funnels/midi-drums-bible/v3/gift-${giftCurrency}.webp`} alt="" width={480} height={310} loading="lazy" decoding="async" />
+            <img className={g.pic} src={`/funnels/midi-drums-bible/v3/gift-${giftCurrency}-480.webp`} alt="" width={480} height={361} loading="lazy" decoding="async" />
             <h2 className={g.title}>
               Your {SIGN[giftCurrency]}
               {gift.worth} gift card

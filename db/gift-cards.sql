@@ -1,4 +1,4 @@
--- Gift cards (owner 2026-12-15, "€25 sullo shop"): every buyer of the MIDI DRUMS BIBLE gets a card worth 25
+-- Gift cards (owner 2026-12-15, "€25 sullo shop", "la gift card è un bonus"): a launch-week buyer of the MIDI DRUMS BIBLE gets a card worth 25
 -- to spend in the shop (lib/gift.ts). NOT APPLIED YET: apply to Supabase wsynmzewejgzugljqpky as migration
 -- "gift_cards" BEFORE the code that reads it is deployed (without it no card is issued and a code typed in
 -- the cart answers "We couldn't check your gift card"; orders without a code are not touched either way).

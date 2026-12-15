@@ -1,4 +1,5 @@
 import { randomInt } from "node:crypto";
+import { LAUNCH, launchNow } from "@/app/free/bible/launch";
 import { BIBLE_FUNNEL } from "@/lib/bibleCounts";
 import { GIFT_ALPHABET, GIFT_CENTS, GIFT_WORDS, cleanGiftCode } from "@/lib/giftMath";
 import type { Order } from "@/lib/orders";
@@ -6,8 +7,9 @@ import { PayPalError, isPayPalOrderId, paypal, paypalConfigured, type PayPalOrde
 import { stripe, stripeConfigured } from "@/lib/stripe";
 import { supabase } from "@/lib/supabase";
 
-// Gift cards (owner 2026-12-15, "€25 sullo shop"): every buyer of the MIDI DRUMS BIBLE gets a card worth 25 in
-// their currency to spend in the shop (db/gift-cards.sql: gift_cards, gift_uses, gift_use()).
+// Gift cards (owner 2026-12-15, "€25 sullo shop", then "la gift card è un bonus"): launch bonus #4 of the MIDI
+// DRUMS BIBLE. Whoever buys the pack in its launch week gets a card worth 25 in their currency to spend in the
+// shop (db/gift-cards.sql: gift_cards, gift_uses, gift_use()). After the launch week no new card is made.
 //
 // A card is issued when its order is recorded (lib/sales.ts) and again, to the same card, when its thank-you
 // page opens. The buyer types the code in the cart (app/shop/CartView.tsx):
@@ -43,14 +45,22 @@ function newCode(): string {
 
 // ─── issuing ───────────────────────────────────────────────────────
 
+// A card is made only while the launch week runs (LAUNCH.close, Dec 28 05:00 UTC), plus one hour for an order
+// paid in the last minutes and recorded a little later (orders are recorded on payment and by a sweep each
+// minute). After that an order keeps the card it has and gets no new one.
+const ISSUE_GRACE_MS = 60 * 60_000;
+const issuing = () => launchNow() < Date.parse(LAUNCH.close) + ISSUE_GRACE_MS;
+
 /**
- * The card a MIDI DRUMS BIBLE order earns: made the first time, the same one every time after (source_order is
- * unique). Only for the pack's own paid order (not an upsell), with an email. Null for every other order.
+ * The card a MIDI DRUMS BIBLE order earns as its launch bonus: made the first time, the same one every time
+ * after (source_order is unique). Only for the pack's own paid order (not an upsell), with an email, bought in
+ * the launch week. Null for every other order.
  */
 export async function issueGift(order: Pick<Order, "id" | "status" | "email" | "offer" | "parent">, funnel: string): Promise<GiftCard | null> {
   if (funnel !== BIBLE_FUNNEL || order.offer || order.parent || order.status !== "succeeded") return null;
   const email = order.email?.trim().toLowerCase();
   if (!email) return null;
+  if (!issuing()) return giftOf(order.id);
   const db = supabase();
   for (let tries = 0; ; tries++) {
     const { error } = await db

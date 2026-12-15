@@ -16,7 +16,7 @@ import s from "./shop.module.css";
 /** A product as the cart page needs it, at the page's currency. */
 export type CartLine = { slug: string; name: string; price: number; image: string | null };
 
-// A gift card (lib/gift.ts; every MIDI DRUMS BIBLE buyer has one): its code is typed under the total or comes
+// A gift card (lib/gift.ts; a launch-week buyer of the MIDI DRUMS BIBLE has one): its code is typed under the total or comes
 // with the link (/shop/cart?gift=CODE), and stays in this browser until it is used up, so a reload or a trip
 // back to the shop keeps it. What it is worth is always asked to the server; the checkout's server works out
 // what it takes off again before any payment (/api/checkout/shop/*).

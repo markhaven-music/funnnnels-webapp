@@ -12,7 +12,7 @@ import { SHOP_SLUG, priceCart } from "@/lib/shop";
 
 export const runtime = "nodejs";
 
-// The gift card in the shop's cart (lib/gift.ts; every MIDI DRUMS BIBLE buyer has one).
+// The gift card in the shop's cart (lib/gift.ts; a launch-week buyer of the MIDI DRUMS BIBLE has one).
 //
 //   GET ?code=BIBLE-XXXX-XXXX → { balance } in cents, or { error } in plain words. Nothing about who owns the
 //   card ever leaves the server.
