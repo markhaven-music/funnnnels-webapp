@@ -49,21 +49,65 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
+/* The early-access button is the page's juicy key too (owner 2026-12-15: "juicy e dopamine inducing"): hot gold,
+   a thick lip, a glow that pulses, a light that sweeps across, and it sinks when pressed. */
 .earlyBtn {
+  position: relative;
   display: inline-block;
-  padding: 20px 34px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, var(--y-gloss, #ffe14d), var(--y, #f5b800));
-  box-shadow: 0 5px 0 var(--y-deep, #c99700), 0 0 34px color-mix(in srgb, var(--y, #f5b800) 35%, transparent);
-  color: #000;
-  font: 800 20px/1 var(--font-display), system-ui, sans-serif;
+  overflow: hidden;
+  padding: 24px 38px;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #fff7c9 0%, #ffd042 46%, #f09d00 100%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.85),
+    inset 0 -5px 0 rgb(160 80 0 / 0.35),
+    0 8px 0 #8a4b00,
+    0 11px 0 #3d2100,
+    0 24px 56px -8px rgb(255 184 40 / 0.7),
+    0 0 64px -6px rgb(255 184 40 / 0.7);
+  color: #1c0f00;
+  font: 800 clamp(20px, 5.6vw, 24px) / 1 var(--font-display), system-ui, sans-serif;
   text-decoration: none;
   text-transform: uppercase;
   letter-spacing: 0.02em;
+  animation: earlyBreathe 2.2s ease-in-out infinite;
+  transition: translate 90ms ease-out, box-shadow 90ms ease-out, filter 160ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.earlyBtn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 45%;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.75), transparent);
+  transform: translateX(-130%) skewX(-12deg);
+  animation: earlySweep 2.6s ease-in-out infinite;
+  pointer-events: none;
+}
+.earlyBtn:hover {
+  filter: brightness(1.08) saturate(1.15);
 }
 .earlyBtn:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 var(--y-deep, #c99700);
+  translate: 0 8px;
+  animation-play-state: paused;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.6),
+    0 1px 0 #8a4b00,
+    0 3px 0 #3d2100,
+    0 10px 24px -10px rgb(255 184 40 / 0.7);
+}
+@keyframes earlyBreathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.035; }
+}
+@keyframes earlySweep {
+  0%, 45% { transform: translateX(-130%) skewX(-12deg); }
+  80%, 100% { transform: translateX(280%) skewX(-12deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .earlyBtn, .earlyBtn::before { animation: none; }
 }
 .gateNote {
   margin: 14px 0 0;

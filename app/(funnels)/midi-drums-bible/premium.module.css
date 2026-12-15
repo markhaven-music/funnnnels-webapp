@@ -625,13 +625,13 @@ button:active .disc {
 .parts li,
 .panel,
 .stack,
-.books {
+.trio {
   grid-template-columns: minmax(0, 1fr);
 }
 .trackBtn > *,
 .parts li > *,
 .panel > *,
-.books > * {
+.trio > * {
   min-width: 0;
 }
 .trackBtn {
@@ -664,27 +664,27 @@ button:active .disc {
 }
 
 /* the three books: three covers side by side on a computer, each with its words under it */
-.books {
+.trio {
   display: grid;
   gap: 40px;
 }
-.books h3 {
+.trio h3 {
   margin: 22px 0 8px;
   color: #fff;
   font: 800 24px/1.15 var(--font-display), system-ui, sans-serif;
 }
-.books p {
+.trio p {
   margin: 0;
   color: rgb(255 255 255 / 0.65);
   font-size: 17px;
   line-height: 1.55;
 }
 @media (min-width: 860px) {
-  .books {
+  .trio {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 28px;
   }
-  .books .artText b {
+  .trio .artText b {
     font-size: 30px;
   }
 }
@@ -896,48 +896,6 @@ main.page b {
   margin: 0 auto 26px;
   filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.7));
 }
-.family {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: center;
-  max-width: 1180px;
-  margin: 64px auto 0;
-  padding: 0 14px;
-}
-.family img {
-  display: block;
-  width: 25%;
-  height: auto;
-  filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.75));
-}
-.family .famMain {
-  order: -1;
-  width: 62%;
-  margin: 0 19% 18px;
-  filter: drop-shadow(0 30px 44px rgb(0 0 0 / 0.8)) drop-shadow(0 0 60px rgb(217 181 108 / 0.16));
-}
-@media (min-width: 760px) {
-  .family {
-    flex-wrap: nowrap;
-  }
-  .family img {
-    width: 19%;
-    margin: 0 -1.2%;
-  }
-  .family img:nth-child(2),
-  .family img:nth-child(4) {
-    width: 21.5%;
-    z-index: 1;
-  }
-  .family .famMain {
-    order: 0;
-    width: 27%;
-    margin: 0 -1.6%;
-    z-index: 2;
-  }
-}
-
 /* ─── a real box (the bonuses, the three books, the offer) ─── */
 .boxArt {
   display: block;
@@ -953,17 +911,17 @@ main.page b {
   margin: 0 auto 46px;
   filter: drop-shadow(0 30px 44px rgb(0 0 0 / 0.8)) drop-shadow(0 0 70px rgb(217 181 108 / 0.14));
 }
-.books > div {
+.trio > div {
   text-align: center;
 }
-.books .boxArt {
+.trio .boxArt {
   max-width: 270px;
 }
 
 /* names and numbers in blackletter */
 .numbers b,
 .price b,
-.books h3,
+.trio h3,
 .panel h3,
 .ten li {
   font-family: var(--font-black), var(--font-title), serif;
@@ -985,7 +943,7 @@ main.page b {
 .price b {
   font-size: clamp(72px, 19vw, 124px);
 }
-.books h3 {
+.trio h3 {
   margin-top: 26px;
   font-size: 38px;
   color: var(--y);
@@ -1107,4 +1065,352 @@ main.page b {
 }
 .last .big {
   font-size: clamp(22px, 5.9vw, 52px);
+}
+
+/* ════════════════════════════════════════════════════════════════════════════════════════════════════════
+   SECOND PASS (owner 2026-12-15 on the first Preview): the main box in glass, bigger than everything; a box
+   for every style folder ("un sacco di boxes... wow quanto valore"); every bonus pictured; sections "più belle
+   e WOW"; a button "juicy e dopamine inducing".
+   ════════════════════════════════════════════════════════════════════════════════════════════════════════ */
+
+/* ─── the stage: the glass BIBLE in a pool of light, the leather boxes at its feet ─── */
+.stage {
+  position: relative;
+  isolation: isolate;
+  max-width: 1100px;
+  margin: 76px auto 0;
+  padding: 0 12px;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: -4%;
+  width: min(130vw, 980px);
+  aspect-ratio: 1;
+  translate: -50% 0;
+  background: radial-gradient(closest-side, rgb(255 186 64 / 0.3), rgb(214 140 40 / 0.1) 46%, transparent 72%);
+  pointer-events: none;
+}
+.glass {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: min(80vw, 460px);
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 44px 50px rgb(0 0 0 / 0.8)) drop-shadow(0 0 80px rgb(255 178 56 / 0.3));
+  animation: float 6s ease-in-out infinite;
+}
+.family {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin: -11% auto 0;
+}
+.family img {
+  display: block;
+  width: 23.5%;
+  height: auto;
+  margin: 0 -1.8%;
+  filter: drop-shadow(0 18px 20px rgb(0 0 0 / 0.8));
+}
+.family img:nth-child(1),
+.family img:nth-child(5) {
+  width: 21%;
+}
+.family img:nth-child(3) {
+  z-index: 1;
+  width: 25.5%;
+}
+@media (min-width: 760px) {
+  .family {
+    max-width: 880px;
+    margin-top: -90px;
+  }
+}
+@keyframes float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -12px; }
+}
+
+/* ─── section titles: the gem between two drawn lines ─── */
+.title::before {
+  width: 236px;
+  height: 46px;
+  margin-bottom: 24px;
+  background:
+    url("/funnels/midi-drums-bible/v3/sigil.svg") center / 46px 46px no-repeat,
+    linear-gradient(90deg, transparent, var(--y)) left center / 82px 1px no-repeat,
+    linear-gradient(270deg, transparent, var(--y)) right center / 82px 1px no-repeat;
+}
+@media (min-width: 900px) {
+  .title {
+    font-size: 52px;
+  }
+}
+
+/* ─── every other section stands in a soft gold light; the bonuses in a red one ─── */
+main.page > section:nth-of-type(even) {
+  background: radial-gradient(1100px 560px at 50% 0, rgb(217 181 108 / 0.09), transparent 70%);
+}
+main.page > section.bonusBand {
+  background: radial-gradient(1100px 620px at 50% 0, rgb(180 20 31 / 0.24), transparent 70%);
+}
+main.page > section.offerBand {
+  background: radial-gradient(1200px 900px at 50% 12%, rgb(255 186 64 / 0.13), transparent 70%);
+}
+
+/* ─── the numbers: three slabs of foil ─── */
+.numbers b {
+  background: var(--foil);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 8px 26px rgb(217 181 108 / 0.28));
+}
+.numbers span {
+  color: var(--bone);
+  font-family: var(--font-title), serif;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+}
+
+/* ─── 48 boxes on the shelves, one for each style folder ─── */
+.wall {
+  margin: 0 0 70px;
+}
+.wall h3 {
+  margin-bottom: 30px;
+  font-size: 14px;
+}
+.shelf {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 26px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelf li {
+  width: calc((100% - 20px) / 3);
+  text-align: center;
+}
+.shelf img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 12px 12px rgb(0 0 0 / 0.75));
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+.shelf li:hover img {
+  transform: translateY(-8px) scale(1.04);
+  filter: drop-shadow(0 20px 18px rgb(0 0 0 / 0.8)) brightness(1.12);
+}
+.shelf span {
+  display: block;
+  margin-top: 10px;
+  color: var(--muted);
+  font: 700 11px/1.3 var(--font-title), serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+@media (min-width: 760px) {
+  .shelf {
+    gap: 44px 24px;
+  }
+  .shelf li {
+    width: calc((100% - 120px) / 6);
+  }
+  .shelf span {
+    font-size: 12px;
+  }
+}
+
+/* ─── "Everything you get": every box of the pack in one pile ─── */
+.pile {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 4px;
+  max-width: 1000px;
+  margin: 34px auto 64px;
+  padding: 0 12px;
+}
+.pile img {
+  display: block;
+  width: calc((100% - 28px) / 8);
+  height: auto;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.7));
+}
+@media (min-width: 760px) {
+  .pile {
+    gap: 14px 8px;
+  }
+  .pile img {
+    width: calc((100% - 88px) / 12);
+  }
+}
+.get li {
+  grid-template-columns: 78px 1fr;
+}
+.thumbs {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.get .thumbs img {
+  width: 56px;
+  filter: drop-shadow(0 6px 6px rgb(0 0 0 / 0.6));
+}
+.get .thumbs img:not(:only-child) {
+  width: 42px;
+}
+.get .thumbs img + img {
+  margin-left: -24px;
+}
+
+/* ─── the three inside, each in its own light ─── */
+.trio .boxArt {
+  max-width: 300px;
+  filter: drop-shadow(0 26px 30px rgb(0 0 0 / 0.75)) drop-shadow(0 0 60px rgb(217 181 108 / 0.2));
+}
+
+/* ─── bonus panels: a light the colour of the box behind it, the number as a red plate ─── */
+.stack {
+  gap: 22px;
+}
+.stack .panel {
+  position: relative;
+  overflow: hidden;
+  --halo: rgb(180 20 31 / 0.42);
+}
+.stack .panel:nth-child(2) {
+  --halo: rgb(239 230 211 / 0.2);
+}
+.stack .panel:nth-child(3) {
+  --halo: rgb(217 181 108 / 0.28);
+}
+.stack .panel::before {
+  content: "";
+  position: absolute;
+  left: -14%;
+  top: -10%;
+  width: min(120%, 720px);
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, var(--halo), transparent 72%);
+  pointer-events: none;
+}
+.stack .panel > * {
+  position: relative;
+}
+.stack .boxArt {
+  max-width: 400px;
+}
+.tag {
+  padding: 8px 12px 7px;
+  border-radius: 3px;
+  background: var(--red);
+  color: #fff;
+  filter: none;
+  letter-spacing: 0.22em;
+}
+
+/* ─── boxes and rows rise into place as they come on screen (where the browser can) ─── */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .boxArt,
+    .shelf li,
+    .numbers li,
+    .get li,
+    .pile img {
+      animation: rise linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 70%;
+    }
+  }
+}
+@keyframes rise {
+  from { opacity: 0.1; translate: 0 36px; scale: 0.94; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .glass { animation: none; }
+}
+
+/* ─── THE BUTTON: hot gold key, thick lip, a ring that pings, a light that sweeps, the arrow in its own disc ─── */
+main.page a[data-cta] {
+  --brass-hi: #fff7c9;
+  --brass: #ffd042;
+  --brass-deep: #f09d00;
+  --lip: #8a4b00;
+  --glow: rgb(255 184 40 / 0.72);
+  --ink: #1c0f00;
+  min-height: 94px;
+  border-radius: 18px;
+  font-family: var(--font-display), system-ui, sans-serif;
+  font-size: clamp(1.25rem, 5.5vw, 1.75rem);
+  letter-spacing: 0.005em;
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.85),
+    inset 0 -5px 0 rgb(160 80 0 / 0.35),
+    0 9px 0 var(--lip),
+    0 12px 0 #3d2100,
+    0 28px 60px -8px var(--glow),
+    0 0 72px -6px var(--glow);
+  animation: keyBreathe 2.2s ease-in-out infinite;
+}
+main.page a[data-cta]::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+  z-index: -1;
+  border: 2px solid rgb(255 208 66 / 0.95);
+  border-radius: 23px;
+  opacity: 0;
+  animation: ping 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+  pointer-events: none;
+}
+main.page a[data-cta] > span:first-child::before {
+  animation-duration: 2.5s;
+}
+main.page a[data-cta] svg {
+  width: 40px;
+  height: 40px;
+  padding: 8px;
+  border-radius: 50%;
+  background: #1c0f00;
+  color: #ffd042;
+}
+main.page a[data-cta]:hover {
+  filter: brightness(1.08) saturate(1.15);
+}
+.barBtn {
+  border-radius: 9px;
+  background: linear-gradient(180deg, #fff7c9 0%, #ffd042 46%, #f09d00 100%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.8), 0 3px 0 #8a4b00, 0 10px 24px -6px rgb(255 184 40 / 0.65);
+  color: #1c0f00;
+  font: 800 13px/1 var(--font-display), system-ui, sans-serif;
+  letter-spacing: 0.06em;
+}
+.barBtn:active {
+  translate: 0 3px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), 0 0 0 #8a4b00;
+}
+@keyframes keyBreathe {
+  0%, 100% { scale: 1; }
+  50% { scale: 1.035; }
+}
+@keyframes ping {
+  0% { opacity: 0.95; scale: 1; }
+  70%, 100% { opacity: 0; scale: 1.07 1.32; }
+}
+@media (prefers-reduced-motion: reduce) {
+  main.page a[data-cta],
+  main.page a[data-cta]::before {
+    animation: none;
+  }
 }

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { Fragment } from "react";
 import { notFound } from "next/navigation";
 import { getFunnel, resolveFunnel } from "@/lib/funnels";
 import { CURRENCIES, type Currency, priceIn } from "@/lib/geo";
@@ -66,7 +65,7 @@ const BONUS_TRACKS = (key: "exodus" | "revelation"): Track[] =>
 // The brand's pictures (owner 2026-12-15, Higgsfield renders, originals in docs/brand-kit/bible-2026-12-15): one family
 // of leather-bound boxes with the same gold-foil blackletter. Heights are for the 800px-wide file.
 const V3 = "/funnels/midi-drums-bible/v3";
-const BOXES = { bible: 1131, exodus: 1130, revelation: 1133, oracle: 1132, genesis: 1189, mystery: 1178 } as const;
+const BOXES = { bible: 1131, exodus: 1130, revelation: 1133, oracle: 1132, genesis: 1189, mystery: 1175, glass: 1292 } as const; // glass: for its 1000px file
 type BoxName = keyof typeof BOXES;
 const NOTIFY = "/free/bible/notify?utm_source=site&utm_medium=sales-page&utm_campaign=bible";
 
@@ -136,23 +135,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           </ul>
           {gate}
         </div>
-        <div className={p.family}>
-          {(["genesis", "exodus", "bible", "revelation", "oracle"] as BoxName[]).map((n) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              key={n}
-              className={n === "bible" ? p.famMain : undefined}
-              src={`${V3}/box-${n}-480.webp`}
-              srcSet={n === "bible" ? `${V3}/box-${n}-480.webp 480w, ${V3}/box-${n}-800.webp 800w` : `${V3}/box-${n}-160.webp 160w, ${V3}/box-${n}-480.webp 480w`}
-              sizes={n === "bible" ? "(max-width: 759px) 62vw, 320px" : "(max-width: 759px) 25vw, 240px"}
-              alt={n === "bible" ? "The MIDI DRUMS BIBLE" : n.toUpperCase()}
-              width={800}
-              height={BOXES[n]}
-              loading="lazy"
-              decoding="async"
-            />
-          ))}
-        </div>
+        <Stage />
       </section>
 
       <section className={p.block}>
@@ -228,7 +211,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
       <section className={`${p.block} ${p.lazy}`}>
         <div className={p.wide}>
           <h2 className={p.title}>{w.inside.title}</h2>
-          <div className={p.books}>
+          <div className={p.trio}>
             {w.inside.items.map(([name, text]) => (
               <div key={name}>
                 <Box name={name.toLowerCase() as BoxName} />
@@ -241,20 +224,20 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
       </section>
 
       <section className={`${p.block} ${p.lazy}`}>
-        <div className={p.mid}>
+        <div className={p.wide}>
           <h2 className={p.title}>{w.styles.title}</h2>
           <p className={p.lede}>{w.styles.sub}</p>
           {STYLES.map(([family, list]) => (
             <div key={family} className={p.wall}>
               <h3>{family}</h3>
-              <p>
-                {list.map((x, i) => (
-                  <Fragment key={x}>
-                    {i > 0 && " "}
+              <ul className={p.shelf}>
+                {list.map((x) => (
+                  <li key={x}>
+                    <StyleBox name={x} />
                     <span>{x}</span>
-                  </Fragment>
+                  </li>
                 ))}
-              </p>
+              </ul>
             </div>
           ))}
         </div>
@@ -284,7 +267,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section id="bonuses" className={`${p.block} ${p.lazy}`}>
+      <section id="bonuses" className={`${p.block} ${p.lazy} ${p.bonusBand}`}>
         <div className={p.wide}>
           <h2 className={p.title}>
             <Rich text={w.bonuses.title} />
@@ -320,10 +303,18 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section id="get" className={`${p.block} ${p.lazy}`}>
+      <section id="get" className={`${p.block} ${p.lazy} ${p.offerBand}`}>
         <div className={p.mid}>
           <h2 className={p.title}>{w.offer.title}</h2>
-          <Box name="bible" big />
+        </div>
+        <Stage />
+        <div className={p.pile} aria-hidden>
+          {STYLES.flatMap(([, list]) => list).map((x) => (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img key={x} src={`${V3}/styles/${slug(x)}-180.webp`} alt="" width={180} height={242} loading="lazy" decoding="async" />
+          ))}
+        </div>
+        <div className={p.mid}>
           <ul className={p.get}>
             {w.offer.items.map(([name, text]) => (
               <li key={name}>
@@ -331,8 +322,12 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
                   // eslint-disable-next-line @next/next/no-img-element
                   <img className={p.seal} src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="" width={72} height={72} loading="lazy" decoding="async" />
                 ) : (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={`${V3}/box-${GET_BOX[name] ?? "bible"}-160.webp`} alt="" width={160} height={226} loading="lazy" decoding="async" />
+                  <span className={p.thumbs}>
+                    {(GET_BOX[name] ?? ["glass"]).map((n) => (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img key={n} src={`${V3}/box-${n}-160.webp`} alt="" width={160} height={226} loading="lazy" decoding="async" />
+                    ))}
+                  </span>
                 )}
                 <span>
                   <b>{name}</b>
@@ -403,7 +398,45 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
 }
 
 // "Everything you get": the box beside each line.
-const GET_BOX: Record<string, BoxName> = { GENESIS: "genesis", ORACLE: "oracle", MYSTERY: "mystery", "Over one million MIDI files": "bible", "3 launch bonuses": "exodus" };
+// A launch bonus never goes without its picture (owner 2026-12-15): the bonuses' line shows all three boxes.
+const GET_BOX: Record<string, BoxName[]> = { GENESIS: ["genesis"], ORACLE: ["oracle"], MYSTERY: ["mystery"], "Over one million MIDI files": ["glass"], "3 launch bonuses": ["exodus", "revelation", "oracle"] };
+
+const slug = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+// The main box is glass and stands alone, bigger than everything (owner 2026-12-15: "si distingua ancora di più",
+// "effetto trasparente vetro come cymatics"); the leather boxes line up at its feet.
+function Stage() {
+  return (
+    <div className={p.stage}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        className={p.glass}
+        src={`${V3}/box-glass-640.webp`}
+        srcSet={`${V3}/box-glass-360.webp 360w, ${V3}/box-glass-640.webp 640w, ${V3}/box-glass-1000.webp 1000w`}
+        sizes="(max-width: 759px) 80vw, 460px"
+        alt="The MIDI DRUMS BIBLE"
+        width={1000}
+        height={BOXES.glass}
+        loading="lazy"
+        decoding="async"
+      />
+      <div className={p.family}>
+        {(["genesis", "exodus", "mystery", "revelation", "oracle"] as BoxName[]).map((n) => (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img key={n} src={`${V3}/box-${n}-480.webp`} srcSet={`${V3}/box-${n}-160.webp 160w, ${V3}/box-${n}-480.webp 480w`} sizes="(max-width: 759px) 24vw, 210px" alt={n.toUpperCase()} width={800} height={BOXES[n]} loading="lazy" decoding="async" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// One box per style folder of the pack (owner 2026-12-15: "box per sottocartelle così l'utente vede un sacco di boxes").
+function StyleBox({ name }: { name: string }) {
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={`${V3}/styles/${slug(name)}-180.webp`} srcSet={`${V3}/styles/${slug(name)}-180.webp 180w, ${V3}/styles/${slug(name)}-360.webp 360w`} sizes="(max-width: 759px) 30vw, 170px" alt={`${name}, 40 full songs`} width={360} height={484} loading="lazy" decoding="async" />
+  );
+}
 
 function Box({ name, big }: { name: BoxName; big?: boolean }) {
   return (

@@ -82,7 +82,8 @@ export const LANDING = {
     ],
   },
   inside: {
-    title: "Three books in one bible.",
+    // never "books" (owner 2026-12-15: "dont say books la gente è scema e si confonde")
+    title: "Inside the MIDI DRUMS BIBLE.",
     items: [
       ["GENESIS", "The beats. 48 styles, and every beat is a full song, part by part, in MIDI. Over one million MIDI files in total."],
       ["ORACLE", "You tell it the speed and the feeling of your song, and it gives you the beats that fit. No more scrolling for an hour."],
