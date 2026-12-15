@@ -100,22 +100,6 @@ export const LANDING = {
     cta: "Get all 48 styles",
     close: "Close",
   },
-  box: {
-    title: "The Collector Box.|==Only 10 exist.",
-    body: [
-      "A printed box with a USB stick inside, shipped to your door in early January.",
-      "On the stick you get the whole pack, plus secret hooks and secret MIDI drums that are not in the download.",
-      "Only the first 10 buyers can get one. When they are gone I don't make more.",
-    ],
-    price: "Add it on the order page for {price}.",
-    gone: "The 10 Collector Boxes are gone.",
-    ten: "10 boxes. No more.",
-    // it is sold apart, on the order page (owner 2026-12-15: "collector box è a parte dovrebbe essere un order bump")
-    tag: "Optional add-on",
-  },
-  // Cymatics' numbered bonus stack (owner 2026-12-08), since 2026-12-11 the bonuses the launch emails name: two packs of
-  // beats that are in no other pack, and ORACLE. No value: none of them has a price of its own. Launch week only, like the box.
-  // [number, name, text, value, link]
   // owner 2026-12-15: "la gift card è un bonus", "spiega meglio cosa sono i bonus nn si capisce": each bonus says what
   // it is in plain words under its name. {gift} = 25 in the visitor's currency.
   // [number, name, what it is, text, link]
@@ -159,10 +143,9 @@ export const LANDING = {
     items: [
       ["When does it come out?", "December 21, 2026. The early-access list gets in at 11 AM New York (5 PM in Italy). Everyone else at 12 PM New York."],
       ["How do I get in first?", "Join the early-access list. At 11 AM New York you get a text and an email with the link, and on this page you type the email you joined with."],
-      ["Can I buy it later?", "The pack stays. The 4 bonuses end with the launch week, on December 27 at midnight New York. The Collector Box ends then too, or sooner if the 10 are gone."],
+      ["Can I buy it later?", "The pack stays. The 4 bonuses end with the launch week, on December 27 at midnight New York."],
       ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
       ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
-      ["What is in the Collector Box?", "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. We ship it in early January to the address you give us after you pay."],
       ["How do I get the files?", "Right after you pay: a download button on the next page and a link by email."],
     ],
   },

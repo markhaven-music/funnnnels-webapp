@@ -83,10 +83,11 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={s.productImg}
-            src={`${IMG_OWN}/box.svg`}
+            src={`${IMG_OWN}/v3/box-glass-640.webp`}
             alt="The MIDI DRUMS BIBLE"
-            width={400}
-            height={400}
+            width={640}
+            height={826}
+            style={{ display: "block", width: "min(58vw, 290px)", height: "auto", margin: "0 auto" }}
             fetchPriority="high"
           />
           <p className={s.dl}>{w.dl}</p>

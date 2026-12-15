@@ -76,7 +76,6 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   if (!CURRENCIES.includes(currency)) notFound();
   const f = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   const price = priceIn(f.price, currency);
-  const boxPrice = priceIn(funnel.bumps[0].price, currency);
   const gift = money(25, currency); // bonus #4, the gift card (owner 2026-12-15: "€25 sullo shop")
   // In dollars: "or pay monthly with Affirm" (Affirm and Klarna are tabs at checkout, USD only, funnel.ts payLater).
   const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
@@ -234,33 +233,8 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section className={`${p.block} ${p.lazy}`}>
-        <div className={p.wide}>
-          <div className={p.panel}>
-            <div className={p.panelArt}>
-              {/* an actual box, the stick beside it (owner 2026-12-15: "dovrebbe essere an actual box non l'usb"); the
-                  ten numbered tiles looked like buttons ("sembrano dover essere cliccabili") and are gone. Renders. */}
-              <div className={p.collector}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className={p.collectorCase} src={`${V3}/collector-360.webp`} srcSet={`${V3}/collector-360.webp 360w, ${V3}/collector-640.webp 640w`} sizes="(max-width: 759px) 52vw, 280px" alt="The Collector Box" width={640} height={1017} loading="lazy" decoding="async" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className={p.collectorUsb} src={`${V3}/usb-240.webp`} alt="The USB stick inside it" width={480} height={1350} loading="lazy" decoding="async" />
-              </div>
-              <p className={p.tenNote}>{w.box.ten}</p>
-            </div>
-            <div className={p.panelCopy}>
-              <span className={p.tag}>{w.box.tag}</span>
-              <h3 className={p.plainTitle}>
-                <Rich text={w.box.title} />
-              </h3>
-              {w.box.body.map((x, i) => (
-                <p key={i}>{x}</p>
-              ))}
-              <p className={b.boxPrice}>{fill(w.box.price, { price: money(boxPrice, currency) })}</p>
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* The Collector Box is not on this page: it is sold on the order page only, as its add-on (owner 2026-12-15:
+          "the collector box is only on the order bump page"). */}
 
       <section id="bonuses" className={`${p.block} ${p.lazy} ${p.bonusBand}`}>
         <div className={p.wide}>

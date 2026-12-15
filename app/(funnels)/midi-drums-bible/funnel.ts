@@ -41,7 +41,8 @@ export const funnel = {
       name: "Collector Box (USB, shipped)",
       headline: "YES! Ship me the Collector Box!",
       price: { eur: 57, usd: 57 },
-      image: "/funnels/midi-drums-bible/box.svg",
+      // the case as a render (owner 2026-12-15: "dovrebbe essere an actual box"); the box is sold here only, not on the sales page
+      image: "/funnels/midi-drums-bible/v3/collector-360.webp",
       pitch: "A printed box with a USB stick: the whole pack, plus secret hooks and secret MIDI drums that are only on the stick. Ships in early January. Only 10 exist.",
     },
     // TOP HITS MIDI Bundle Vol. 2 (owner 2026-12-12, "Yes, both"): 320 chord progressions of Billboard hits 2000-2025,
