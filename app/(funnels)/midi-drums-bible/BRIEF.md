@@ -95,3 +95,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - The price after the launch week is not decided: the page keeps €297.
 
 - 2026-12-13, owner: "voglio che il lancio converta bene senza intoppi". Launch rehearsal on Preview deploys with a test clock (`BIBLE_TEST_NOW`, app/free/bible/launch.ts `testNow`, never read in production): list hour gate, public hour, a paid Stripe test order ($381: pack + box + TOP HITS 2), thank-you, box address, receipt email, all 14 zips in R2. Changes from it: the list's 16:00 email link carries `?k=<LAUNCH.earlyKey>` and lets that browser in without typing the email; a Collector Box order's receipt email and account have "Your Collector Box: tell us where to ship it" (back to the thank-you form, `#box`); ORACLE's button says "Open", not "Download"; the launch-week emails from 17:00 UTC on skip `buyer-midi-drums-bible`. Preview has no R2 keys (downloads answer 503 there) and no SES.
+- 2026-12-15, owner: "the collector box is only on the order bump page" (before: "collector box è a parte dovrebbe essere
+  un order bump", "dovrebbe essere an actual box non l'usb"). The sales page no longer shows or names the Collector Box
+  (its section and its two FAQ lines are gone); it is sold on the order page only, as the add-on, with the case as a
+  render (`v3/collector-360.webp`). The order summary shows the glass box. On the `bible-brand` branch, not live yet.
