@@ -1,6 +1,6 @@
 /* ==========================================================================
    Grind Studio · bottoni in vetro, in rilievo
-   Font: Inter Tight 500/600/700/800 (Google Fonts, via next/font)
+   Font: Inter Tight 500/600/700/800 (Google Fonts' files, in app/_fonts)
    Varianti: .gs-btn--clear (2), .gs-btn--glass (5), .gs-btn--dark (6), .gs-btn--solid
    Misure:   .gs-btn--xl (CTA a due righe), .gs-btn--lg, .gs-btn--md
    ========================================================================== */
@@ -12,7 +12,7 @@
 }
 
 .gs-btn {
-  /* here, not on :root: next/font sets --font-inter-tight on the page's <main>,
+  /* here, not on :root: the font's stylesheet sets --font-inter-tight on the page's <main>,
      and a var() resolved on :root would come out empty */
   --gs-font: var(--font-inter-tight), 'Inter Tight', system-ui, sans-serif;
   position: relative;

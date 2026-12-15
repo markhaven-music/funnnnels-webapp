@@ -1,9 +1,11 @@
-import { Anton, Bebas_Neue, Inter, Open_Sans } from "next/font/google";
+import bebas from "@/app/_fonts/bebas-neue-400.module.css";
+import anton from "@/app/_fonts/anton-400.module.css";
+import inter from "@/app/_fonts/inter-300-400-500-600-700-800-900.module.css";
+import openSans from "@/app/_fonts/open-sans-500-700-800.module.css";
 
-// The ClickFunnels page's fonts, self-hosted by next/font.
-export const bebas = Bebas_Neue({ subsets: ["latin"], weight: "400", variable: "--font-bebas" });
-export const anton = Anton({ subsets: ["latin"], weight: "400", variable: "--font-anton" });
-export const inter = Inter({ subsets: ["latin"], weight: ["300", "400", "500", "600", "700", "800", "900"], variable: "--font-inter" });
-export const openSans = Open_Sans({ subsets: ["latin"], weight: ["500", "700", "800"], variable: "--font-opensans" });
+// The ClickFunnels page's fonts, files in app/_fonts (tools/fonts.mjs): Bebas Neue 400
+// (--font-bebas), Anton 400 (--font-anton), Inter 300 to 900 (--font-inter),
+// Open Sans 500, 700 and 800 (--font-opensans).
+export { bebas, anton, inter, openSans };
 
 export const fontVars = [bebas.variable, anton.variable, inter.variable, openSans.variable].join(" ");

@@ -8,7 +8,7 @@ edited by hand in the editor (click any text, add / delete / drag sections), or 
 - Next.js 16 (App Router) + TypeScript
 - Tailwind v4 (reset only; dashboard is hand-rolled CSS in [globals.css](app/globals.css))
 - Supabase (server-side, service-role key) for funnels, contacts and workspace settings
-- Geist + Geist Mono via `next/font/google`
+- Geist + Geist Mono, files in the repo (`app/_fonts`, written by `tools/fonts.mjs`)
 
 ## Setup
 

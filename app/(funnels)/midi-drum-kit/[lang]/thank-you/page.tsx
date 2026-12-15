@@ -1,6 +1,6 @@
 import { resolveFunnel } from "@/lib/funnels";
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import poppins from "@/app/_fonts/poppins-400-600-700-800.module.css";
 import { notFound } from "next/navigation";
 import { ACCOUNT_URL } from "@/lib/account";
 import { after } from "next/server";
@@ -24,8 +24,6 @@ import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 // thing bought: the kit, its add-ons and the one-click upsells. proxy.ts
 // rewrites /midi-drum-kit/thank-you and /<lang>/midi-drum-kit/thank-you here.
 export const dynamic = "force-dynamic";
-
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "600", "700", "800"], variable: "--font-poppins" });
 
 type Params = Promise<{ lang: string }>;
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Instrument_Serif } from "next/font/google";
+import serif from "@/app/_fonts/instrument-serif-400-italic.module.css";
 import { CURRENCIES, type Currency, priceIn } from "@/lib/geo";
 import { getPublishedBlocks } from "@/lib/pages";
 import { getKitProduct } from "@/lib/products";
@@ -24,13 +24,6 @@ import s from "../../jazz-midi-pack/jazz.module.css";
 // read. The checkout's server applies the same dates on its own clock.
 // Saving a launch or publishing the page revalidates; the 60 s revalidate
 // only keeps the HTML's starting phase close to the truth.
-
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--font-serif",
-});
 
 export const revalidate = 60;
 

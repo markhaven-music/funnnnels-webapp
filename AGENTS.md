@@ -9,6 +9,10 @@ This version has breaking changes — APIs, conventions, and file structure may 
 Any page a buyer sees (landing, order, upsell, thank-you) follows [docs/page-speed.md](docs/page-speed.md): 90+ on Google PageSpeed mobile, checked on pagespeed.web.dev after the deploy.
 
 <!-- BEGIN AWS Agent Toolkit rules -->
+# Fonts are files in the repo
+
+Never import `next/font/google`. It asks Google for a stylesheet during every build, and about one answer in ten names the font files in a way that breaks Turbopack ("next/font/google queries have exactly one entry": ten failed production builds from 2026-12-09 to 12-15, each passing on a redeploy). The fonts are in `app/_fonts`: the woff2 files and one stylesheet per font, whose `.variable` class sets the font's CSS variable. To add a font or a weight, add a line to `FONTS` in [tools/fonts.mjs](tools/fonts.mjs), run `node tools/fonts.mjs` and import the stylesheet it writes; never edit `app/_fonts` by hand.
+
 # The dashboard has design rules
 
 funnnnels' own screens follow [docs/design.md](docs/design.md): card borders the colour of the card, nearly square corners, real numbers only.

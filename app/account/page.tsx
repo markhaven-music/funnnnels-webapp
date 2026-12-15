@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import poppins from "@/app/_fonts/poppins-400-500-600-700-800.module.css";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, purchasesOf, readSession, type Lang } from "@/lib/account";
 import { SIGN, isCurrency } from "@/lib/geo";
@@ -15,8 +15,6 @@ import a from "./account.module.css";
 // with its downloads (lib/account.ts).
 // Language: English, always (no language switch).
 export const dynamic = "force-dynamic";
-
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-poppins" });
 
 const DATES: Record<Lang, string> = { en: "en-US", fr: "fr-FR", es: "es-ES", de: "de-DE", it: "it-IT" };
 

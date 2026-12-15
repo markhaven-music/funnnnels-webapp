@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Poppins } from "next/font/google";
+import poppins from "@/app/_fonts/poppins-400-700-800.module.css";
 import { BRAND } from "@/app/(funnels)/_kit/brand";
 import { COMPANY_ADDRESS, LEGAL_PAGES, legalPage } from "@/lib/legal";
 import l from "../legal.module.css";
@@ -16,8 +16,6 @@ export const dynamicParams = false;
 export function generateStaticParams() {
   return LEGAL_PAGES.map((p) => ({ page: p.slug }));
 }
-
-const poppins = Poppins({ subsets: ["latin"], weight: ["400", "700", "800"], variable: "--font-poppins" });
 
 type Params = { page: string };
 

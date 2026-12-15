@@ -1,14 +1,12 @@
 "use client";
 
 import { createContext, useContext, useState, type ReactNode } from "react";
-import { Instrument_Serif } from "next/font/google";
+import serif from "@/app/_fonts/instrument-serif-400-italic.module.css";
 import type { KitSection } from "./content";
 import { KitSectionView, type KitCtx, type KitProductView } from "./sections";
 import { LaunchClock } from "./LaunchClock";
 import { BRAND } from "./brand";
 import s from "../jazz-midi-pack/jazz.module.css";
-
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
 
 // The dashboard editor's view of a launch-kit product: each section is the
 // real page section (euro prices, checkout locked), with click-to-edit text.

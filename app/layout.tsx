@@ -1,19 +1,9 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+// The fonts are files in the repo (app/_fonts, written by tools/fonts.mjs): a build asks Google nothing.
+import geistSans from "./_fonts/geist-300-400-500-600-700.module.css";
+import geistMono from "./_fonts/geist-mono-400-500-600.module.css";
 import "./globals.css";
 import { ORIGIN_BOUNCE_JS } from "@/lib/originBounce";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-});
 
 export const metadata: Metadata = {
   title: "funnnnels — Dashboard",

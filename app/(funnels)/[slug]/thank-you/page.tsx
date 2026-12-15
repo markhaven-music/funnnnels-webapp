@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Instrument_Serif } from "next/font/google";
+import serif from "@/app/_fonts/instrument-serif-400-italic.module.css";
 import { resolveFunnel } from "@/lib/funnels";
 import { after } from "next/server";
 import { reportSaleToNeo } from "@/lib/neo";
@@ -18,8 +18,6 @@ import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 // jazz-midi-pack/thank-you. Stripe sends the buyer here with
 // ?payment_intent=pi_…, the PayPal return with ?paypal_order=…; we ask the
 // provider whether it paid, the URL alone proves nothing.
-
-const serif = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-serif" });
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Thank you", robots: { index: false, follow: false } };
