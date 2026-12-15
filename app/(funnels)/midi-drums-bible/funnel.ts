@@ -35,9 +35,10 @@ export const funnel = {
   price: { eur: 297, usd: 297 },
   // The value stack on the sales page (owner 2026-12-15: "offer stack devi far vedere meglio i prezzi value di tutto e
   // poi sommi e aggiungi vari discounts così 297 sembra una super offerta"; asked for the numbers he answered
-  // "Decidi tu"). These are the prices from December 28, when the launch week is over, and they must be made true
-  // then: the pack goes to `regular`, EXODUS and REVELATION go in the shop at their value, ORACLE is sold apart at
-  // its value. The gift card is worth its face (25). The page says "after December 27 the pack is {regular}".
+  // "Decidi tu"). These are stated values, not later prices: owner 2026-12-15, "dopo il pack viene tolto e inizia
+  // evergreen solo per nuovi acquisti". When the launch week closes the pack comes off sale, it does not go to
+  // `regular`, and the bonuses are not sold in the shop. The gift card is worth its face (25). Never write "the pack
+  // is 497 after the launch".
   regular: { eur: 497, usd: 497 },
   values: {
     exodus: { eur: 97, usd: 97 },

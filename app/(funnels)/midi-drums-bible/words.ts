@@ -124,8 +124,8 @@ export const LANDING = {
   offer: {
     title: "Everything you get.",
     // The value stack (owner 2026-12-15: "devi far vedere meglio i prezzi value di tutto e poi sommi e aggiungi vari
-    // discounts così 297 sembra una super offerta"): every line with what it costs from December 28 (funnel.ts
-    // `regular`, `values`), the sum struck, the launch price under it. [name, text, value key]; "" = it comes with it.
+    // discounts così 297 sembra una super offerta"): every line with its stated value (funnel.ts
+    // `regular`, `values`; not a later price: after the launch week the pack comes off sale), the sum struck, the launch price under it. [name, text, value key]; "" = it comes with it.
     items: [
       ["MIDI DRUMS BIBLE", "GENESIS: 48 drum styles, every beat a full song, part by part, in MIDI. The hidden MYSTERY folder. Over one million MIDI files, drum-rack and GM versions, any DAW", "pack"],
       ["Bonus #1: EXODUS", "210 more hip-hop beats", "exodus"],
@@ -140,7 +140,7 @@ export const LANDING = {
     included: "Included",
     total: "Total value",
     today: "Launch week price",
-    save: "You save {save}. After December 27 the 4 bonuses are gone and the pack is {regular}.",
+    save: "You save {save}. After December 27 the 4 bonuses are gone.",
   },
   guarantee: {
     title: "60-day quality guarantee",

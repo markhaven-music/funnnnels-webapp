@@ -83,7 +83,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   const f = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   const price = priceIn(f.price, currency);
   const gift = money(25, currency); // bonus #4, the gift card (owner 2026-12-15: "€25 sullo shop")
-  // The value stack: what each line costs from December 28 (funnel.ts `regular`, `values`), and their sum.
+  // The value stack: the stated value of each line (funnel.ts `regular`, `values`), and their sum.
   const worth = {
     pack: priceIn(funnel.regular, currency),
     exodus: priceIn(funnel.values.exodus, currency),
@@ -310,7 +310,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
                   <b>{name}</b>
                   <span>{fill(text, { gift })}</span>
                 </span>
-                {/* what it costs from December 28: the pack's own price plain, a bonus struck and free */}
+                {/* its stated value: the pack's plain, a bonus struck and free */}
                 <em className={p.val}>
                   {key === "pack" ? (
                     money(worth.pack, currency)
@@ -334,7 +334,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             <small>{w.offer.today}</small>
             <b>{money(price, currency)}</b>
           </p>
-          <p className={p.save}>{fill(w.offer.save, { save: money(total - price, currency), regular: money(worth.pack, currency) })}</p>
+          <p className={p.save}>{fill(w.offer.save, { save: money(total - price, currency) })}</p>
           {gate}
         </div>
       </section>

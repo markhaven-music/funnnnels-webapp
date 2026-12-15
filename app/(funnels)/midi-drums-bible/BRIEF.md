@@ -111,9 +111,12 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
     così 297 sembra una super offerta"): the offer lists the pack at €497, EXODUS €97, REVELATION €97, ORACLE €47, the
     gift card €25 (bonuses struck, "Free"), total value €763 struck, "Launch week price" €297, "You save €466. After
     December 27 the 4 bonuses are gone and the pack is €497." Same numbers in $ (`funnel.ts` `regular`, `values`).
-    **These are the prices from December 28 and must be made true then**: the pack's price goes to 497 (funnel.ts and
-    Dashboard → Products), the bonuses leave `includes`, EXODUS and REVELATION go in the shop at 97 each, ORACLE is
-    sold apart at 47. This replaces "the price after the launch week is not decided".
+    ~~These are the prices from December 28~~ **Corrected the same evening by the owner: "no dopo il pack viene tolto
+    e inizia evergreen solo per nuovi acquisti".** When the launch week closes (Dec 28 05:00 UTC) the pack comes off
+    sale; it does not go to 497 and the bonuses are not sold in the shop. Afterwards it is sold only in an evergreen
+    launch for new buyers (not built; price and bonuses not decided). The 497 / 97 / 97 / 47 are stated values. The
+    page line is now "You save €466. After December 27 the 4 bonuses are gone." Never write a later price for the
+    pack, on a page, in an email, in a video or in support FACTS.
   - **USB**: stays inside the Collector Box (the €57 add-on on the order page). No free stick for the first 10 orders
     (it would cost €35 to €60 a stick plus duty, need every buyer's address, and undercut the box).
   - **Trap first** ("la maggior parte delle persone fa beat trap"): "Press play" opens with four trap beats (1 to 4),
