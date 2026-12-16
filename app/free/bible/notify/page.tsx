@@ -4,6 +4,7 @@ import { videos } from "../[n]/videos";
 import { CONSENT_TEXT } from "../launch";
 import Join from "./Join";
 import s from "../[n]/bible.module.css";
+import { FREE_TRACKING_JS } from "../../tracking";
 
 // m.thegrind.studio/free/bible/notify: the early-access list for the launch (user, 11-27: "e dove si
 // registrano per l'evento? per precedenza"). Modelled on Cymatics' early-access pages: a fixed release
@@ -34,6 +35,7 @@ export default function Notify() {
           While you wait, watch <a href={`/free/bible/${live[live.length - 1].n}`}>video {live[live.length - 1].n}</a>.
         </p>
       )}
+      <script dangerouslySetInnerHTML={{ __html: FREE_TRACKING_JS }} />
     </main>
   );
 }

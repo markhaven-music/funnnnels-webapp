@@ -7,6 +7,7 @@ import Comments, { type Comment } from "./Comments";
 import Countdown from "./Countdown";
 import { VIDEOS, videos } from "./videos";
 import s from "./bible.module.css";
+import { FREE_TRACKING_JS } from "../../tracking";
 
 // m.thegrind.studio/free/bible/<n>: the free launch videos of MIDI DRUMS BIBLE
 // (the Astro site already forwards /free/* here). The four videos run along the
@@ -118,6 +119,7 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
       <p className={s.foot}>
         Save the date: on <b>December 21</b> the biggest drum pack we ever made comes out.
       </p>
+      <script dangerouslySetInnerHTML={{ __html: FREE_TRACKING_JS }} />
     </main>
   );
 }

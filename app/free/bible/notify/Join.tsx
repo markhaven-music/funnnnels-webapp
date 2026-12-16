@@ -38,7 +38,13 @@ export default function Join({ consent }: { consent: string }) {
         company: f.get("company"), page: location.href, src }),
     }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
-    if (r?.ok) setState("done");
+    if (r?.ok) {
+      // Meta learns from the signup (the ad set can then look for people who join, not cheap clicks).
+      const w = window as unknown as { fbq?: (...a: unknown[]) => void };
+      const vid = (document.cookie.match(/(?:^|; )ft_vid=([^;]*)/) || [])[1] || "";
+      w.fbq?.("track", "Lead", { content_name: "MIDI DRUMS BIBLE early access" }, vid ? { eventID: `lead_${vid}_${new Date().toISOString().slice(0, 10)}` } : undefined);
+      setState("done");
+    }
     else { setState("idle"); setErr(d.error || "Something went wrong. Try again."); }
   }
   if (state === "done")

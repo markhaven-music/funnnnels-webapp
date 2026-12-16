@@ -1,6 +1,4 @@
-import { AFTER_LOAD, faster } from "@/app/(funnels)/midi-drum-kit/landing";
-import { funnel as drumKit } from "@/app/(funnels)/midi-drum-kit/funnel";
-import { PREVIEW_JS } from "@/lib/beacon";
+import { faster } from "@/app/(funnels)/midi-drum-kit/landing";
 import { applyHtmlTexts } from "@/lib/htmlTexts";
 import { ORIGIN_BOUNCE_JS } from "@/lib/originBounce";
 import { TEMPLATE as bounceMidiPack } from "./cf/bounce-midi-pack";
@@ -12,6 +10,7 @@ import { TEMPLATE as mysteryHooks } from "./cf/mystery-hooks";
 import { TEMPLATE as rolls } from "./cf/rolls";
 import { TEMPLATE as hooks } from "./hooks";
 import { PAGE_OPTIN, type PageName } from "./packs";
+import { FREE_TRACKING_JS } from "./tracking";
 
 // A free lead magnet's page as visitors get it: ClickFunnels' page (./cf, made
 // by tools/cf_clone_free.mjs) with what its scripts did done by ours (the
@@ -70,29 +69,8 @@ const withFallbacks = (html: string) =>
   html.replace(/(font-family:\s*)(Archivo|Poppins|Inter), sans-serif/g, '$1$2, "$2 Fallback", sans-serif');
 
 // ClickFunnels' page had the Meta Pixel, the OpenAI pixel, neo and Google
-// Analytics; here the Pixel, the OpenAI pixel and neo, plus Clarity as on every
-// funnel (no Google Analytics: funnnnels has none). Never on local or preview
-// hosts or the owner's devices (PREVIEW_JS); loaded once the page has shown.
-const OFF = String(/^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$|\.local$|\.vercel\.app$/);
-const { metaPixelId, clarityId, neoSnippet } = drumKit.tracking;
-const OPENAI_PIXEL = "5mRtfB9FENm47qEAXjp8di"; // ClickFunnels' pages' oaiq("init")
-const TRACKING = `<script>
-(function () {
-  if (${OFF}.test(location.hostname) || ${PREVIEW_JS}) return;
-  window.clarity = window.clarity || function () { (clarity.q = clarity.q || []).push(arguments); };
-  clarity('set', 'landing', location.pathname.replace(/\\/$/, '') || '/');
-  if (!window.fbq) {
-    var n = window.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
-    if (!window._fbq) window._fbq = n;
-    n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = [];
-  }
-  fbq('init', '${metaPixelId}');
-  fbq('track', 'PageView');
-  if (!window.oaiq) { var q = window.oaiq = function () { q.q.push(arguments); }; q.q = []; }
-  oaiq('init', { pixelId: '${OPENAI_PIXEL}' });
-  ${AFTER_LOAD}(['https://connect.facebook.net/en_US/fbevents.js', 'https://bzrcdn.openai.com/sdk/oaiq.min.js', '${neoSnippet}', 'https://www.clarity.ms/tag/${clarityId}']);
-})();
-</script>`;
+// Analytics; here the same tracking as every free page (./tracking).
+const TRACKING = `<script>${FREE_TRACKING_JS}</script>`;
 
 // What ClickFunnels' scripts did:
 //   - the opt-in button (data-optin) sends the email and name to /api/optin
