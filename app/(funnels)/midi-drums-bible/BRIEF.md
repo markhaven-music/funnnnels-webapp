@@ -87,6 +87,10 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   then one of 10 feelings, then the pack's beats that fit with an MP3 preview, drag out (Chrome, Edge) or Download.
   Buyers only (the order, as the download route), the files from R2 `midi-drums-bible/pack/`. Every pack owner gets
   it, also after the launch week: if it should close with the other bonuses, gate it on the order date.
+- 2026-12-19, owner: "don't push the box that's not what cymatics does. we are modeling our launch after cymatics":
+  the Collector Box is not sold (funnel.boxCap 0: the order page hides it, the checkout refuses it), out of the Dec 19,
+  20, 21 and 27 launch emails, and the Dec 26 "the last boxes" email is back to draft (db/midi-drums-bible-no-box.sql,
+  run that day). The TrepStar plan below stays as the record, unused.
 - The Collector Box (2026-12-14, owner "Prepare it"): made and shipped by TrepStar (US, USB on demand, no minimum, no
   setup fee): 16 GB stick printed with tools/bible_box_art.py's logo, in an Amaray case with its wrap and inside panel,
   $20.19 a box in the US and $31.45 abroad, USPS shipping included, made 1 business day after the order. ~80% of
