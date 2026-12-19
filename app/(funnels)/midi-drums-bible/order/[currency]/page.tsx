@@ -19,6 +19,7 @@ import { funnel } from "../../funnel";
 import { fontVars, inter } from "../../../famous-beats-bundle/fonts";
 import { orderOffer } from "../../offer";
 import skin from "../../../famous-beats-bundle/order.module.css";
+import green from "../green.module.css";
 
 // The MIDI DRUMS BIBLE order page: Drunk Swing Grooves' (TOP HITS' template with the MIDI Drum Kit's
 // form), with this pack's picture, words and the Collector Box. Rendered on every visit, because it
@@ -56,7 +57,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const offer = await orderOffer(currency, product, w.bumps, withBox);
 
   return (
-    <main className={`${s.page} ${fontVars} ${inter.variable} ${poppins.variable}`}>
+    <main className={`${s.page} ${green.green} ${fontVars} ${inter.variable} ${poppins.variable}`}>
       <Tracking value={offer.price} currency={currency} event={null} product={funnel.product} />
       <Beacon funnel={funnel.slug} page="order" />
       <div className={`${base.redbar} ${skin.dk}`}>
