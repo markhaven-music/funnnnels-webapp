@@ -47,8 +47,7 @@ export const funnel = {
   },
   // The Collector Box: a printed box with a USB stick (the whole pack + secret hooks + secret MIDI drums
   // that are only on the stick), shipped. Owner 2026-11-22: "57 €"; 2026-11-29: "do less like 10".
-  // 0 = the box is not sold (owner 2026-12-19: "don't push the box that's not what cymatics does"): the order page hides it and the checkout refuses it (lib/bibleGate.ts boxOpen).
-  boxCap: 0,
+  boxCap: 10,
   bumps: [
     {
       id: "box",

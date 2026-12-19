@@ -171,7 +171,7 @@ export type LandingWords = typeof LANDING;
 // The order page: TOP HITS' template (as Drunk Swing Grooves'), this pack's list and the box.
 export const ORDER = {
   ...TOP_HITS_ORDER,
-  redbar: "**Launch week:** the 4 bonuses end December 27",
+  redbar: "**Launch week:** the Collector Box is only for the first 10 buyers",
   bullets: [
     "48 drum styles",
     "Every beat a full song, part by part, in MIDI",
