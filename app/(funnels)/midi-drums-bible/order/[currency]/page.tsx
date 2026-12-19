@@ -48,7 +48,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const phase = biblePhase();
   const early = verifyEarly((await cookies()).get(EARLY_COOKIE)?.value);
   if (!preview && (phase === "before" || phase === "closed" || (phase === "early" && !early))) redirect(`/${funnel.slug}`);
-  const withBox = preview || (await boxOpen());
+  const withBox = (preview && funnel.boxCap > 0) || (await boxOpen()); // boxCap 0: no box, in the preview too
   // What it sells, as dashboard → Products has it (../../offer.ts); saving there revalidates the page.
   const product = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   // Its words, with the dashboard's edits (funnel map → Edit).
