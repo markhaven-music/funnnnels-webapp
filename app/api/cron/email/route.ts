@@ -3,6 +3,7 @@ import { sweepStripe } from "@/lib/stripeSales";
 import { syncSupport } from "@/lib/support";
 import { syncSuppressions } from "@/lib/bounces";
 import { fillOrderFees } from "@/lib/orderFees";
+import { runLaunchSms } from "@/lib/launchSms";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -52,10 +53,16 @@ export async function GET(req: Request) {
     });
     if (s && s.bounced + s.complained > 0) console.log("suppression sync", JSON.stringify(s));
   }
+  // The launch texts (lib/launchSms.ts): nothing unless SMS_LAUNCH is dry/on and a text's window is open.
+  const sms = await runLaunchSms({ dryRun }).catch((err) => {
+    console.error("launch sms failed", err);
+    return { error: String(err) };
+  });
+  if ("error" in sms || sms.sent || sms.failed || sms.waitingNanp) console.log("launch sms", JSON.stringify(sms));
   const report = await runOutbox({ budgetMs: 40_000, dryRun });
   const supportReport = await support;
   if (supportReport && ("error" in supportReport || ("inbox" in supportReport && supportReport.inbox + supportReport.sent > 0))) console.log("support sync", JSON.stringify(supportReport));
   const total = report.receipts + report.backups + report.reminders + report.sequence + report.broadcast + report.launch;
   if (total || report.failed || report.stopped) console.log(`email job${dryRun ? " (dry run)" : ""}`, JSON.stringify(report));
-  return Response.json({ dryRun, recovered, support: supportReport, ...report });
+  return Response.json({ dryRun, recovered, support: supportReport, sms, ...report });
 }
