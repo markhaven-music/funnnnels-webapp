@@ -140,6 +140,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   - **Drum and Bass demo** ("togli il basso da drum and bass demo"): the page's preview is rendered again without its
     bass row. The pack's own preview and MIDI still have it.
 
+## Button colors (2026-12-20)
 
-## Green accent (2026-12-19)
-Owner: "facciamo l'accento della bible verde che è più simile e ricorda FL Studio e i nostri AB lo danno come colore vincente". The Drum Kit accent test ended 2026-11-19 with FL green kept (`midi-drum-kit/accentTest.ts` PALETTES.green); the same palette is now the BIBLE's accent: buy buttons, top bar button, early-access button, countdown digits, highlights, ticks, playhead, soft lights (`premium.module.css` "GREEN ACCENT", end of `bible.module.css`), and on the order page the step/pay buttons and ticks (`order/green.module.css`, this page only). The gold foil lettering, the gold box art and the crimson stay: they are the brand, and the boxes are pictures.
+Restore the original gold glass buttons on the BIBLE landing page and the shared orange checkout buttons.
+Keep the green accents from December 19 on the countdown, checkmarks, highlights and progress indicators.

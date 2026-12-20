@@ -1,19 +1,4 @@
-/* The MIDI DRUMS BIBLE order page in the sales page's green (owner 2026-12-19: "facciamo l'accento della bible verde
-   che è più simile e ricorda FL Studio e i nostri AB lo danno come colore vincente"). The template's orange lives
-   in shared stylesheets (TOP HITS' form, Famous Beats' skin) that other funnels use, so it is repainted here, on
-   this page only: the step and pay buttons and the ticks. FL green = midi-drum-kit/accentTest.ts PALETTES.green. */
-.green button[class*="__cta"] {
-  background: linear-gradient(180deg, #a6ec8a 0%, #56b83f 100%) !important;
-  box-shadow: 0 8px 28px rgb(86 184 63 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.45) !important;
-  color: #0b1a06 !important;
-  text-shadow: none !important;
-}
-.green button[class*="__cta"] * {
-  color: inherit !important;
-}
-.green button[class*="__cta"]:disabled {
-  filter: saturate(0.6) brightness(0.85);
-}
+/* Only the checkmarks use FL green. Step and payment buttons use the shared checkout style. */
 .green li > svg,
 .green div[class*="__secure"] > svg {
   color: #7fd667 !important;

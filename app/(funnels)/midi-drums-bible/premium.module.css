@@ -1824,11 +1824,7 @@ button.partRoll {
   background: #14100a;
 }
 
-/* ─── GREEN ACCENT (owner 2026-12-19: "facciamo l'accento della bible verde che è più simile e ricorda FL Studio e i
-   nostri AB lo danno come colore vincente"). The Drum Kit accent test ended 2026-11-19 with FL green kept
-   (midi-drum-kit/accentTest.ts PALETTES.green); the same palette here. Buttons, highlights, ticks, the playhead and
-   the page's soft lights turn green. The gold foil lettering, the gold box art and the crimson stay: they are the
-   brand (and the boxes are pictures). ─── */
+/* Keep the FL green accents on the page. Buttons use the original gold styles above. */
 main.page {
   --y: #7fd667;
   --y-gloss: #c6f5b0;
@@ -1851,49 +1847,6 @@ main.page > section:nth-of-type(even) {
 .sheetIn {
   background: radial-gradient(120% 60% at 50% 0%, rgb(127 214 103 / 0.16), transparent 70%), #070a05;
   box-shadow: 0 -20px 80px rgb(127 214 103 / 0.16);
-}
-.sheetList button.sheetOn {
-  background: rgb(127 214 103 / 0.16);
-}
-main.page a[data-cta] {
-  --glow: rgb(86 184 63 / 0.7);
-  border-color: rgb(198 245 176 / 0.92);
-  background:
-    radial-gradient(ellipse 96% 74% at 50% -18%, rgb(255 255 255 / 0.62) 0%, rgb(255 255 255 / 0.14) 46%, rgb(255 255 255 / 0) 62%),
-    linear-gradient(115deg, rgb(255 255 255 / 0) 32%, rgb(235 255 225 / 0.3) 47%, rgb(255 255 255 / 0) 58%),
-    radial-gradient(120% 170% at 50% 125%, #c6f5b0 0%, #7fd667 34%, rgb(70 160 50 / 0.95) 66%, rgb(31 77 20 / 0.92) 100%);
-  color: #0b1a06;
-  text-shadow: 0 1px 0 rgb(230 255 215 / 0.55);
-  box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.95),
-    inset 0 0 0 1px rgb(255 255 255 / 0.14),
-    inset 0 22px 30px -22px rgb(235 255 225 / 0.75),
-    inset 0 -26px 34px -14px rgb(18 36 12 / 0.7),
-    0 7px 0 rgb(31 77 20 / 0.95),
-    0 10px 0 #0b1a06,
-    0 30px 64px -8px var(--glow),
-    0 0 84px -4px var(--glow);
-}
-main.page a[data-cta]::before {
-  border-color: rgb(155 229 127 / 0.95);
-}
-main.page a[data-cta] svg {
-  border-color: rgb(11 26 6 / 0.35);
-  background: #0b1a06;
-  color: #9be57f;
-}
-.barBtn {
-  border-color: rgb(198 245 176 / 0.9);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.45) 0%, rgb(255 255 255 / 0) 50%),
-    radial-gradient(130% 160% at 50% 120%, #9be57f, #56b83f 45%, #2f6e20);
-  color: #0b1a06;
-  text-shadow: 0 1px 0 rgb(230 255 215 / 0.5);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 3px 0 rgb(31 77 20 / 0.95), 0 10px 26px -6px rgb(86 184 63 / 0.7);
-}
-.sheetCta {
-  background: linear-gradient(180deg, #9be57f, #46a032);
-  color: #0b1a06;
 }
 
 /* The first gate and playable example stay together above the video. */
@@ -1937,7 +1890,7 @@ main.page a[data-cta] svg {
     letter-spacing: 0.06em;
   }
 }
-/* Keep the price legible over the moving green button halo. */
+/* Keep the price legible over the moving button halo. */
 main.page a[data-cta] + p,
 .firstAction a[data-notify] + p {
   position: relative;
