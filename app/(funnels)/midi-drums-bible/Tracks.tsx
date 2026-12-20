@@ -44,7 +44,7 @@ export function Tracks({ items, play = "Play", lead }: { items: Track[]; play?: 
     turn.current = mine;
     setOn(t.slug);
     setPos(0);
-    const h = await playClip(`${BASE}/audio/${t.audio}`, {
+    const h = await playClip(`${BASE}/audio/${t.audio}?v=20261220`, {
       onEnd: () => {
         if (turn.current !== mine) return;
         cancelAnimationFrame(raf.current);
@@ -74,7 +74,7 @@ export function Tracks({ items, play = "Play", lead }: { items: Track[]; play?: 
               </span>
               <span className={p.trackRoll}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${BASE}/rolls/${t.roll}`} alt="" loading="lazy" decoding="async" width={600} height={80} />
+                <img src={`${BASE}/rolls/${t.roll}?v=20261220`} alt="" loading="lazy" decoding="async" width={600} height={80} />
               </span>
               <span className={p.srOnly}>{playing ? "Stop" : `${play} ${t.name}`}</span>
             </button>
@@ -117,7 +117,7 @@ export function Parts({ items, bpm, play = "Play" }: { items: Part[]; bpm: numbe
     turn.current = mine;
     setOn(t.slug);
     setPos(0);
-    const h = await playClip(`${BASE}/audio/${t.audio}`, {
+    const h = await playClip(`${BASE}/audio/${t.audio}?v=20261220`, {
       onEnd: () => {
         if (turn.current !== mine) return;
         cancelAnimationFrame(raf.current);
@@ -151,7 +151,7 @@ export function Parts({ items, bpm, play = "Play" }: { items: Part[]; bpm: numbe
             </div>
             <button type="button" className={p.partRoll} tabIndex={-1} aria-hidden onClick={() => void toggle(t)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${BASE}/rolls/part-${t.slug}.svg`} alt="" loading="lazy" decoding="async" width={640} height={92} />
+              <img src={`${BASE}/rolls/part-${t.slug}.svg?v=20261220`} alt="" loading="lazy" decoding="async" width={640} height={92} />
               {playing && <i className={p.playhead} style={{ left: `${pos * 100}%` }} />}
             </button>
           </li>
@@ -192,7 +192,7 @@ export function SongPlayer({
     const mine = {};
     turn.current = mine;
     setOn(true);
-    const h = await playClip(`${BASE}/audio/${audio}`, {
+    const h = await playClip(`${BASE}/audio/${audio}?v=20261220`, {
       onEnd: () => {
         if (turn.current !== mine) return;
         cancelAnimationFrame(raf.current);
@@ -229,7 +229,7 @@ export function SongPlayer({
           </div>
           <div className={p.songRoll}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${BASE}/rolls/${roll}`} alt={`The full song, ${bars} bars, part by part`} loading="lazy" decoding="async" width={1200} height={170} />
+            <img src={`${BASE}/rolls/${roll}?v=20261220`} alt={`The full song, ${bars} bars, part by part`} loading="lazy" decoding="async" width={1200} height={170} />
           </div>
           <div className={p.songBars} aria-hidden>
             <span>Bar 1</span>

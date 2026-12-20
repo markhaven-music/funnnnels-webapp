@@ -25,15 +25,14 @@ two folders again (below), commit, deploy.
 
 ## Where the files are
 
-The private R2 bucket (`lib/r2.ts`), the pack's own folders under `midi-drums-bible/pack/`:
+The private R2 bucket (`lib/r2.ts`), the pack's own folders under `midi-drums-bible/20261220/pack/`:
 
-- `midi-drums-bible/pack/1. Full Song Beats/<Style>/<beat>/…` (every MIDI file of every beat, as in the zip)
-- `midi-drums-bible/pack/4. MP3 Previews/<Style>/<beat>.mp3` (the 45-second tour of each beat, `render_all.py`)
+- `midi-drums-bible/20261220/pack/1. Full Song Beats/<Style>/<beat>/…` (every MIDI file of every beat, as in the zip)
+- `midi-drums-bible/20261220/pack/4. MP3 Previews/<Style>/<beat>.mp3` (the 45-second tour of each beat, `render_all.py`)
 
-Uploaded on 2026-12-11 with the AWS CLI against R2 (`aws s3 sync "<pack>/1. Full Song Beats"
-"s3://$R2_BUCKET/midi-drums-bible/pack/1. Full Song Beats" --endpoint-url https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com
---exclude "*.DS_Store"`, keys from `.env.local`; same for `4. MP3 Previews`). Nothing there is public: a file only
-leaves through `file/route.ts`.
+Use an immutable release prefix for the ZIPs and the extracted files. Verify the 74,185 MIDI and 1,920 MP3
+object names, sizes and checksums before changing BIBLE_RELEASE in parts.ts. Only the MP3 previews are
+public via the listen route. Individual MIDI files require a valid ORACLE pass.
 
 ## Access
 

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { NextResponse } from "next/server";
 import { isEmail } from "@/lib/contacts";
 import { EARLY_COOKIE, EARLY_FLAG, onTheList, signEarly } from "@/lib/bibleGate";
@@ -10,8 +11,9 @@ export const runtime = "nodejs";
 // 1 hour before everyone. Off the list → a plain answer, no cookie.
 export async function POST(req: Request) {
   const b = await req.json().catch(() => ({}));
-  // The link in the list's own email (LAUNCH.earlyKey): no typing.
-  const byLink = typeof b.key === "string" && b.key === LAUNCH.earlyKey;
+  // Keep the link credential in the scheduled email only. This is its SHA-256 digest.
+  const byLink = typeof b.key === "string" && b.key.length === 43 &&
+    createHash("sha256").update(b.key).digest("hex") === "12d15ad0125e9ff6169bdbfc45a9f37e1625f9bc0a62fc8ed0c138347178d251";
   const email = byLink ? "list-link" : String(b.email ?? "").trim().toLowerCase();
   if (byLink) return letIn(email);
   if (!isEmail(email)) return NextResponse.json({ error: "That email doesn't look right." }, { status: 400 });

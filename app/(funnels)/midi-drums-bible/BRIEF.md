@@ -6,7 +6,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 ## Decisions (the owner's words)
 - 2026-11-22: "proviamo 297 come prezzo": €297 / $297, one time.
 - 2026-11-22: name "MIDI DRUMS BIBLE" ("Ci sta"). Inside: GENESIS = the beats, ORACLE = finds the right beat for
-  your song (by speed and feeling), MYSTERY = a hidden folder that opens at the end.
+  your song (by speed and feeling), MYSTERY = 240 two-bar transitions, 5 in each style, with GM and separate-parts MIDI and MP3 previews.
 - 2026-11-22: "vorrei provare 1M": over one million MIDI files (the Vault).
 - 2026-11-22: Collector Box, "57 €": a printed box with a USB stick, the whole pack plus secret hooks and secret MIDI
   drums only on the stick ("USB fisica piena di Hooks e MIDI Drums Segrete"). Shipped.
@@ -19,7 +19,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   its parts, every part of that beat as its own file and roll (Intro, Verse, Pre-Hook, Hook, Hook lift after 4,
   Switch-Up, Breakdown, Bridge, Outro), flat covers for the books and bonuses (no 3D boxes), EXODUS and REVELATION
   beat 1 of three styles each to play. All made by tools/bible_page_art.py → public/funnels/midi-drums-bible/v2.
-- 2026-11-29: "do less like 10": only the first 10 buyers can get the box (server-enforced, lib/bibleGate.ts).
+- 2026-11-29: "do less like 10": 10 paid boxes are available in total (server-enforced, lib/bibleGate.ts).
 - 2026-11-27: "on december 21 THE PACK COMES OUT", hype it to the max; never "I'll show you".
 - The list gets in at 11 AM New York (16:00 UTC), everyone at 12 PM New York (17:00 UTC), Dec 21, 2026
   (app/free/bible/launch.ts). Launch week ends Dec 27 at midnight New York (Dec 28 05:00 UTC): the box ends then.
@@ -76,16 +76,22 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - Trap beat 1 hook, bar 1 (shown on the page): kick 1 and 13, snare + clap 9, closed hats every 8th, open hats 5 and
   13, 808 1 and 13 (16 steps).
 - Any DAW (MIDI). Royalty-free.
-- The files (checked 2026-12-11): 1,920 beats in the pack (93,662 MIDI) + the Vault, beats 041-640 of every style
-  (28,800 beats, 1,112,548 MIDI) = **1,206,210 MIDI files**, plus 1,920 mp3 previews. Built from the real-source seeds
-  of 2026-11-22 (a rebuild on 12-11 is byte-identical). A buyer downloads 11 zips (./parts.ts): the pack 83 MB, the
-  Vault in 5 zips by family (91 to 335 MB), the previews in 5 (107 to 285 MB), 2.3 GB in all, in R2 under midi-drums-bible/.
+- Launch release verified 2026-12-20, Studio 1.3.0 USB 2. The core library has 93,662 MIDI in the main pack
+  and 1,112,548 MIDI in the Vault (1,920 and 28,800 beats). The 1,206,210 count excludes MYSTERY and bonuses.
+  The main ZIP (104 MB) includes MYSTERY immediately, plus 6 Vault ZIPs (4A and 4B for Club and Rave)
+  and 5 preview ZIPs (1,920 MP3s). EXODUS and REVELATION are two more ZIPs. All 14 plus both free samplers
+  and the extracted ORACLE media live under the immutable R2 prefix midi-drums-bible/20261220/.
+  Launch buyers get ORACLE in their browser. This release has no desktop installer, WAV kits or Hook Collection.
+- List signup and reminders use email only. Existing members can enter their signup email during the early hour.
+  The early link credential lives in the scheduled email. Only its digest belongs in source control.
+  All four video pages point to the sales page once early access starts. Video 4 opens publicly at noon New York.
+- Gift card applies in the cart on shop items marked “Add to cart”. Any unused credit remains on the card.
 
-## Still to make true before Dec 21
-- The bonuses end with the launch week: take them out of funnel.ts `includes` after Dec 28 05:00 UTC.
+## Launch access and fulfillment
+- Sales close at LAUNCH.close. Preserve includes and existing buyers’ access to all four bonuses after closing.
 - ORACLE (bonus #3) is built (2026-12-11, ./oracle, its README.md): speed (type or tap, half and double speed too),
   then one of 10 feelings, then the pack's beats that fit with an MP3 preview, drag out (Chrome, Edge) or Download.
-  Buyers only (the order, as the download route), the files from R2 `midi-drums-bible/pack/`. Every pack owner gets
+  Buyers only (the order, as the download route), the files from R2 `midi-drums-bible/20261220/pack/`. Every pack owner gets
   it, also after the launch week: if it should close with the other bonuses, gate it on the order date.
 - 2026-12-19, owner: "don't push the box that's not what cymatics does", then "ho detto toglilo dalle email, non pusharlo
   troppo. È solo un order bump": the Collector Box stays on sale as an order bump on the checkout (10, ships early
@@ -96,8 +102,8 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   $20.19 a box in the US and $31.45 abroad, USPS shipping included, made 1 business day after the order. ~80% of
   GRIND buyers are in the US. Ships in early January (page, order form, FAQ, thank-you form, support FACTS say so).
   Shipping from Krakow was ruled out: Poczta Polska takes no goods parcels to the US since Aug 2025, couriers cost
-  35-60 EUR + duty a box. On the stick (tools/bible_usb.mjs builds it and the zip TrepStar loads): the pack's 11 zips,
-  EXODUS, REVELATION, READ ME and SECRET (tools/bible_secret.py: 40 beats in 8 styles that are in no pack, 40 hooks).
+  35-60 EUR + duty a box. On the stick (tools/bible_usb.mjs builds it and the zip TrepStar loads): the pack's 12 zips,
+  EXODUS, REVELATION, READ ME and SECRET (Secret USB.zip: 40 beats in 8 styles that are in no pack, 40 hooks).
   Still the owner's: the TrepStar account, card, artwork proof, and placing each box order (bible_boxes has the
   addresses; support@ gets each one).
 - The price after the launch week is not decided: the page keeps €297.

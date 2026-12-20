@@ -133,7 +133,7 @@ export default async function ThankYou({
               Your {SIGN[giftCurrency]}
               {gift.worth} gift card
             </h2>
-            <p className={g.text}>Pick any pack in the shop. It is on us.</p>
+            <p className={g.text}>Choose a pack marked “Add to cart” in the shop. Apply your code in the cart. Unused credit stays on your card.</p>
             <p className={g.code} data-clarity-mask="True">
               {gift.code}
             </p>

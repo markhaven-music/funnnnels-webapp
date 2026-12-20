@@ -12,6 +12,10 @@ import s from "./bible.module.css";
 
 type State = "before" | "early" | "open" | "closed";
 
+// All three gates share one server check and the result of a manual sign-in.
+let linkCheck: Promise<boolean> | undefined;
+const listedEvent = "bible-listed";
+
 export function BuyGate({
   early,
   open,
@@ -39,16 +43,27 @@ export function BuyGate({
   useEffect(() => {
     setNow(testNow ?? Date.now());
     setPreview(/[?&]preview=open(?:&|$)/.test(location.search));
-    setListed(/(?:^|;\s*)fv_bible_list=1/.test(document.cookie));
-    // The list's own email link carries ?k=…: it lets this browser in without typing the email (server-checked).
-    const k = new URLSearchParams(location.search).get("k");
-    if (k && !/(?:^|;\s*)fv_bible_list=1/.test(document.cookie)) {
-      fetch("/api/checkout/bible/early", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: k }) })
-        .then((r) => r.ok && setListed(true))
-        .catch(() => {});
+    const markListed = () => setListed(true);
+    window.addEventListener(listedEvent, markListed);
+    const listed = /(?:^|;\s*)fv_bible_list=1/.test(document.cookie);
+    setListed(listed);
+    const url = new URL(location.href);
+    const key = url.searchParams.get("k");
+    if (key) {
+      url.searchParams.delete("k");
+      history.replaceState(history.state, "", url);
+      if (!listed) {
+        linkCheck = fetch("/api/checkout/bible/early", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key }),
+        }).then((res) => res.ok).catch(() => false);
+      }
     }
+    linkCheck?.then((ok) => { if (ok) setListed(true); });
     const t = setInterval(() => setNow(testNow ?? Date.now()), 1000);
-    return () => clearInterval(t);
+    return () => {
+      clearInterval(t);
+      window.removeEventListener(listedEvent, markListed);
+    };
   }, [testNow]);
 
   const e = Date.parse(early);
@@ -64,7 +79,7 @@ export function BuyGate({
     const r = await fetch("/api/checkout/bible/early", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }).catch(() => null);
     const d = r ? await r.json().catch(() => ({})) : {};
     setBusy(false);
-    if (r?.ok) setListed(true);
+    if (r?.ok) window.dispatchEvent(new Event(listedEvent));
     else setErr(d.error || "Something went wrong. Try again.");
   }
 
@@ -111,7 +126,7 @@ export function BuyGate({
           </span>
         ))}
       </div>
-      <a className={s.earlyBtn} href={notifyHref}>
+      <a className={s.earlyBtn} data-notify href={notifyHref}>
         {w.early}
       </a>
       <p className={s.gateNote}>{w.earlyNote}</p>

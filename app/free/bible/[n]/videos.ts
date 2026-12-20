@@ -1,7 +1,7 @@
 // MIDI DRUMS BIBLE launch: the four free videos (Product Launch Formula, launch 2026-12-21).
 // Made with ~/Desktop/MIDI Drum Kit 2 Tools/launch/bible_video.py, voice Young Jamal (ElevenLabs).
 // Copy follows the Grind Studio email tone (~/.claude/CLAUDE.md): simple words, "you", no metaphors.
-export type Video = { n: number; wistiaId: string | null; /** Uploaded already, shown from `opens` on (the page revalidates every 5 min). */ media?: string; opens?: string; title: string; out: string; lines: string[]; homework?: string[]; ask?: string; quick?: string[] };
+export type Video = { n: number; wistiaId: string | null; /** Uploaded already, shown from `opens` on. */ media?: string; opens?: string; title: string; out: string; lines: string[]; homework?: string[]; ask?: string; quick?: string[] };
 
 export const VIDEOS: Video[] = [
   {

@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { getOrder } from "@/lib/orders";
+import { BIBLE_RELEASE } from "../parts";
 import { funnel, unlocked } from "../funnel";
 import beatsJson from "./beats.json";
 import filesJson from "./files.json";
@@ -51,7 +52,7 @@ export async function admit(order: string | undefined, preview: string | undefin
 
 // ── The pack's files ───────────────────────────────────────────────────────
 // R2 holds the built pack's folders as they are on the drive, under this prefix (README.md, upload).
-const R2 = "midi-drums-bible/pack";
+const R2 = BIBLE_RELEASE + "/pack";
 const styles = beatsJson.styles;
 const files = filesJson as Record<string, string[]>;
 

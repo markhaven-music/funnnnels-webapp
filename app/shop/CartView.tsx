@@ -138,7 +138,7 @@ export function CartView({
       <div className={s.emptyCart}>
         <h1 className={s.h1}>Your cart is empty.</h1>
         <p className={s.intro}>
-          {gift ? `Your gift card has ${cash(gift.balance, currency)} on it. Pick any pack in the shop.` : "Everything in the shop is an instant download."}
+          {gift ? `Your gift card has ${cash(gift.balance, currency)} on it. Choose a pack marked “Add to cart” in the shop. Your credit will be here when you return.` : "Everything in the shop is an instant download."}
         </p>
         {!gift && giftError && (
           <p className={s.giftError} role="alert">

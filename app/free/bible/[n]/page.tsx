@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { poppins } from "@/app/shop/fonts";
 import { supabase } from "@/lib/supabase";
-import { LAUNCH } from "../launch";
+import { LAUNCH, launchLink, launchNow, testNow } from "../launch";
 import Comments, { type Comment } from "./Comments";
+import RefreshAt from "../RefreshAt";
 import Countdown from "./Countdown";
 import { VIDEOS, videos } from "./videos";
 import s from "./bible.module.css";
@@ -13,11 +14,7 @@ import { FREE_TRACKING_JS } from "../../tracking";
 // (the Astro site already forwards /free/* here). The four videos run along the
 // top as a timeline (user, 11-27: "put time line on top", "make the page LOOK GOOD").
 // A video shows once it has a Wistia id; before that the page says when it comes out.
-export const revalidate = 300; // comments: a new one also revalidates the page (api/checkout/bible/comment)
-
-export function generateStaticParams() {
-  return VIDEOS.map((v) => ({ n: String(v.n) }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ n: string }> }): Promise<Metadata> {
   const { n } = await params;
@@ -25,9 +22,21 @@ export async function generateMetadata({ params }: { params: Promise<{ n: string
   return { title: v ? `Video ${v.n}: ${v.title} · Grind Studio` : "Grind Studio", robots: { index: false } };
 }
 
-export default async function Page({ params }: { params: Promise<{ n: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ n: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { n } = await params;
-  const list = videos();
+  const now = launchNow();
+  const list = videos(now);
+  const waiting = now < Date.parse(LAUNCH.early);
+  const closed = now >= Date.parse(LAUNCH.close);
+  const sales = !waiting && !closed;
+  const search = await searchParams;
+  const nextChange = [LAUNCH.early, LAUNCH.open, LAUNCH.close].map(Date.parse).find((t) => t > now);
+  const buy = (
+    <a className={s.early} href={launchLink("/midi-drums-bible", search)}>
+      <span>{now < Date.parse(LAUNCH.open) ? "On the list? Enter your email to get in now." : "48 drum styles. Full songs in MIDI."}</span>
+      <b>Get the MIDI DRUMS BIBLE</b>
+    </a>
+  );
   const v = list.find((x) => String(x.n) === n);
   if (!v) notFound();
   const next = list.find((x) => x.n === v.n + 1);
@@ -39,6 +48,7 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
       <div className={s.glow} aria-hidden />
       <img className={s.logo} src="/funnels/shop/logo.webp" alt="Grind Studio" width={300} height={35} fetchPriority="high" />
 
+      {nextChange && testNow() === null && <RefreshAt delay={nextChange - now} />}
       <ol className={s.timeline}>
         {list.map((x) => {
           const state = x.n === v.n ? s.now : x.wistiaId ? s.open : s.locked;
@@ -51,19 +61,21 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
           );
           return (
             <li key={x.n} className={state}>
-              {x.wistiaId && x.n !== v.n ? <a href={`/free/bible/${x.n}`}>{inner}</a> : <div>{inner}</div>}
+              {x.wistiaId && x.n !== v.n ? <a href={launchLink(`/free/bible/${x.n}`, search)}>{inner}</a> : <div>{inner}</div>}
             </li>
           );
         })}
       </ol>
 
-      <a className={s.early} href="/free/bible/notify">
-        <span>
-          <b style={{ all: "unset", fontWeight: 800 }}>Save the date: December 21.</b> The biggest drum pack we ever made comes out. Get in 1 hour before everyone.
-        </span>
-        <b>Get early access</b>
-      </a>
-      <Countdown to={LAUNCH.open} label="The pack comes out in" />
+      {waiting ? (
+        <>
+          <a className={s.early} href={launchLink("/free/bible/notify", search)}>
+            <span>December 21. Get the link by email an hour before everyone else.</span>
+            <b>Get early access</b>
+          </a>
+          <Countdown to={LAUNCH.open} label="The pack comes out in" />
+        </>
+      ) : closed ? <p className={s.foot}>The launch week is over. The MIDI DRUMS BIBLE is off sale.</p> : buy}
       <h1 className={s.h1}>{v.title}</h1>
 
       {v.wistiaId ? (
@@ -83,6 +95,8 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
           <span>This video comes out on {v.out}. Watch your inbox.</span>
         </div>
       )}
+
+      {sales && v.wistiaId && buy}
 
       {v.lines.length > 0 && (
         <div className={s.lines}>
@@ -108,7 +122,7 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
 
       {v.wistiaId && <Comments video={v.n} ask={v.ask ?? "What did you think? Tell me below."} quick={v.quick ?? []} initial={(comments ?? []) as Comment[]} />}
 
-      {next && (
+      {waiting && next && !next.wistiaId && (
         <section className={s.next}>
           <span className={s.nextWhen}>Next · {next.out}</span>
           <b>{next.n === 4 ? "The pack comes out" : `Video ${next.n}: ${next.title}`}</b>
@@ -116,9 +130,6 @@ export default async function Page({ params }: { params: Promise<{ n: string }> 
         </section>
       )}
 
-      <p className={s.foot}>
-        Save the date: on <b>December 21</b> the biggest drum pack we ever made comes out.
-      </p>
       <script dangerouslySetInnerHTML={{ __html: FREE_TRACKING_JS }} />
     </main>
   );

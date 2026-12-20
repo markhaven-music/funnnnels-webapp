@@ -24,7 +24,7 @@ import { VslFacade } from "../VslFacade";
 import { black, title } from "../fonts";
 
 // The MIDI DRUMS BIBLE sales page (the Cymatics "Launch Edition" page: the waiting-list body, the price
-// block, the box for the first 10, "Can I buy it later?"). One prebuilt page per currency, refreshed every
+// block, "Can I buy it later?"). One prebuilt page per currency, refreshed every
 // minute; what goes where the Buy button sits follows the launch clock in the browser (BuyGate.tsx), and the
 // order page and the checkout APIs check the same rules on the server (lib/bibleGate.ts). Claims: ../BRIEF.md.
 
@@ -38,10 +38,10 @@ export const metadata: Metadata = {
   title: "MIDI DRUMS BIBLE · GRIND STUDIO",
   // One address for search, whatever tags a link carries.
   alternates: { canonical: "https://m.thegrind.studio/midi-drums-bible" },
-  description: "The biggest drum pack we ever made comes out on December 21. 48 drum styles, every beat a full song, part by part, in MIDI.",
+  description: "MIDI DRUMS BIBLE · December 21–27. 48 drum styles, every beat a full song, part by part, in MIDI.",
   openGraph: {
     title: "MIDI DRUMS BIBLE: every beat you need, as a full song.",
-    description: "48 drum styles, every beat a full song in MIDI. Comes out December 21.",
+    description: "48 drum styles, every beat a full song in MIDI. Launch week · December 21–27.",
     type: "website",
     url: "https://m.thegrind.studio/midi-drums-bible",
     images: [{ url: "https://m.thegrind.studio/funnels/midi-drums-bible/share.jpg", width: 1200, height: 630 }],
@@ -51,10 +51,10 @@ export const metadata: Metadata = {
 // The ad's tags travel to the order page (as on Drunk Swing Grooves).
 const CARRY = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "campaign_id", "adset_id", "ad_id", "fbclid", "gclid"];
 const CARRY_SCRIPT = `(function(){try{document.addEventListener('click',function(e){try{
-var a=e.target&&e.target.closest&&e.target.closest('a[data-cta]');if(!a)return;
+var a=e.target&&e.target.closest&&e.target.closest('a[data-cta],a[data-notify]');if(!a)return;
 var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
 var q=new URLSearchParams(location.search),k=${JSON.stringify(CARRY)};
-for(var i=0;i<k.length;i++){var x=q.get(k[i]);if(x&&!u.searchParams.has(k[i]))u.searchParams.set(k[i],x);}
+for(var i=0;i<k.length;i++){var x=q.get(k[i]);if(x)u.searchParams.set(k[i],x);}
 if(q.get('preview')==='open')u.searchParams.set('preview','open');
 a.setAttribute('href',u.pathname+u.search+u.hash);}catch(e){}},true);}catch(e){}})();`;
 // ?preview=open is the owner's look at the open page: a preview, so nothing is tracked (lib/beacon.ts fv:preview).
@@ -115,7 +115,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             </a>
           ))}
         </nav>
-        <a className={p.barBtn} href="#get">
+        <a className={p.barBtn} href="#buy">
           {w.nav.cta}
         </a>
       </header>
@@ -128,7 +128,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             className={p.lockup}
             src={`${V3}/logo-600.webp`}
             srcSet={`${V3}/logo-440.webp 440w, ${V3}/logo-600.webp 600w, ${V3}/logo-1000.webp 1000w`}
-            sizes="(max-width: 580px) 74vw, 430px"
+            sizes="(max-width: 500px) 54vw, 270px"
             alt="MIDI DRUMS BIBLE"
             width={600}
             height={438}
@@ -139,7 +139,11 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             <Rich text={w.hero.title} />
           </h1>
           <p className={s.sub}>{w.hero.sub}</p>
-          <VslFacade wistiaId={hero.wistiaId} title={hero.title} className={s.vsl} />
+          <div className={p.firstAction} id="buy">
+            {gate}
+            <Tracks items={[TRAP_TRACKS[0]]} play="Preview" />
+          </div>
+          <VslFacade initial={hero} release={funnel.vslOpen} early={LAUNCH.early} testNow={testNow()} className={s.vsl} />
           <ul className={s.bullets}>
             {w.bullets.map((x, i) => (
               <li key={i}>
@@ -150,7 +154,6 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
               </li>
             ))}
           </ul>
-          {gate}
         </div>
         <Stage />
       </section>

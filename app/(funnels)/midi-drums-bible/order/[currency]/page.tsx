@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { EARLY_COOKIE, biblePhase, boxOpen, verifyEarly } from "@/lib/bibleGate";
 import { getFunnel, nextStep, resolveFunnel } from "@/lib/funnels";
+import { money } from "@/lib/launch";
 import { CURRENCIES, type Currency } from "@/lib/geo";
 import { OrderForm } from "../../../top-hits-midi-bundle/OrderForm";
 import { Check } from "../../../top-hits-midi-bundle/sections";
@@ -56,12 +57,15 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const w = await wordsFor(funnel.slug, "order", ORDER, { strict: true });
   const offer = await orderOffer(currency, product, w.bumps, withBox);
 
+  const box = offer.bumps.find((b) => b.id === "box");
+
   return (
     <main className={`${s.page} ${green.green} ${fontVars} ${inter.variable} ${poppins.variable}`}>
       <Tracking value={offer.price} currency={currency} event={null} product={funnel.product} />
       <Beacon funnel={funnel.slug} page="order" />
       <div className={`${base.redbar} ${skin.dk}`}>
-        <B text={w.redbar} />
+        <B text={fill(w.redbar, { price: money(offer.price, currency) })} />
+        {box && <> · Optional Collector Box +{money(box.price, currency)} (10 total)</>}
       </div>
       <header className={s.header}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

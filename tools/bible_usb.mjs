@@ -2,22 +2,24 @@
 // MIDI DRUMS BIBLE Collector Box: builds the USB stick's contents and the one .zip TrepStar loads onto every stick
 // (owner 2026-12-14, "Prepare it": TrepStar makes each box to order in the US, 16 GB stick in an Amaray case).
 //
-// On the stick: the 11 zips a pack buyer downloads (the pack, the Vault 1-5, the MP3 previews 1-5), the 2 launch bonuses
-// (EXODUS, REVELATION), the SECRET folder (tools/bible_secret.py: 40 beats in 8 styles that are in no pack + 40 hooks,
+// On the stick: the 12 zips a pack buyer downloads (the pack, the Vault 1-5, the MP3 previews 1-5), the 2 launch bonuses
+// (EXODUS, REVELATION), the SECRET folder (Secret USB.zip: 40 beats in 8 styles that are in no pack + 40 hooks,
 // only on the stick) and READ ME. The zips stay zipped on the stick: 1.2 million loose MIDI files would take far more
 // room than the 2.5 GB they weigh, because every small file uses a whole block of a USB stick.
 //
-// Needs R2 in .env.local (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET), python3, zip.
-//   node tools/bible_usb.mjs [out dir]        (default: the T7, else ./bible-usb)
+// Needs R2 in .env.local (R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET), Node 24, unzip, zip.
+//   node tools/bible_usb.mjs [out dir] [path to reviewed Secret USB.zip]
 // Then upload "<out>/MIDI DRUMS BIBLE - USB.zip" to the TrepStar project (USB Data Files).
 import { createHash, createHmac } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { BIBLE_RELEASE, PACK_PARTS, PART_FILES } from "../app/(funnels)/midi-drums-bible/parts.ts";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 for (const line of fs.existsSync(path.join(root, ".env.local")) ? fs.readFileSync(path.join(root, ".env.local"), "utf8").split("\n") : []) {
   const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
   if (m && !process.env[m[1]]) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
@@ -25,18 +27,19 @@ for (const line of fs.existsSync(path.join(root, ".env.local")) ? fs.readFileSyn
 const { R2_ACCOUNT_ID: account, R2_ACCESS_KEY_ID: accessKey, R2_SECRET_ACCESS_KEY: secret, R2_BUCKET: bucket } = process.env;
 if (!account || !accessKey || !secret || !bucket) throw new Error("R2_* missing in .env.local");
 
-const T7 = "/Volumes/T7/Dropbox/FFUNK/Tripwires Companies/Grind Studio/02. All products/18. MIDI Drum Kit Vol.2/Collector Box USB";
-const out = process.argv[2] ?? (fs.existsSync("/Volumes/T7") ? T7 : path.join(root, "bible-usb"));
-const stick = path.join(out, "MIDI DRUMS BIBLE");
+const release = path.basename(BIBLE_RELEASE);
+const build = path.join("/Volumes/T7/builds", "Bible-" + release);
+const out = path.resolve(process.argv[2] ?? path.join(build, "USB"));
+const extras = path.resolve(process.argv[3] ?? path.join(build, "Secret USB.zip"));
+if (!fs.existsSync(extras)) throw new Error("Provide the approved Secret USB.zip for this release.");
+const stick = path.join(out, "MIDI DRUMS BIBLE " + release);
 fs.mkdirSync(stick, { recursive: true });
 
-const FAMILIES = ["Trap", "Hip-Hop", "Latin, Caribbean and Afro", "Club and Rave", "Band"];
 const KEYS = [
-  "midi-drums-bible/MIDI DRUMS BIBLE.zip",
-  ...FAMILIES.map((f, i) => `midi-drums-bible/MIDI DRUMS BIBLE - The Vault ${i + 1} - ${f}.zip`),
-  ...FAMILIES.map((f, i) => `midi-drums-bible/MIDI DRUMS BIBLE - MP3 Previews ${i + 1} - ${f}.zip`),
-  "midi-drums-bible/EXODUS.zip",
-  "midi-drums-bible/REVELATION.zip",
+  BIBLE_RELEASE + "/MIDI DRUMS BIBLE.zip",
+  ...PACK_PARTS.map((part) => PART_FILES[part]),
+  BIBLE_RELEASE + "/EXODUS.zip",
+  BIBLE_RELEASE + "/REVELATION.zip",
 ];
 // Where each zip sits on the stick.
 const place = (key) => {
@@ -83,10 +86,9 @@ for (const key of KEYS) {
   console.log("ok");
 }
 
-// The secret folder, only on the stick (no MP3s: its previews are synth sketches, for the owner to check, not to sell).
+// Use the reviewed edition on disk so the bonus MIDI cannot drift on a rebuild.
 const secretDir = path.join(stick, "5. SECRET (only on this stick)");
-fs.rmSync(secretDir, { recursive: true, force: true });
-execFileSync("python3", ["-I", path.join(root, "tools/bible_secret.py"), secretDir, "--no-audio"], { stdio: "ignore" });
+execFileSync("unzip", ["-oq", extras, "-d", secretDir]);
 
 fs.writeFileSync(
   path.join(stick, "READ ME.txt"),
@@ -95,11 +97,11 @@ Grind Studio. One of 10.
 
 1. Copy everything on this stick to your computer first. Unzip there, not on the stick.
 2. 1. MIDI DRUMS BIBLE: the pack. 1,920 beats in 48 styles, every beat a full song, part by part, in MIDI.
-   Start in "1. Full Song Beats": pick a style and drag the FULL SONG file onto a drum rack.
-3. 2. The Vault: 28,800 more beats, in 5 zips by family.
+   Start in "1. Full Song Beats": pick a style and drag FULL SONG (GM) onto a drum rack.\n   The MYSTERY folder has 240 transitions in 48 styles.
+3. 2. The Vault: 28,800 more beats, in 6 zips. Club and Rave spans 4A and 4B.
 4. 3. MP3 Previews: hear every pack beat before you open it.
 5. 4. Launch Bonuses: #1 EXODUS (210 hip-hop beats) and #2 REVELATION (270 beats), beats that never came out.
-6. 5. SECRET: only on this stick, in no download.
+6. 5. SECRET: open the SECRET folder inside for the USB exclusives.
    1. Secret MIDI Drums: 40 beats in 8 styles that are not in the pack (Jerk, Sexy Drill, Brazilian Phonk,
       Pluggnb, Afro Drill, Shatta, Bouyon, Hardstyle). Each beat as the pack has it: FULL SONG, its sections,
       More Sections, Parts (one instrument a file, the 808 in its key).
@@ -115,6 +117,8 @@ Questions: support@thegrind.studio
 );
 
 const zipPath = path.join(out, "MIDI DRUMS BIBLE - USB.zip");
-fs.rmSync(zipPath, { force: true });
-execFileSync("zip", ["-0", "-r", "-q", "-X", zipPath, ".", "-x", "*.DS_Store", "*.part"], { cwd: stick, stdio: "inherit" });
+const pending = zipPath + ".building.zip";
+fs.rmSync(pending, { force: true });
+execFileSync("zip", ["-0", "-r", "-q", "-X", pending, "READ ME.txt", "5. SECRET (only on this stick)", ...KEYS.map(place), "-x", "*.DS_Store", "*.part"], { cwd: stick, stdio: "inherit" });
+fs.renameSync(pending, zipPath);
 console.log(`\nThe stick: ${stick}\nFor TrepStar: ${zipPath} (${(fs.statSync(zipPath).size / 1e9).toFixed(2)} GB)`);

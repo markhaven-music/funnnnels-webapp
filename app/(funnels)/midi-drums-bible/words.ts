@@ -14,9 +14,9 @@ export const LANDING = {
   // The bar on top (Cymatics' launch pages): three jumps and the way to the price.
   nav: { links: [["Hear it", "#hear"], ["Bonuses", "#bonuses"], ["FAQ", "#faq"]] as [string, string][], cta: "Get the Bible" },
   hero: {
-    pre: "Comes out December 21",
+    pre: "Launch week · December 21–27",
     title: "Every beat you need.|==As a full song.",
-    sub: "The biggest drum pack we ever made. 48 drum styles, and every beat comes as a full song, part by part, in MIDI: intro, verse, hook, switch-up, outro. You drop it in your DAW and the drums of your song are done.",
+    sub: "Drag a full drum track into your DAW. Get the intro, verse, hook and outro as editable MIDI in 48 styles.",
   },
   bullets: [
     "**48 drum styles**, from trap and drill to house, Afrobeats and drum and bass",
@@ -48,10 +48,10 @@ export const LANDING = {
     ["1,920", "full songs"],
   ] as [string, string][],
   hear: {
-    title: "Press play.|==Hear a whole song.",
+    title: "Press play.|==Hear each section.",
     // trap first (owner 2026-12-15: "la maggior parte delle persone fa beat trap quindi le demo messe così per generi
     // mettono sullo stesso piano tutti i generi"): four trap beats lead, the other styles follow.
-    sub: "Four trap beats first, then beat 1 of nine other styles, as they come in the pack. Each preview runs from the intro to the outro, so you hear the drums change part by part. The roll is the hook, the real MIDI file.",
+    sub: "Four trap beats first, then beat 1 of nine other styles, as they come in the pack. Each preview plays short clips from the intro through the outro so you can hear the drums change. The roll is the hook, the real MIDI file.",
     trap: "Trap",
     more: "9 more of the 48 styles",
     note: "Previews played with drum sounds. The pack is MIDI: you play it with your own drums.",
@@ -95,7 +95,7 @@ export const LANDING = {
     items: [
       ["GENESIS", "The beats. 48 styles, and every beat is a full song, part by part, in MIDI. Over one million MIDI files in total."],
       ["ORACLE", "You tell it the speed and the feeling of your song, and it gives you the beats that fit. No more scrolling for an hour."],
-      ["MYSTERY", "A hidden folder. It opens at the end."],
+      ["MYSTERY", "240 two-bar transitions. Open the MYSTERY folder in the main download."],
     ],
   },
   styles: {
@@ -118,7 +118,7 @@ export const LANDING = {
       ["Bonus #1", "EXODUS", "210 more hip-hop beats", "A second pack, only hip-hop. 210 beats that are not in the BIBLE and not in any other pack: trap, drill, boom bap, phonk, Jersey club and 16 more styles, 10 beats each. Every beat is a full song, part by part, in MIDI. When you have used your favourite beats, you open this one.", ""],
       ["Bonus #2", "REVELATION", "270 more beats in 27 other styles", "A third pack, for everything that is not hip-hop: reggaeton, Afrobeats, amapiano, house, UK garage, techno, drum and bass and 20 more styles, 10 beats each. Not in the BIBLE, not in any other pack. An artist asks you for an Afrobeats song and you already have the drums.", ""],
       ["Bonus #3", "ORACLE", "The beat finder", "A page that finds the right beat for you. You type the speed of your song, you pick the feeling (sad, summer, club) and it shows you the beats in the pack that fit. You press play and you drag the MIDI onto your track. It opens in your browser, nothing to install. No more scrolling through folders for an hour.", "/midi-drums-bible/oracle"],
-      ["Bonus #4", "GIFT CARD", "{gift} to spend in the shop", "A gift card for the Grind Studio shop. You get your code right after you pay, and in your email. Pick any pack in the shop and it takes {gift} off the price. A pack that costs less is yours for nothing.", ""],
+      ["Bonus #4", "GIFT CARD", "{gift} for packs marked “Add to cart”", "A gift card for the Grind Studio shop. You get your code right after you pay, and in your email. Look for “Add to cart” in the shop. Apply your code in the cart for up to {gift} off. Any unused credit stays on the card.", ""],
     ] as [string, string, string, string, string][],
     value: "{price} value",
     hear: "Beat 1 of three of its styles, intro to outro:",
@@ -130,11 +130,11 @@ export const LANDING = {
     // discounts così 297 sembra una super offerta"): every line with its stated value (funnel.ts
     // `regular`, `values`; not a later price: after the launch week the pack comes off sale), the sum struck, the launch price under it. [name, text, value key]; "" = it comes with it.
     items: [
-      ["MIDI DRUMS BIBLE", "GENESIS: 48 drum styles, every beat a full song, part by part, in MIDI. The hidden MYSTERY folder. Over one million MIDI files, drum-rack and GM versions, any DAW", "pack"],
+      ["MIDI DRUMS BIBLE", "GENESIS: 48 drum styles, every beat a full song, part by part, in MIDI. 240 MYSTERY transitions. Over one million MIDI files, drum-rack and GM versions, any DAW", "pack"],
       ["Bonus #1: EXODUS", "210 more hip-hop beats", "exodus"],
       ["Bonus #2: REVELATION", "270 more beats in 27 other styles", "revelation"],
       ["Bonus #3: ORACLE", "The right beat for your song, by speed and feeling", "oracle"],
-      ["Bonus #4: Gift card", "{gift} to spend in the shop", "gift"],
+      ["Bonus #4: Gift card", "{gift} for packs marked “Add to cart”", "gift"],
       // owner 2026-12-15: "anche la card commercial license"; the words are the license section's
       ["Commercial license", "Royalty-free. You keep 100% of the money", ""],
       ["60-day quality guarantee", "On every file", ""],
@@ -157,7 +157,7 @@ export const LANDING = {
     title: "Questions",
     items: [
       ["When does it come out?", "December 21, 2026. The early-access list gets in at 11 AM New York (5 PM in Italy). Everyone else at 12 PM New York."],
-      ["How do I get in first?", "Join the early-access list. At 11 AM New York you get a text and an email with the link, and on this page you type the email you joined with."],
+      ["How do I get in first?", "If you joined the list, check your email at 11 AM New York on December 21. You can also enter the same email address on this page during the first hour."],
       ["Can I buy it later?", "No. On December 27 at midnight New York the pack comes off sale, and the 4 bonuses and the launch price go with it."],
       ["Do the files come with drum sounds?", "No. They are MIDI: you play them with your own drums, in any DAW that opens .mid files."],
       ["Which DAWs?", "Ableton Live, FL Studio, Logic Pro, Cubase, Studio One, Reaper, Bitwig, GarageBand, MPC software and any other DAW that opens .mid files."],
@@ -171,14 +171,14 @@ export type LandingWords = typeof LANDING;
 // The order page: TOP HITS' template (as Drunk Swing Grooves'), this pack's list and the box.
 export const ORDER = {
   ...TOP_HITS_ORDER,
-  redbar: "**Launch week:** the Collector Box is only for the first 10 buyers",
+  redbar: "**{price} one time** · Instant download",
   bullets: [
     "48 drum styles",
     "Every beat a full song, part by part, in MIDI",
     "Every part on its own: intro, verse, hook, switch-up, outro",
     "GENESIS, ORACLE and MYSTERY",
     "Over one million MIDI files",
-    "4 launch bonuses: EXODUS (210 hip-hop beats), REVELATION (270 beats), ORACLE and a gift card for the shop",
+    "4 launch bonuses: EXODUS (210 hip-hop beats), REVELATION (270 beats), ORACLE and a gift card for shop packs marked “Add to cart”",
     "Drum-rack and GM versions, any DAW",
     "Royalty-free",
     "60-day quality guarantee",
@@ -193,7 +193,7 @@ export const ORDER = {
   form: { ...TOP_HITS_ORDER.form, pay: "GET THE MIDI DRUMS BIBLE", paypalNote: "After you click **GET THE MIDI DRUMS BIBLE** below, you finish paying on PayPal's secure page, then come straight back to your download." },
   bumps: {
     box: [
-      "The **Collector Box**: a printed box with a USB stick, shipped to your door in early January. On the stick: the whole pack, plus **secret hooks and secret MIDI drums** that are not in the download. **Only 10 exist.**",
+      "The **Collector Box**: a printed box with a USB stick, shipped to your door in early January. On the stick: the whole pack, plus **secret hooks and secret MIDI drums** that are not in the download. **Limited to 10 boxes.**",
     ],
     "top-hits-2": [
       "Your drums will sound like a record. Make the chords sound like one too. **320 chord progressions from real hits** of the last 25 years: Taylor Swift, Rihanna, Coldplay, Bruno Mars, Lady Gaga and more. Every one checked against the song. Put one over a BIBLE beat and you hear the start of a hit in a minute. **None of them is in TOP HITS Vol. 1.**",

@@ -2,10 +2,10 @@ import { LAUNCH, launchNow } from "@/app/free/bible/launch";
 
 // MIDI DRUMS BIBLE: the €297 flagship launched on December 21, 2026 (owner 2026-11-22: "proviamo 297
 // come prezzo", name "Ci sta"), sold on the Cymatics model (owner 2026-11-29: "we're modeling it after
-// them"): the list gets in 1 hour early, a Collector Box for the first 10 buyers, launch week to Dec 27.
+// them"): the list gets in 1 hour early, 10 optional Collector Boxes, launch week to Dec 27.
 // Everything that isn't layout lives here; the launch times in app/free/bible/launch.ts. Claims: ./BRIEF.md.
 
-import { PACK_PARTS, PART_FILES, PART_NAMES } from "./parts";
+import { BIBLE_RELEASE, PACK_PARTS, PART_FILES, PART_NAMES } from "./parts";
 
 export const funnel = {
   slug: "midi-drums-bible",
@@ -69,20 +69,19 @@ export const funnel = {
       pitch: "320 chord progressions from the biggest hits of the last 25 years, in MIDI.",
     },
   ],
-  // Paid zips in Cloudflare R2 (lib/r2.ts), uploaded 2026-12-11: the pack and its 10 parts (./parts.ts).
+  // Paid zips in Cloudflare R2 (lib/r2.ts), release 20261220: the pack and its 11 parts (./parts.ts).
   files: {
     ...PART_FILES,
-    pack: "midi-drums-bible/MIDI DRUMS BIBLE.zip",
+    pack: `${BIBLE_RELEASE}/MIDI DRUMS BIBLE.zip`,
     // The launch bonuses (owner 2026-12-11, Cymatics' numbered stack): #1 EXODUS and #2 REVELATION, two packs of
     // beats that are in no other pack (beats 681-690 of every style, ~/Desktop/MIDI Drum Kit 2 Tools/bonus.py).
     // #3 is ORACLE, its own page (./oracle).
-    exodus: "midi-drums-bible/EXODUS.zip",
-    revelation: "midi-drums-bible/REVELATION.zip",
+    exodus: `${BIBLE_RELEASE}/EXODUS.zip`,
+    revelation: `${BIBLE_RELEASE}/REVELATION.zip`,
     // The TOP HITS Vol. 2 add-on, uploaded 2026-12-12.
     "top-hits-2": "midi-drums-bible/TOP HITS MIDI Bundle 2.zip",
   },
-  // The pack brings its 2 bonus zips. The emails say the bonuses are for the launch week only
-  // (they end Dec 28 05:00 UTC with the box): take them out of `includes` once the launch week is over.
+  // The gate ends sales. Keep these entitlements for existing buyers after closing.
   includes: { pack: ["exodus", "revelation"] } as Record<string, readonly string[]>,
   fileNames: {
     ...PART_NAMES,

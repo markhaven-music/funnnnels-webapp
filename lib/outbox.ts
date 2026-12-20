@@ -217,7 +217,7 @@ function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLa
   // An order a gift card paid in full has no payment to name (the shop's emails are in English).
   const orders = group.map((o) => (o.provider === "gift" ? `Order ${o.id} · paid with your gift card` : c.order(o.id, money(o.amount_cents / 100, o.currency), o.provider === "paypal")));
   // The buyer's gift card for the shop, in the currency they paid in (English: the MIDI DRUMS BIBLE's only language).
-  const giftLine = gift ? `Your ${SIGN[main.currency] ?? ""}${gift.amountCents / 100} gift card: ${gift.code}.` : "";
+  const giftLine = gift ? `Your ${SIGN[main.currency] ?? ""}${gift.amountCents / 100} gift card: ${gift.code}. Use it in the shop cart on packs marked “Add to cart”.` : "";
   const giftUrl = gift ? `${SHOP_HOME}/shop/cart?gift=${gift.code}` : "";
   if (gift) text.push("", `${giftLine} Spend it in the shop: ${giftUrl}`);
   text.push("", ...orders, c.account, "", `${c.help} support@thegrind.studio`);

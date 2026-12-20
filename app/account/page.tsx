@@ -95,7 +95,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                     {gift && (
                       <p className={a.gift} data-clarity-mask="True">
                         Your {isCurrency(p.currency) ? SIGN[p.currency] : ""}
-                        {gift.amountCents / 100} gift card: <b>{gift.code}</b>. <a href={`/shop/cart?gift=${gift.code}`}>Spend it in the shop</a>
+                        {gift.amountCents / 100} gift card: <b>{gift.code}</b>. <a href={`/shop/cart?gift=${gift.code}`}>Use it on shop packs marked “Add to cart”</a>
                       </p>
                     )}
                   </div>

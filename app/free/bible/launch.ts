@@ -6,9 +6,6 @@ export const LAUNCH = {
   open: "2026-12-21T17:00:00Z", // 12 PM New York, 18:00 Italy
   early: "2026-12-21T16:00:00Z", // 11 AM New York, 17:00 Italy: the list gets in
   close: "2026-12-28T05:00:00Z", // midnight New York, Dec 27: the launch week (and the Collector Box) ends
-  // The key in the list's own 16:00 email link (?k=…): whoever opens that link is let in without typing their
-  // email again (2026-12-13: one step less for the warmest buyers). It only opens the 1-hour head start.
-  earlyKey: "3b4ee08ada0516c92e5dc79d",
 };
 
 /**
@@ -23,5 +20,11 @@ export function testNow(): number | null {
 }
 export const launchNow = (): number => testNow() ?? Date.now();
 
-export const CONSENT_TEXT =
-  "I wanna get notified. Grind Studio can text me about the MIDI DRUMS BIBLE launch, 3 messages at most. Not needed to buy anything. Message and data rates may apply. Reply HELP for help, STOP to stop.";
+/** Preserve campaign attribution between the videos, waitlist and store. */
+export function launchLink(path: string, search: Record<string, string | string[] | undefined>) {
+  const params = new URLSearchParams();
+  for (const [k, v] of Object.entries(search)) {
+    if (typeof v === "string" && (/^utm_/.test(k) || ["campaign_id", "adset_id", "ad_id", "fbclid", "gclid"].includes(k))) params.set(k, v);
+  }
+  return params.size ? path + "?" + params : path;
+}

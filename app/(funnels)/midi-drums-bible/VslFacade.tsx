@@ -1,12 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { stopClip } from "../webAudioClip";
 import p from "./premium.module.css";
 
 // The hero video: its own frame (Wistia's still, as webp in v2/) with the yellow play disc, and Wistia's player only
 // after the tap (docs/page-speed.md rule 3: the player cost ~1 s of a phone's processor and kept the page at 85).
-export function VslFacade({ wistiaId, title, className }: { wistiaId: string; title: string; className: string }) {
+type Video = { wistiaId: string; title: string };
+
+export function VslFacade({ initial, release, early, testNow, className }: {
+  initial: Video;
+  release: Video;
+  early: string;
+  testNow: number | null;
+  className: string;
+}) {
   const [on, setOn] = useState(false);
+  const [video, setVideo] = useState(initial);
+  const { wistiaId, title } = video;
+  useEffect(() => {
+    if (on || initial.wistiaId === release.wistiaId) return;
+    const left = Date.parse(early) - (testNow ?? Date.now());
+    if (testNow !== null && left > 0) return;
+    const timer = setTimeout(() => setVideo(release), Math.max(0, left));
+    return () => clearTimeout(timer);
+  }, [early, initial, release, testNow, on]);
   return (
     <div className={className}>
       {on ? (
@@ -17,7 +35,7 @@ export function VslFacade({ wistiaId, title, className }: { wistiaId: string; ti
           allowFullScreen
         />
       ) : (
-        <button type="button" className={p.vslBtn} onClick={() => setOn(true)}>
+        <button type="button" className={p.vslBtn} onClick={() => { stopClip(); setOn(true); }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={`/funnels/midi-drums-bible/v2/vsl-${wistiaId}-960.webp`}

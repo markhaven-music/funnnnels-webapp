@@ -1895,3 +1895,64 @@ main.page a[data-cta] svg {
   background: linear-gradient(180deg, #9be57f, #46a032);
   color: #0b1a06;
 }
+
+/* The first gate and playable example stay together above the video. */
+.firstAction {
+  max-width: 520px;
+  margin: 0 auto 30px;
+  scroll-margin-top: 85px;
+}
+.firstAction .tracks {
+  margin-top: 22px;
+}
+.firstAction .trackBtn {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+}
+.firstAction .trackRoll {
+  grid-column: auto;
+  height: 48px;
+}
+.firstAction .trackName small {
+  color: var(--muted);
+}
+.hero .lockup {
+  width: min(54vw, 270px);
+  margin-bottom: 16px;
+}
+@media (max-width: 759px) {
+  .hero {
+    padding-top: 18px;
+  }
+  .hero .pre {
+    letter-spacing: 0.17em;
+    text-indent: 0;
+  }
+  .firstAction .trackName b {
+    font-size: 16px;
+  }
+  .barBtn {
+    padding-inline: 12px;
+    letter-spacing: 0.06em;
+  }
+}
+/* Keep the price legible over the moving green button halo. */
+main.page a[data-cta] + p,
+.firstAction a[data-notify] + p {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  margin: 22px auto 0;
+  padding: 5px 12px;
+  color: #fff;
+  background: #100e0b;
+  border-radius: 6px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+.hero .pre {
+  color: #ffc98d;
+  filter: none;
+}
