@@ -306,7 +306,7 @@ button:active .disc {
   display: flex;
   justify-content: space-between;
   margin-top: 10px;
-  color: rgb(255 255 255 / 0.4);
+  color: rgb(255 255 255 / 0.66);
   font-size: 13px;
 }
 
@@ -339,7 +339,7 @@ button:active .disc {
 .parts code {
   display: block;
   margin-top: 12px;
-  color: rgb(255 255 255 / 0.35);
+  color: rgb(255 255 255 / 0.66);
   font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace;
   word-break: break-all;
 }
