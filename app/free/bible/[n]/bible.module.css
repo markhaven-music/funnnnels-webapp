@@ -70,10 +70,11 @@
 .form { max-width: 520px; margin: 30px auto 0; display: grid; gap: 12px; }
 .form input:not([type="checkbox"]) { font: inherit; font-size: 17px; padding: 16px 18px; border-radius: 10px; border: 0; background: #fff; color: #111; }
 .phone { display: grid; grid-template-columns: auto 1fr; gap: 8px; }
-.phone select { font: inherit; font-size: 17px; padding: 0 12px; border-radius: 10px; border: 0; background: #fff; color: #111; cursor: pointer; }
+.phone select { max-width: 110px; font: inherit; font-size: 17px; padding: 0 12px; border-radius: 10px; border: 0; background: #fff; color: #111; cursor: pointer; }
 .phone input { min-width: 0; }
 .form input::placeholder { color: #8a8a8a; }
-.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #a9a9a9; }
+.consent b { font-size: 15px; color: #fff; }
+.consent { text-align: left; cursor: pointer; display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: #a9a9a9; }
 .consent a { color: #d6d6d6; text-decoration: underline; }
 .consent input { margin-top: 3px; width: 18px; height: 18px; accent-color: #fc4200; flex: none; }
 .form button { position: relative; overflow: hidden; font: inherit; font-weight: 800; font-size: clamp(22px, 5.5vw, 28px); letter-spacing: .02em;
@@ -148,3 +149,23 @@
 .chipOn { background: #fc4200; }
 .cdone { margin: 0; color: #7be07b; font-size: 15px; }
 .cask { margin: 0; font-size: clamp(26px, 4.4vw, 36px); line-height: 1.15; font-weight: 800; color: #fff; text-wrap: balance; }
+
+/* Keep the email signup in reach with the optional SMS disclosure, including on narrow phones. */
+.notify .date b { font-size: clamp(36px, 11vw, 88px); }
+.notify .date span { font-size: clamp(11px, 3.2vw, 14px); }
+.notify .h1 { margin: 0 auto 16px; max-width: 800px; font-size: clamp(26px, 6.9vw, 45px); }
+.notify .lines { max-width: 580px; }
+.notify .lines p { font-size: 16px; line-height: 1.4; margin-bottom: 8px; }
+.notify .lines p:first-child { font-size: 18px; }
+.notify .form { margin-top: 20px; }
+.notify .form input:not([type="checkbox"]) { min-width: 0; padding: 13px 15px; }
+.notify .form input::placeholder { color: #656565; }
+.notify .form small { position: relative; color: #ccc; }
+.notify .form button + small { margin: 14px auto 0; padding: 4px 8px; background: #100b09; border-radius: 6px; }
+.notify .form small a { text-decoration: underline; color: white; }
+.notify .consent { color: #c9c9c9; }
+@media (max-width: 560px) {
+  .notify { padding-top: 18px; }
+  .notify .logo, .notify .date { margin-bottom: 14px; }
+  .notify .form button { min-height: 74px; }
+}

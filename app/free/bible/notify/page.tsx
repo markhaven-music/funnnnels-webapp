@@ -18,7 +18,7 @@ export default async function Notify({ searchParams }: { searchParams: Promise<R
   const search = await searchParams;
   const live = videos(now).filter((v) => v.wistiaId);
   return (
-    <main className={`${s.page} ${poppins.variable}`}>
+    <main className={`${s.page} ${s.notify} ${poppins.variable}`}>
       <div className={s.glow} aria-hidden />
       <img className={s.logo} src="/funnels/shop/logo.webp" alt="Grind Studio" width={300} height={35} fetchPriority="high" />
       <div className={s.date}>

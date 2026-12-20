@@ -52,10 +52,16 @@ export async function GET(req: Request) {
     });
     if (s && s.bounced + s.complained > 0) console.log("suppression sync", JSON.stringify(s));
   }
+  const sms = process.env.SMS_LAUNCH === "on" || process.env.SMS_LAUNCH === "dry"
+    ? import("@/lib/launchSms").then(({ runLaunchSms }) => runLaunchSms(dryRun)).catch(() => {
+        console.error("SMS job failed");
+        return { blocked: "SMS job failed" };
+      })
+    : null;
   const report = await runOutbox({ budgetMs: 40_000, dryRun });
   const supportReport = await support;
   if (supportReport && ("error" in supportReport || ("inbox" in supportReport && supportReport.inbox + supportReport.sent > 0))) console.log("support sync", JSON.stringify(supportReport));
   const total = report.receipts + report.backups + report.reminders + report.sequence + report.broadcast + report.launch;
   if (total || report.failed || report.stopped) console.log(`email job${dryRun ? " (dry run)" : ""}`, JSON.stringify(report));
-  return Response.json({ dryRun, recovered, support: supportReport, ...report });
+  return Response.json({ dryRun, recovered, support: supportReport, sms: await sms, ...report });
 }

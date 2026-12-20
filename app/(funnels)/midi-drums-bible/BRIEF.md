@@ -82,7 +82,8 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   and 5 preview ZIPs (1,920 MP3s). EXODUS and REVELATION are two more ZIPs. All 14 plus both free samplers
   and the extracted ORACLE media live under the immutable R2 prefix midi-drums-bible/20261220/.
   Launch buyers get ORACLE in their browser. This release has no desktop installer, WAV kits or Hook Collection.
-- List signup and reminders use email only. Existing members can enter their signup email during the early hour.
+- 2026-12-20, owner: "sì ma gli sms li voglio usare". Email remains the access channel. Optional Twilio
+  launch alerts require a fresh, separate opt-in. Existing members can enter their signup email during the early hour.
   The early link credential lives in the scheduled email. Only its digest belongs in source control.
   All four video pages point to the sales page once early access starts. Video 4 opens publicly at noon New York.
 - Gift card applies in the cart on shop items marked “Add to cart”. Any unused credit remains on the card.

@@ -175,7 +175,7 @@ export const LEGAL_PAGES: LegalPage[] = [
         h: "11. TEXT MESSAGES (SMS)",
       },
       {
-        p: "If you give us your mobile number and tick the SMS consent box on one of our sign-up pages, we use that number only to send you the text messages you asked for, such as launch reminders. No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties. We only pass your number to our messaging provider (Amazon Web Services) so the messages can be delivered. Reply STOP to any message to stop receiving texts, or HELP for help. Message and data rates may apply.",
+        p: "If you give us your mobile number and tick the SMS consent box on one of our sign-up pages, we use that number only to send you the text messages you asked for, such as launch reminders. No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. Text messaging originator opt-in data and consent will not be shared with any third parties. We only pass your number to our messaging provider (Twilio) so the messages can be delivered. Reply STOP to any message to stop receiving texts, or HELP for help. Message and data rates may apply.",
       },
     ],
     address: false,

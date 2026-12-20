@@ -128,6 +128,7 @@ const PUBLIC = [
   /^\/account$/, // the customer login and its API
   /^\/api\/checkout\/account\/(login|verify|session)$/,
   // Email: Stripe's webhook, the email job (its own CRON_SECRET), unsubscribing.
+  /^\/api\/sms\/inbound$/, // Twilio signature verified inside the handler
   /^\/api\/webhooks\/stripe$/,
   /^\/api\/cron\/email$/,
   /^\/api\/cron\/support-agent$/, // the support agent (lib/supportAgent.ts), same CRON_SECRET
