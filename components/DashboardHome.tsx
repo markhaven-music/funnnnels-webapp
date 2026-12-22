@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { FunnelCard } from "@/components/FunnelCard";
 import { CURRENCIES, dayLabel, fromEur, money, moneyExact, Performance, SYMBOL, type Currency } from "@/components/HomeCharts";
-import { FunnelSection, isApart, isBlackFriday, isLeadMagnet, LeadMagnets } from "@/components/LeadMagnets";
+import { FunnelSection, isApart, isBlackFriday, isLaunch, isLeadMagnet, LeadMagnets } from "@/components/LeadMagnets";
 import { NewFunnelTile } from "@/components/NewFunnelTile";
 import { I } from "@/components/icons";
 import type { Analytics, Metrics } from "@/lib/analytics";
@@ -13,6 +13,7 @@ import { previousName, rangePhrase, type Range } from "@/lib/range";
 import type { FunnelStatus, StoredFunnel } from "@/lib/blocks";
 import { insights, type Insight } from "@/lib/insights";
 import { BF_FIRST_DAY, BF_FROM_MS, BF_LAST_DAY, BF_UNTIL_MS, italyTime } from "@/lib/bfEra";
+import { APART } from "@/lib/launchApart";
 import s from "./home.module.css";
 
 // The dashboard's first screen. One filter row (the range and the currency)
@@ -134,9 +135,11 @@ type Props = {
   analytics: Analytics | null;
   /** Opens dashboard → Black Friday, whose numbers this page leaves out. */
   onBlackFriday?: () => void;
+  /** Opens dashboard → Analytics, which counts the BIBLE launch too. */
+  onAnalytics?: () => void;
 };
 
-export function DashboardHome({ funnels: all, analytics, onBlackFriday }: Props) {
+export function DashboardHome({ funnels: all, analytics, onBlackFriday, onAnalytics }: Props) {
   const [tab, setTab] = useState<TabKey>("all");
   // The lead magnets (free packs) have their own section under the funnels that sell.
   const funnels = useMemo(() => all.filter((f) => !isApart(f)), [all]);
@@ -276,6 +279,12 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday }: Props)
               : <>Full price only: Black Friday ({italyTime(BF_FROM_MS)} → {italyTime(BF_UNTIL_MS)}) left out · see Black Friday →</>}
           </button>
         )}
+        {/* The BIBLE launch is in none of these numbers (lib/launchApart.ts): said with what was left out. */}
+        {data?.apart && data.apart.total.orders > 0 && (
+          <button type="button" className={s.bfNote} onClick={onAnalytics}>
+            {APART.name} launch left out: {data.apart.total.orders} order{data.apart.total.orders === 1 ? "" : "s"}, {money(fromEur(data.apart.total.revenue, cur, data.usdToEur), cur)} · see Analytics →
+          </button>
+        )}
         {data && !data.sources.stripe && <span className={s.warn}>Stripe isn&apos;t connected on this server: card sales are missing.</span>}
       </div>
 
@@ -339,6 +348,7 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday }: Props)
           <FunnelCard key={f.id} f={f} />
         ))}
       </div>
+      <FunnelSection title="Launches · not in the totals" funnels={all.filter((f) => isLaunch(f) && (tab === "all" || f.status === tab))} />
       <FunnelSection title="Black Friday" funnels={tab === "all" ? blackFriday : blackFriday.filter((f) => f.status === tab)} />
       <LeadMagnets funnels={shownMagnets} />
     </main>

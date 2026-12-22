@@ -83,7 +83,7 @@ export function Dashboard({ funnels: rows }: Props) {
       .catch(() => {});
   }, []);
   const funnels = useMemo(() => {
-    const stats: Record<string, Metrics> = Object.fromEntries((analytics?.funnels ?? []).map((f) => [f.slug, f.total]));
+    const stats: Record<string, Metrics> = Object.fromEntries([...(analytics?.funnels ?? []), ...(analytics?.apart ? [analytics.apart] : [])].map((f) => [f.slug, f.total]));
     // Totals with Black Friday, averages without (lib/analytics.ts Analytics.core).
     const core: Record<string, Metrics> = Object.fromEntries((analytics?.funnels ?? []).flatMap((f) => (f.core ? [[f.slug, f.core]] : [])));
     return withStats(rows, stats, CARD_RANGE, spend, core);
@@ -107,7 +107,7 @@ export function Dashboard({ funnels: rows }: Props) {
       />
       {navOpen && <div className="nav-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <TopBar trail={trail} onMenu={() => setNavOpen((o) => !o)} menuOpen={navOpen} />
-      {activeNav === "home"         && <DashboardHome funnels={funnels} analytics={analytics} onBlackFriday={() => setActiveNav("black-friday")} />}
+      {activeNav === "home"         && <DashboardHome funnels={funnels} analytics={analytics} onBlackFriday={() => setActiveNav("black-friday")} onAnalytics={() => setActiveNav("analytics")} />}
       {activeNav === "black-friday" && <BlackFridayPanel />}
       {activeNav === "funnels"      && <MainPanel funnels={funnels} spend={spend} />}
       {activeNav === "products"     && <ProductsPanel />}

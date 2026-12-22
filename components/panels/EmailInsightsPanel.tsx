@@ -43,7 +43,7 @@ function useAllRevenue(range: Range, home: Analytics | null): number | null {
       .then((a) => a && setLoaded((l) => ({ ...l, [range]: a.days.reduce((n, d) => n + d.revenue, 0) })))
       .catch(() => {});
   }, [range, loaded]);
-  if (range === "28d") return home ? home.days.reduce((n, d) => n + d.revenue, 0) : null;
+  if (range === "28d") return home ? home.days.reduce((n, d) => n + d.revenue, 0) + (home.apart?.total.revenue ?? 0) : null; // the BIBLE launch sells by email: counted here
   return loaded[range] ?? null;
 }
 

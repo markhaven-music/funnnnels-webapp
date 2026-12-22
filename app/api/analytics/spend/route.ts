@@ -19,5 +19,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ error: "since and until must be days (YYYY-MM-DD), since first" }, { status: 400 });
   }
   const era = q.get("era");
-  return NextResponse.json(await spendByDay(since, until, isEra(era) ? era : "all"), { headers: { "cache-control": "no-store" } });
+  // &launch=0: without the BIBLE launch's ads (lib/launchApart.ts), like the home's sales.
+  const noLaunch = q.get("launch") === "0";
+  return NextResponse.json(await spendByDay(since, until, isEra(era) ? era : "all", noLaunch), { headers: { "cache-control": "no-store" } });
 }

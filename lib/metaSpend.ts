@@ -15,6 +15,7 @@
 
 import { addDays, dayIn, instantAt } from "@/lib/tz";
 import { BF_FIRST_DAY, BF_FROM_MS, BF_UNTIL_MS, bfShare, type Era } from "@/lib/bfEra";
+import { APART } from "@/lib/launchApart";
 import { bfAdIds } from "@/lib/bfAds";
 
 const GRAPH = "https://graph.facebook.com/v23.0";
@@ -84,7 +85,8 @@ export type MetaDaily = { connected: false; reason: string } | { connected: true
  * them on its own days and counts the days before it at full price (the comparison); an hour cut
  * by the window is shared out by its minutes.
  */
-export async function spendByDay(since: string, until: string, era: Era = "all"): Promise<MetaDaily> {
+/** noLaunch: without the BIBLE launch's campaigns (lib/launchApart.ts). */
+export async function spendByDay(since: string, until: string, era: Era = "all", noLaunch = false): Promise<MetaDaily> {
   const token = process.env.META_ADS_TOKEN;
   if (!token) return { connected: false, reason: "Meta isn't connected (no META_ADS_TOKEN)." };
   if (since < SPEND_SINCE) since = SPEND_SINCE;
@@ -99,6 +101,7 @@ export async function spendByDay(since: string, until: string, era: Era = "all")
       time_increment: "1",
       breakdowns: HOURLY,
       time_range: JSON.stringify({ since: addDays(since, -1), until: laUntil }),
+      ...(noLaunch ? { filtering: JSON.stringify([{ field: "campaign.name", operator: "NOT_CONTAIN", value: APART.campaign }]) } : {}),
       limit: "500",
       access_token: token,
     }),

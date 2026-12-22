@@ -147,9 +147,10 @@ export type StoredFunnel = {
   profitValue?: number;
   /**
    * Listed apart from the funnels that sell: "lead-magnet" under Lead magnets (the free packs),
-   * "black-friday" under Black Friday (the copies at 9.99, lib/blackFriday.ts).
+   * "black-friday" under Black Friday (the copies at 9.99, lib/blackFriday.ts),
+   * "launch" under Launches (lib/launchApart.ts).
    */
-  category?: "lead-magnet" | "black-friday";
+  category?: "lead-magnet" | "black-friday" | "launch";
 };
 
 export function defaultProps<T extends BlockType>(

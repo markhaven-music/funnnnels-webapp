@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { I } from "@/components/icons";
 import { FunnelCard } from "@/components/FunnelCard";
-import { FunnelSection, isApart, isBlackFriday, isLeadMagnet, LeadMagnets } from "@/components/LeadMagnets";
+import { FunnelSection, isApart, isBlackFriday, isLaunch, isLeadMagnet, LeadMagnets } from "@/components/LeadMagnets";
 import { NewFunnelTile } from "@/components/NewFunnelTile";
 import type { FunnelStatus, StoredFunnel } from "@/lib/blocks";
 import type { FunnelSpend } from "@/lib/funnelSpend";
@@ -133,6 +133,7 @@ export function MainPanel({ funnels: all, spend }: Props) {
           <FunnelCard key={f.id} f={f} />
         ))}
       </div>
+      <FunnelSection title="Launches · not in the totals" funnels={all.filter((f) => isLaunch(f) && (tab === "all" || f.status === tab))} />
       <FunnelSection title="Black Friday" funnels={tab === "all" ? blackFriday : blackFriday.filter((f) => f.status === tab)} />
       <LeadMagnets funnels={shownMagnets} />
     </main>

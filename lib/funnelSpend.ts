@@ -1,4 +1,5 @@
 import { getAnalytics } from "@/lib/analytics";
+import { APART, isApartCampaign } from "@/lib/launchApart";
 import { SPEND_SINCE, spendByAd } from "@/lib/metaSpend";
 import { rangeDays, type Range } from "@/lib/range";
 import { BF_FIRST_DAY, BF_LAST_DAY, type Era } from "@/lib/bfEra";
@@ -37,6 +38,8 @@ export type FunnelSpend =
       since: string;
       until: string;
       byFunnel: Record<string, FunnelAds>;
+      /** With core: the BIBLE launch's ads, visitors and orders, in none of the other numbers (lib/launchApart.ts). */
+      apart?: FunnelAds;
       /** Spend on ads whose visitors went to a free pack (lead magnets). */
       leadMagnets: number;
       /** Spend on ads with no recorded visit, so no funnel. */
@@ -131,7 +134,7 @@ export async function getFunnelSpend(range: Range, era: Era = "all", core = fals
     core ? spendByAd(since, last, "regular") : Promise.resolve(null),
   ]);
   if (!meta.connected) return meta;
-  const slugs = a.funnels.map((f) => f.slug);
+  const slugs = [...a.funnels.map((f) => f.slug), ...(a.apart ? [APART.slug] : [])];
   const place = await funnelOfAds(meta.ads, slugs);
 
   const byFunnel: Record<string, FunnelAds> = {};
@@ -139,9 +142,16 @@ export async function getFunnelSpend(range: Range, era: Era = "all", core = fals
     byFunnel[f.slug] = { spend: 0, visitors: f.total.visitors, revenue: f.total.revenue, net: f.total.net, orders: f.total.orders };
     if (f.core) byFunnel[f.slug].core = { spend: 0, visitors: f.core.visitors, revenue: f.core.revenue, net: f.core.net, orders: f.core.orders };
   }
+  const b = a.apart?.total;
+  const apart: FunnelAds | undefined = b && { spend: 0, visitors: b.visitors, revenue: b.revenue, net: b.net, orders: b.orders };
   let leadMagnets = 0;
   let unplaced = 0;
   for (const ad of meta.ads) {
+    // The launch's ads went to its free videos, so by their clicks they'd count as a free pack's.
+    if (apart && (isApartCampaign(ad.campaignName) || place.get(ad.adId) === APART.slug)) {
+      apart.spend += ad.spend;
+      continue;
+    }
     const f = place.get(ad.adId);
     if (f === "free") leadMagnets += ad.spend;
     else if (f && byFunnel[f]) byFunnel[f].spend += ad.spend;
@@ -154,5 +164,5 @@ export async function getFunnelSpend(range: Range, era: Era = "all", core = fals
       if (c) c.spend += ad.spend;
     }
   }
-  return { connected: true, currency: meta.currency, since, until: last, byFunnel, leadMagnets, unplaced };
+  return { connected: true, currency: meta.currency, since, until: last, byFunnel, ...(apart ? { apart } : {}), leadMagnets, unplaced };
 }

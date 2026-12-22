@@ -6,6 +6,7 @@ import { FBB_LP } from "@/app/(funnels)/famous-beats-bundle/landingTest";
 import { POPUP_OFFER } from "@/app/(funnels)/jazz-midi-pack/offerPopup";
 import { ASTRO_FUNNEL, type Step } from "@/lib/beacon";
 import { codeFunnels, funnelLabel } from "@/lib/funnels";
+import { APART } from "@/lib/launchApart";
 import { KIT_HOME, SHOP_URL } from "@/lib/liveUrl";
 import { SHOP_SLUG } from "@/lib/shop";
 import { paypal, paypalConfigured, type PayPalOrder } from "@/lib/paypal";
@@ -286,6 +287,8 @@ export type Analytics = {
    * the Black Friday ads brought, for AOV, conversion, ROAS and cost per visitor.
    */
   core?: boolean;
+  /** With core: the BIBLE launch over the same range, left out of every other number here (lib/launchApart.ts). */
+  apart?: FunnelStats;
   since: string | null;
   /** The range's last day, included ("2026-11-06" for yesterday). */
   until: string;
@@ -747,7 +750,7 @@ export async function getAnalytics(range: Range, opts: { since?: string; era?: E
   // The day-by-day rows reach back one range more, for the comparison.
   const span = era === "bf" ? Math.round((Date.parse(last) - Date.parse(since!)) / DAY) + 1 : (rangeLength(range, now) ?? 0);
   const before = since ? addDays(since, -span) : null;
-  const [rangeViews, bfRows, allViews, dayRows, rate, trackingSince, testStarts, paypal, ...stripeLists] = await Promise.all([
+  const [rangeViewsAll, bfRowsAll, allViews, dayRowsAll, rate, trackingSince, testStarts, paypal, ...stripeLists] = await Promise.all([
     soft("visitors", viewTotals(since, after), []),
     era === "all" && !core ? Promise.resolve([] as BfViewRow[]) : soft("Black Friday visitors", bfViewRows(), []),
     range === "all" ? Promise.resolve(null) : soft("visitors (all time)", viewTotals(null), []),
@@ -760,12 +763,15 @@ export async function getAnalytics(range: Range, opts: { since?: string; era?: E
   ]);
   // Pounds and francs (the funnels since 2026-11-16) are counted in the euro column, converted (inEuros).
   const fx = await eurPer();
-  const allSales = [...paypal, ...stripeLists.flat()].map((s) => inEuros(s, fx));
+  const everySale = [...paypal, ...stripeLists.flat()].map((s) => inEuros(s, fx));
+  // The home and the funnel cards (core) leave the BIBLE launch out of everything (lib/launchApart.ts).
+  const kept = <T extends { funnel: string }>(rows: T[]) => (core ? rows.filter((r) => r.funnel !== APART.slug) : rows);
+  const [allSales, rangeViews, bfRows, dayRows] = [kept(everySale), kept(rangeViewsAll), kept(bfRowsAll), kept(dayRowsAll)];
   // The visits per day since the first test that runs on days rather than letters (TestDef.windows).
   const firstWindow = TESTS.flatMap((t) => Object.values(t.windows ?? {}).map((w) => w.days[0])).sort()[0];
   const windowDays = firstWindow ? await soft("visitors per day (tests)", viewDays(firstWindow), []) : [];
   const ratedFrom = trackingSince ? startOfDay(trackingSince) : Infinity;
-  for (const s of allSales) s.rated = s.created >= ratedFrom;
+  for (const s of everySale) s.rated = s.created >= ratedFrom;
   // Which orders the Black Friday ads brought (lib/bfEra.ts bfFor): the store-wide hours' orders by the buyer's ad.
   if (era !== "all" || core) {
     const fromBfAds = await soft("Black Friday orders by ad", bfOrderIds(), new Set<string>());
@@ -806,7 +812,13 @@ export async function getAnalytics(range: Range, opts: { since?: string; era?: E
   const coreBySlug = core
     ? new Map(build(withEra(rangeViews, bfRows, "regular", since && since > VISITS_FROM ? since : VISITS_FROM, last), sales.filter((s) => !s.bf)).map((f) => [f.slug, f.total]))
     : null;
-  const funnels: FunnelStats[] = build(views, sales).map((f) => (coreBySlug ? { ...f, core: coreBySlug.get(f.slug) } : f));
+  const apart = core
+    ? build(
+        rangeViewsAll.filter((v) => v.funnel === APART.slug),
+        everySale.filter((s) => s.funnel === APART.slug && s.created >= sinceMs && s.created < untilMs),
+      ).find((f) => f.slug === APART.slug)
+    : undefined;
+  const funnels: FunnelStats[] = build(views, sales).filter((f) => !core || f.slug !== APART.slug).map((f) => (coreBySlug ? { ...f, core: coreBySlug.get(f.slug) } : f));
   const days = daily(range !== "all" || era === "bf", since, last, dayRows, allSales, rate, trackingSince, era, bfByDay(bfRows));
   if (core) {
     const regular = daily(range !== "all", since, last, dayRows, allSales, rate, trackingSince, "regular", bfByDay(bfRows));
@@ -818,7 +830,7 @@ export async function getAnalytics(range: Range, opts: { since?: string; era?: E
   return {
     range,
     era,
-    ...(core ? { core: true } : {}),
+    ...(core ? { core: true, apart } : {}),
     since,
     until: last,
     trackingSince,

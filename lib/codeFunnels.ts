@@ -1,6 +1,7 @@
 import type { Metrics } from "@/lib/analytics";
 import type { StoredFunnel } from "@/lib/blocks";
 import type { FunnelSpend } from "@/lib/funnelSpend";
+import { APART } from "@/lib/launchApart";
 import { shotSrc } from "@/lib/shots";
 
 // The funnels built in code (app/(funnels)/<slug>) on the dashboard's funnel
@@ -48,6 +49,8 @@ const CARDS: CodeCard[] = [
     name: "MIDI DRUMS BIBLE",
     image: shotSrc("midi-drums-bible", "preview"),
     steps: 3,
+    tag: "Launch",
+    category: "launch",
   },
   // The free lead magnets (app/free), listed apart under Lead magnets, one card per
   // pack. Each opens its map (lib/funnelMap.ts freePacksMap): the sign-up page, then
@@ -100,7 +103,7 @@ const shortDay = (d: string) =>
 /** The card's ad numbers, when Meta is connected and the funnel had ad spend or sales in those days. */
 function adsOf(slug: string, spend: FunnelSpend | null): StoredFunnel["ads"] {
   if (!spend?.connected) return undefined;
-  const a = spend.byFunnel[slug];
+  const a = slug === APART.slug ? (spend.apart ?? spend.byFunnel[slug]) : spend.byFunnel[slug];
   if (!a || (a.spend === 0 && a.revenue === 0)) return undefined;
   const profit = a.net - a.spend;
   // Cost per visitor and ROAS without Black Friday (FunnelAds.core); spend and profit with it.
@@ -124,7 +127,7 @@ export function withStats(funnels: StoredFunnel[], stats: Record<string, Metrics
     const m = stats[f.id];
     if (!m) return f;
     const ads = adsOf(f.id, spend);
-    const a = spend?.connected ? spend.byFunnel[f.id] : undefined;
+    const a = spend?.connected ? (f.id === APART.slug ? (spend.apart ?? spend.byFunnel[f.id]) : spend.byFunnel[f.id]) : undefined;
     const c = core[f.id] ?? m;
     const cvr = c.visitors > 0 ? `${((c.ratedOrders / c.visitors) * 100).toFixed(1)}%` : "—";
     return {

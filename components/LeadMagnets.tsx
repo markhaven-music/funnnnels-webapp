@@ -5,8 +5,10 @@ import type { StoredFunnel } from "@/lib/blocks";
 export const isLeadMagnet = (f: StoredFunnel) => f.category === "lead-magnet";
 /** The Black Friday copies (category "black-friday", lib/blackFriday.ts), listed apart too. */
 export const isBlackFriday = (f: StoredFunnel) => f.category === "black-friday";
+/** A launch, out of the dashboard's totals (category "launch", lib/launchApart.ts), listed apart too. */
+export const isLaunch = (f: StoredFunnel) => f.category === "launch";
 /** Listed in a section of its own, not among the funnels that sell. */
-export const isApart = (f: StoredFunnel) => isLeadMagnet(f) || isBlackFriday(f);
+export const isApart = (f: StoredFunnel) => isLeadMagnet(f) || isBlackFriday(f) || isLaunch(f);
 
 /** A section of cards under the funnels' grid, with its own heading; nothing when there are none. */
 export function FunnelSection({ title, funnels }: { title: string; funnels: StoredFunnel[] }) {
