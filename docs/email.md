@@ -74,6 +74,7 @@ twice an hour from the email cron (the IAM user `funnnnels-ses` may call
 - **No product plugs in the PS**, above all TOP HITS ("smetti di pluggare top
   hits nei PS nessuno lo compra", 2026-11-30). A PS may ask for a reply or
   say what comes next, with no link.
+- **No guarantee, no refund** in any broadcast, sequence or launch email (owner 2026-12-24: "non la pushiamo"). The 60-day quality guarantee stays on the pages and in the Terms only.
 - Links in the text are FL Studio / Matrix green, `#00b034`, bold and
   underlined (`LINK` in `lib/mail.ts`); the footer's stay grey.
 

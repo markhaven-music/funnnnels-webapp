@@ -78,8 +78,6 @@ That is 10,496 MIDI files.
 
 You also get bass lines that fit the chords.
 
-You have a 60-day guarantee.
-
 An average producer reads this and stays with his three notes but you know better.
 
 – Grind Studio$b$)
@@ -140,8 +138,6 @@ The MIDI Drum Kit costs €27 and you pay one time.
 You get 10,296 MIDI drum files, sorted by drum.
 
 You use them with the sounds you already have.
-
-You have a 60-day guarantee.
 
 You already know if this is for you.
 
@@ -204,8 +200,6 @@ You get 82 chord progressions and 10,496 MIDI files.
 
 You also get bass lines that fit the chords.
 
-You have a 60-day guarantee.
-
 You already know if this is for you.
 
 – Grind Studio$b$)
@@ -262,8 +256,6 @@ The MIDI Drum Kit costs €27 and you pay one time.
 You get 10,296 MIDI drum files, sorted by drum.
 
 You use them with the sounds you already have.
-
-You have a 60-day guarantee.
 
 An average producer reads this email and does nothing again.
 
@@ -327,8 +319,6 @@ The Famous Beats Bundle costs €27 and you pay one time.
 You get the drums of 320 famous songs as MIDI.
 
 You can use them in your music.
-
-You have a 60-day guarantee.
 
 You need both and you already know it.
 

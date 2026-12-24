@@ -60,6 +60,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
   (Trap 120 to 164). Phonk, Slow Bounce, Drill unchanged. Beats the launch videos play (Trap 1, 8, 14, 37, Pain
   Trap 1) and MIDI Drum Kit Vol.2 stay as they were.
 - Guarantee: 60-day quality guarantee, never "money back" (memory never-money-back).
+- 2026-12-24 (owner, after the Dec 24 "my promise to you" email offered a refund: "Don't incentivize people to refund", then "va bene se la promessa sta sul sito, però non la pushiamo"): the guarantee stays on the pages, Terms and Refund Policy; no email mentions it or a refund. That email was stopped after 1,134 sends.
 - No reviews on the page: none exist for this product, none invented.
 
 ## The product (~/Desktop/MIDI Drum Kit 2 Tools, mdk2.py)
