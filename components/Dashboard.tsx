@@ -107,7 +107,7 @@ export function Dashboard({ funnels: rows }: Props) {
       />
       {navOpen && <div className="nav-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <TopBar trail={trail} onMenu={() => setNavOpen((o) => !o)} menuOpen={navOpen} />
-      {activeNav === "home"         && <DashboardHome funnels={funnels} analytics={analytics} onBlackFriday={() => setActiveNav("black-friday")} onAnalytics={() => setActiveNav("analytics")} />}
+      {activeNav === "home"         && <DashboardHome funnels={funnels} analytics={analytics} onBlackFriday={() => setActiveNav("black-friday")} onLaunches={() => setActiveNav("launches")} />}
       {activeNav === "black-friday" && <BlackFridayPanel />}
       {activeNav === "funnels"      && <MainPanel funnels={funnels} spend={spend} />}
       {activeNav === "products"     && <ProductsPanel />}
