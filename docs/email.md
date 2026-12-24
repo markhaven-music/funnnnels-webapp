@@ -74,6 +74,12 @@ twice an hour from the email cron (the IAM user `funnnnels-ses` may call
 - **No product plugs in the PS**, above all TOP HITS ("smetti di pluggare top
   hits nei PS nessuno lo compra", 2026-11-30). A PS may ask for a reply or
   say what comes next, with no link.
+- **A launch email carries the countdown to the close** (owner 2026-12-24:
+  "devi mettere il countdown sulla pagina e sulle email"): the line
+  `[countdown: bible]` on its own. It is a picture drawn at the moment the
+  email is opened (`/api/checkout/countdown`, `lib/emailClock.ts`: add a launch
+  to `CLOCKS`), not a link; mail apps that hide pictures show the closing time
+  in words. Its look: `tools/email_clock.mjs`.
 - Links in the text are FL Studio / Matrix green, `#00b034`, bold and
   underlined (`LINK` in `lib/mail.ts`); the footer's stay grey.
 

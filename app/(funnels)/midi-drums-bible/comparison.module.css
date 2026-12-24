@@ -1,0 +1,34 @@
+.comparison {
+  grid-column:1/-1; width:100%; min-width:0; max-width:860px; padding:24px;
+  margin:16px auto 0; border-radius:14px; background:#0b0b0be6;
+  border:1px solid #66502f; font-family:var(--font-display),sans-serif;
+}
+.comparison button {appearance:none; border:none; background:none; color:inherit; font:inherit; padding:0; cursor:pointer; touch-action:manipulation}
+.comparison button:focus-visible {outline:2px solid #ffdc8a; outline-offset:3px}
+.head,.switches,.artist {display:flex;align-items:center}
+.head {gap:16px;flex-wrap:wrap}
+.artist {flex-direction:column;align-items:flex-start;gap:3px;flex:1;min-width:125px}
+.artist strong {color:#ffe7c2;font:800 clamp(18px,2.4vw,25px)/1.16 var(--font-title),serif}
+.artist small {font-size:15px; color:#d5c9b8; font-variant-numeric:tabular-nums}
+.transport {display:grid;place-items:center;min-width:46px;min-height:48px}
+.switches {gap:4px;padding:4px;background:#1a1815;border:1px solid #584732;border-radius:12px}
+.switches button {border-radius:8px; padding:6px 16px; min-height:44px; font-size:15px; color:#e4d8c5;font-weight:600}
+.switches button[aria-pressed=true] {background:linear-gradient(#ffe6a9,#e7b65f);color:#160e04;box-shadow:0 2px 6px #0009}
+.switches button:active {transform:scale(.97)}
+.switches button[aria-pressed=false]:hover{color:#fff;background:#37332d}
+.feedback {font-size:14px; color:#f5dcad; display:block; font-weight:500; text-align:left;margin-top:12px}
+.feedback:empty{ display:none }
+.comparison .tip {font-size:15px; font-weight:400; margin:15px 0 0; color:#dfd3bf; text-align:left;line-height:1.55;text-wrap:pretty}
+.sweep {margin:18px 0 0;height:3px;border-radius:3px;overflow:hidden;background:#ffffff21}
+.sweep div{height:100%;transform-origin:0 50%;background:#e8bc73;transform:scaleX(0)}
+@media(max-width:680px){
+  .comparison{padding:17px 12px;border-radius:9px}
+  .head {display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px}
+  .artist{min-width:0}
+  .artist small{font-size:14px}
+  .switches,.switches button{width:100%}
+  .switches{grid-column:1/-1}
+  .switches button{font-size:14px;padding:6px 3px}
+  .comparison .tip{font-size:14px;margin-top:13px}
+}
+@media (max-width:375px){.switches button{font-size:13px}}

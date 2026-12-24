@@ -2,10 +2,13 @@ import type { Metadata } from "next";
 import poppins from "@/app/_fonts/poppins-400-500-600-700-800.module.css";
 import { cookies } from "next/headers";
 import { SESSION_COOKIE, purchasesOf, readSession, type Lang } from "@/lib/account";
-import { SIGN, isCurrency } from "@/lib/geo";
-import { giftsOf, type GiftCard } from "@/lib/gift";
+import { SIGN, isCurrency, listOf } from "@/lib/geo";
+import { giftsOf } from "@/lib/gift";
 import { SUPPORT } from "@/lib/ses";
 import { Clarity } from "@/app/(funnels)/Clarity";
+import { BIBLE_FUNNEL } from "@/lib/bibleCounts";
+import { BibleOrder } from "./BibleOrder";
+import { cardActivity } from "./bible-credit";
 import { copyFor } from "./copy";
 import { LoginForm } from "./LoginForm";
 import a from "./account.module.css";
@@ -21,18 +24,20 @@ const DATES: Record<Lang, string> = { en: "en-US", fr: "fr-FR", es: "es-ES", de:
 async function pageState() {
   const jar = await cookies();
   const session = readSession(jar.get(SESSION_COOKIE)?.value);
-  const purchases = session ? await purchasesOf(session.e) : [];
-  // The buyer's gift cards for the shop (lib/gift.ts), by the order that earned each: shown with that order.
-  const cards: GiftCard[] = session
-    ? await giftsOf(session.e).catch((err) => {
-        console.error("account: gift cards", err instanceof Error ? err.message : err);
-        return [];
-      })
-    : [];
+  const [purchases, cards] = await Promise.all([
+    session ? purchasesOf(session.e) : [],
+    session ? giftsOf(session.e).catch((err) => {
+      console.error("account: gift cards", err instanceof Error ? err.message : err);
+      return [];
+    }) : [],
+  ]);
+  // Only read activity for cards visitors can see on their own BIBLE orders.
+  const eligible = new Set(purchases.filter((p) => p.funnel === BIBLE_FUNNEL).map((p) => p.id));
   const gifts = new Map(cards.map((c) => [c.sourceOrder, c]));
+  const activity = await cardActivity(cards.filter((card) => eligible.has(card.sourceOrder)));
   // English always: the store and its "My downloads" are in English, no switch.
   const lang: Lang = "en";
-  return { session, purchases, gifts, lang };
+  return { session, purchases, gifts, activity, lang };
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -41,7 +46,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Account({ searchParams }: { searchParams: Promise<{ expired?: string }> }) {
   const { expired } = await searchParams;
-  const { session, purchases, gifts, lang } = await pageState();
+  const { session, purchases, gifts, activity, lang } = await pageState();
   const c = copyFor(lang);
   const date = new Intl.DateTimeFormat(DATES[lang], { day: "numeric", month: "long", year: "numeric" });
 
@@ -72,6 +77,9 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <ul className={a.items}>
             {purchases.map((p) => {
               const gift = gifts.get(p.id);
+              if (p.funnel === BIBLE_FUNNEL && p.files.some(f => f.key === "pack")) {
+                return <BibleOrder key={p.id} purchase={p} gift={gift} activity={activity.get(p.id)} bought={p.date ? c.bought(date.format(p.date)) : undefined} />;
+              }
               return (
                 <li key={p.id} className={a.item}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -94,7 +102,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
                     </div>
                     {gift && (
                       <p className={a.gift} data-clarity-mask="True">
-                        Your {isCurrency(p.currency) ? SIGN[p.currency] : ""}
+                        Your {isCurrency(p.currency) ? SIGN[listOf(p.currency)] : ""}
                         {gift.amountCents / 100} gift card: <b>{gift.code}</b>. <a href={`/shop/cart?gift=${gift.code}`}>Use it on shop packs marked “Add to cart”</a>
                       </p>
                     )}

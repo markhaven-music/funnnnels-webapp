@@ -46,8 +46,11 @@ export async function POST(req: Request) {
   const bumps = pickedBumps(f, body);
   // MIDI DRUMS BIBLE: the launch hours, the list's head start and the 10 Collector Boxes (lib/bibleGate.ts).
   if (f.slug === bible.slug) {
+    if (Array.isArray(body.bumps) && body.bumps.some((id: unknown) => !bumps.some(b => b.id === id))) {
+      return NextResponse.json({ error: "The extras have changed. Reload the page and check your order before paying." }, { status: 409 });
+    }
     const no = await bibleCheckoutError({ now, early: (await cookies()).get(EARLY_COOKIE)?.value, bumps: bumps.map((b) => b.id) });
-    if (no) return NextResponse.json({ error: no }, { status: 403 });
+    if (no) return NextResponse.json(no, { status: 403 });
   }
   // Already theirs (lib/alreadyOwned.ts): their files, not a second charge.
   const owned = await alreadyOwnedError(email, f);

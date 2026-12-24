@@ -16,7 +16,7 @@ import { Beacon } from "../../Beacon";
 import { Clarity } from "../../Clarity";
 import { funnel, unlocked } from "../funnel";
 import { noteBoxOrder } from "@/lib/bibleBox";
-import { SIGN, isCurrency } from "@/lib/geo";
+import { SIGN, isCurrency, listOf } from "@/lib/geo";
 import { GIFT_CENTS, noteGift } from "@/lib/gift";
 import { BoxAddress } from "../BoxAddress";
 import g from "./gift.module.css";
@@ -45,9 +45,9 @@ const LABELS: Record<string, string> = {
 export default async function ThankYou({
   searchParams,
 }: {
-  searchParams: Promise<{ payment_intent?: string; paypal_order?: string; u?: string; preview?: string }>;
+  searchParams: Promise<{ payment_intent?: string; paypal_order?: string; u?: string; preview?: string; currency?: string; packOnly?: string }>;
 }) {
-  const { payment_intent, paypal_order, u, preview } = await searchParams;
+  const { payment_intent, paypal_order, u, preview, currency, packOnly } = await searchParams;
   // Its words, with the dashboard's edits (funnel map → Edit).
   const w = await wordsFor(funnel.slug, "thank-you", THANKS);
   // The names dashboard → Products gives the add-ons and upsells (an added add-on too).
@@ -81,22 +81,37 @@ export default async function ThankYou({
   // The dashboard's preview (?preview=1, not counted: lib/beacon.ts) with no order:
   // the page as someone who bought everything sees it, its buttons inert.
   const sample = !order && preview === "1";
+  const showExtras = sample && packOnly !== "1";
   const paid = sample || order?.status === "succeeded";
   const pending = order?.status === "processing";
   const downloads = sample
-    ? unlocked(["pack", ...funnel.bumps.map((b) => b.id), ...funnel.offers.map((o) => o.id)]).map((key) => ({ order: "preview", key }))
+    ? unlocked(["pack", ...(showExtras ? funnel.bumps.map((b) => b.id) : [])]).map((key) => ({ order: "preview", key }))
     : paid && order
       ? [order, ...upsells].flatMap((o) => unlocked(o.items).map((key) => ({ order: o.id, key })))
       : [];
   const state = paid ? w.paid : pending ? w.pending : w.failed;
-  // The gift card in the buyer's currency: €25, $25, £25 or CHF 25, with that currency's picture.
-  const giftCurrency = order && isCurrency(order.currency) ? order.currency : "eur";
+  const group = (keys: string[]) => downloads.filter(d => keys.includes(d.key));
+  const parts = downloads.filter(d => /^(vault|previews)-/.test(d.key));
+  const files = (list: typeof downloads) => (
+    <div className={t.list}>
+      {list.map(({ order: id, key }) => (
+        <a key={id + "-" + key} className={key === "pack" ? `${s.orange} ${t.btn} ${g.mainDownload}` : t.ghost}
+          href={sample ? "#" : `/${funnel.slug}/download?order=${id}&file=${key}`}>
+          {fill(w.download, { name: labels[key] ?? key })}
+        </a>
+      ))}
+    </div>
+  );
+  // The shop prices packs in euros or dollars, even if the funnel uses £ or CHF.
+  const giftCurrency = listOf(order && isCurrency(order.currency) ? order.currency : sample && isCurrency(currency) ? currency : "eur");
   const gift = sample ? { code: "BIBLE-XXXX-XXXX", worth: GIFT_CENTS / 100 } : paid && card ? { code: card.code, worth: card.amountCents / 100 } : null;
 
   return (
-    <main className={`${s.page} ${fontVars}`}>
-      <Beacon funnel={funnel.slug} page="thank-you" />
-      <Clarity purchase={paid && !!order} />
+    <main className={`${s.page} ${fontVars} ${g.receipt}`}>
+      {!sample && <>
+        <Beacon funnel={funnel.slug} page="thank-you" />
+        <Clarity purchase={paid && !!order} />
+      </>}
       {paid && order && <PurchasePixel orderId={order.id} value={order.amount} currency={order.currency} product={funnel.product} />}
       {upsells.map((up) => (
         <PurchasePixel key={up.id} orderId={up.id} value={up.amount} currency={up.currency} product={labels[up.offer!] ?? funnel.product} />
@@ -106,24 +121,20 @@ export default async function ThankYou({
         <img className={s.logo} src="/funnels/top-hits-midi-bundle/logo.png" alt="GRIND STUDIO" width={900} height={103} />
       </header>
       <section className={t.wrap}>
-        <h1 className={t.title}>{state.title}</h1>
-        <p className={t.lead}>{state.lead}</p>
-        {downloads.length > 0 && (
-          <div className={t.list}>
-            {downloads.map(({ order: id, key }) => (
-              <a key={`${id}-${key}`} className={key === "pack" ? `${s.orange} ${t.btn}` : t.ghost} href={`/${funnel.slug}/download?order=${id}&file=${key}`}>
-                {fill(w.download, { name: labels[key] ?? key })}
-              </a>
-            ))}
+        {downloads.some(d => d.key === "pack") && <p className={g.eyebrow}>MIDI DRUMS BIBLE</p>}
+        <h1 className={t.title}>{paid ? "Your library is ready." : state.title}</h1>
+        <p className={t.lead}>{paid ? "Start with Trap 01 and the matching PSALMS folder at 154 BPM. Your six bonuses stay in your GRIND STUDIO account." : state.lead}</p>
+        {downloads.some(d => d.key === "pack") && (
+          <div className={`${t.list} ${g.start}`}>
+            <a className={t.ghost} href={order ? `/${funnel.slug}/oracle?order=${order.id}` : "#"}>Open ORACLE · Find a beat</a>
           </div>
         )}
-        {/* ORACLE (bonus #3, ../oracle): the pack's beat finder, opened with this order. */}
-        {(sample || (paid && order && unlocked(order.items).includes("pack"))) && (
-          <div className={t.list}>
-            <a className={t.ghost} href={order ? `/${funnel.slug}/oracle?order=${order.id}` : "#"}>
-              Open ORACLE: find the right beat for your song
-            </a>
-          </div>
+        {downloads.length > 0 && files(group(["pack", "psalms", "swing", "exodus", "revelation", "top-hits-2"]))}
+        {parts.length > 0 && (
+          <details className={g.group}>
+            <summary>Download the Vault and MP3 previews</summary>
+            {files(parts)}
+          </details>
         )}
         {gift && (
           <div className={g.gift}>
@@ -142,7 +153,7 @@ export default async function ThankYou({
             </a>
           </div>
         )}
-        {paid && (
+        {paid && !sample && (
           <p className={t.note} data-clarity-mask="True">
             <Slots
               text={fill(w.receipt, { provider: order?.provider === "paypal" ? "PayPal" : "Stripe", to: order?.email ? fill(w.receiptTo, { email: order.email }) : "" })}
@@ -150,7 +161,7 @@ export default async function ThankYou({
             />
           </p>
         )}
-        {(box || sample) && <BoxAddress order={order?.id ?? "preview"} />}
+        {(box || showExtras) && <BoxAddress order={order?.id ?? "preview"} />}
         {paid && (
           <p className={t.account}>
             <Slots text={w.account} slots={{ account: <a href={ACCOUNT_URL}>{ACCOUNT_URL.replace("https://", "")}</a> }} />

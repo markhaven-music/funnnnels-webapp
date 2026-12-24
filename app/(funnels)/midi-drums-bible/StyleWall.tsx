@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { stopClip } from "../webAudioClip";
+import { useRef, useState } from "react";
+import { useBeatPreview } from "./useBeatPreview";
 import p from "./premium.module.css";
 
 // The wall of the 48 style boxes. A box opens its 40 beats, each one to play (owner 2026-12-15: "se clicco sui vari
@@ -22,37 +22,13 @@ export function StyleWall({
   words: { hint: string; count: string; beat: string; cta: string; close: string };
 }) {
   const [open, setOpen] = useState<WallStyle | null>(null);
-  const [on, setOn] = useState<number | null>(null);
-  const [pos, setPos] = useState(0);
   const dlg = useRef<HTMLDialogElement>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
-
-  const stop = () => {
-    audio.current?.pause();
-    setOn(null);
-    setPos(0);
-  };
-  useEffect(() => () => audio.current?.pause(), []);
-
+  const {playing: active, toggle, stop, error, pos} = useBeatPreview();
   const show = (x: WallStyle) => {
     setOpen(x);
     dlg.current?.showModal();
   };
   const close = () => dlg.current?.close();
-
-  const toggle = (n: number) => {
-    if (!open) return;
-    if (on === n) return stop();
-    stopClip(); // the page's other players
-    const a = (audio.current ??= new Audio());
-    a.src = `/midi-drums-bible/listen?b=${open.i}-${n}`;
-    a.ontimeupdate = () => setPos(a.duration ? a.currentTime / a.duration : 0);
-    a.onended = stop;
-    a.onerror = stop;
-    setOn(n);
-    setPos(0);
-    void a.play().catch(stop);
-  };
 
   return (
     <>
@@ -101,13 +77,14 @@ export function StyleWall({
                 </p>
               </div>
             </div>
+            {error && <p role="status">{error}</p>}
             <ol className={p.sheetList}>
               {open.bpm.map((bpm, k) => {
                 const n = k + 1;
-                const playing = on === n;
+                const playing = active === open.i + "-" + n;
                 return (
                   <li key={n}>
-                    <button type="button" onClick={() => toggle(n)} aria-pressed={playing} className={playing ? p.sheetOn : undefined}>
+                    <button type="button" onClick={() => void toggle(open.i, open.name, n, bpm)} aria-pressed={playing} className={playing ? p.sheetOn : undefined}>
                       <span className={p.disc} aria-hidden>
                         {playing ? <span className={p.square} /> : <span className={p.triangle} />}
                       </span>

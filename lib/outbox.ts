@@ -1,6 +1,7 @@
-import { priceIn, isCurrency } from "@/lib/geo";
+import { priceIn, isCurrency, listOf } from "@/lib/geo";
 import { ABANDON_SERIES_FUNNELS, abandonSeries, statedPrice } from "@/lib/abandonCopy";
-import { purchasesOf, shelfOf } from "@/lib/account";
+import { receiptFiles } from "@/app/(funnels)/midi-drums-bible/receipt";
+import { ACCOUNT_URL, purchasesOf, shelfOf } from "@/lib/account";
 import { backupCopy } from "@/lib/backupCopy";
 import { BIBLE_FUNNEL, applyBibleCounts, bibleCounts, usesBibleCounts } from "@/lib/bibleCounts";
 import { checkoutPages, resolveFunnel, type Product } from "@/lib/funnels";
@@ -191,7 +192,8 @@ function downloads(group: OrderRow[], f: Product, shop: Record<string, ShopLabel
   const names: Record<string, string> = Object.fromEntries([...(f.bumps ?? []), ...(f.bump ? [f.bump] : []), ...(f.offers ?? [])].map((x) => [x.id, x.name]));
   return group.flatMap((o) => {
     const shelf = shelfOf(o.funnel, { id: o.id, items: o.items, offer: o.offer }) ?? kitShelf(o, f, shop);
-    return shelf.files.map((file) => ({ label: names[file.key] ?? file.label, href: file.href, plain: "plain" in file && file.plain === true }));
+    const files = o.funnel === BIBLE_FUNNEL ? receiptFiles(shelf.files, ACCOUNT_URL) : shelf.files;
+    return files.map((file) => ({ label: names[file.key] ?? file.label, href: file.href, plain: "plain" in file && file.plain === true }));
   });
 }
 
@@ -208,7 +210,10 @@ function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLa
   const main = group[0];
   const c = mailCopy(main.lang).receipt;
   const buttons: CardButton[] = [];
-  const text: string[] = [c.title, "", c.lead, ""];
+  const bible = main.funnel === BIBLE_FUNNEL && main.items.includes("pack");
+  const title = bible ? "Your BIBLE is ready." : c.title;
+  const lead = bible ? "Try Trap 01 with the matching PSALMS chords at 154 BPM. Your six bonuses and the full library are in your account." : c.lead;
+  const text: string[] = [title, "", lead, ""];
   for (const file of downloads(group, f, shop)) {
     const label = file.plain ? file.label : c.download(file.label); // a page to open says so itself
     buttons.push({ label, url: file.href, primary: buttons.length === 0 });
@@ -216,10 +221,11 @@ function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLa
   }
   // An order a gift card paid in full has no payment to name (the shop's emails are in English).
   const orders = group.map((o) => (o.provider === "gift" ? `Order ${o.id} · paid with your gift card` : c.order(o.id, money(o.amount_cents / 100, o.currency), o.provider === "paypal")));
-  // The buyer's gift card for the shop, in the currency they paid in (English: the MIDI DRUMS BIBLE's only language).
-  const giftLine = gift ? `Your ${SIGN[main.currency] ?? ""}${gift.amountCents / 100} gift card: ${gift.code}. Use it in the shop cart on packs marked “Add to cart”.` : "";
+  // The shop redeems in € or $. Keep the actual order total in its own currency.
+  const giftTitle = gift ? `Your ${SIGN[listOf(main.currency)]}${gift.amountCents / 100} shop gift card` : "";
+  const giftNote = "Use it on shop packs marked “Add to cart”. Unused credit stays on the card.";
   const giftUrl = gift ? `${SHOP_HOME}/shop/cart?gift=${gift.code}` : "";
-  if (gift) text.push("", `${giftLine} Spend it in the shop: ${giftUrl}`);
+  if (gift) text.push("", giftTitle, gift.code, giftNote, `Spend it in the shop: ${giftUrl}`);
   text.push("", ...orders, c.account, "", `${c.help} support@thegrind.studio`);
   return {
     to: main.email!,
@@ -227,13 +233,14 @@ function receiptEmail(group: OrderRow[], f: Product, shop: Record<string, ShopLa
     // Tracked for dashboard → Orders (opened, downloads clicked); not an email Insights credits sales to.
     html: card({
       lang: main.lang,
-      title: c.title,
-      lead: c.lead,
+      title,
+      lead,
+      ...(bible ? { edition: "bible" as const } : {}),
       buttons,
       notes: [...orders, c.account],
       help: c.help,
       track: { t: { kind: "receipt", ref: main.id }, email: main.email! },
-      ...(gift ? { extra: { text: giftLine, link: { label: "Spend it in the shop", url: giftUrl } } } : {}),
+      ...(gift ? { extra: { text: giftTitle, code: gift.code, note: giftNote, link: { label: "Spend it in the shop", url: giftUrl } } } : {}),
     }),
     text: text.join("\n"),
   };
@@ -274,7 +281,10 @@ async function backups(run: Run) {
       const shop = f.kind === "shop" ? await shopLabels(group.flatMap((o) => o.items)) : {};
       const c = backupCopy(main.lang);
       const first = (main.name ?? "").trim().split(/\s+/)[0]?.slice(0, 40) ?? "";
-      const body = [c.intro(first), ...downloads(group, f, shop).map((d) => `[button: ${c.button(d.label)}](${d.href})`), c.outro].join("\n\n");
+      const bible = main.funnel === BIBLE_FUNNEL;
+      const intro = bible ? "Here are your MIDI DRUMS BIBLE links again. Try ORACLE to find a beat, or download the MIDI." : c.intro(first);
+      const outro = bible ? "Use the email from your order to sign in. Your account has all six bonuses, the Vault and MP3 previews.\n\n– Grind Studio" : c.outro;
+      const body = [intro, ...downloads(group, f, shop).map((d) => `[button: ${bible && d.plain ? d.label : c.button(d.label)}](${d.href})`), outro].join("\n\n");
       const id = await run.send(letter({ to: { email: main.email!, name: main.name }, subject: c.subject(orderProduct(main, f, shop)), body, lang: main.lang, track: { kind: "backup", ref: main.id } }));
       if (id === null && !run.dryRun) await db.from("orders").update({ backup_sent_at: null }).in("id", ids);
       else run.report.backups++;

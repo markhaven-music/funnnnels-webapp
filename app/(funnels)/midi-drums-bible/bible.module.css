@@ -421,3 +421,7 @@
     0 10px 0 #2a1500,
     0 30px 64px -8px rgb(255 170 30 / 0.7);
 }
+.pendingGate{min-height:182px}
+/* The countdown to the close above the button (2026-12-24); .pendingClock holds its place until the browser knows the time. */
+.clock{margin:0 auto 6px;text-align:center}
+.pendingGate.pendingClock{min-height:322px}

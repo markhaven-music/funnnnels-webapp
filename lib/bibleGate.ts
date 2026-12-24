@@ -71,28 +71,42 @@ export async function boxesSold(): Promise<number> {
     .select("id", { count: "exact", head: true })
     .eq("funnel", funnel.slug)
     .eq("status", "succeeded")
-    .filter("items", "cs", JSON.stringify(["box"])); // items is jsonb
+    .filter("items", "cs", JSON.stringify(["box"])) // items is jsonb
+    .abortSignal(AbortSignal.timeout(3500));
   if (error) throw error;
-  return count ?? 0;
+  if (count === null || !Number.isSafeInteger(count) || count < 0) throw new Error("Cannot verify the Collector Box count");
+  return count;
 }
 
 /** Can the box still be sold at `now`? (launch week and fewer than boxCap paid) */
 export async function boxOpen(now = launchNow()): Promise<boolean> {
-  if (biblePhase(now) === "closed") return false;
-  return (await boxesSold()) < funnel.boxCap;
+  const phase = biblePhase(now);
+  if (phase === "closed" || phase === "before" || funnel.boxCap <= 0) return false;
+  try {
+    return (await boxesSold()) < funnel.boxCap;
+  } catch {
+    // The optional USB must not block a digital sale or look in stock on an unknown count.
+    console.warn("MIDI DRUMS BIBLE: inventory unavailable, leaving out the Collector Box");
+    return false;
+  }
 }
+
+type Refusal = { error: string; unavailableBump?: "box" };
 
 /**
  * The checkout APIs' rule for this funnel: null when the order may go ahead, otherwise the error to show.
  * `early` is the request's signed cookie; `bumps` the add-on ids picked.
  */
-export async function bibleCheckoutError(o: { now: number; early: string | undefined; bumps: readonly string[] }): Promise<string | null> {
+export async function bibleCheckoutError(o: { now: number; early: string | undefined; bumps: readonly string[] }): Promise<Refusal | null> {
   const now = testNow() ?? o.now; // a test clock (launch.ts) wins over the request's
   const phase = biblePhase(now);
-  if (phase === "before") return "The MIDI DRUMS BIBLE comes out on December 21 at 12 PM New York.";
-  if (phase === "early" && !verifyEarly(o.early)) return "Right now only the early-access list can get in. Everyone gets in at 12 PM New York.";
+  if (phase === "before") return { error: "The MIDI DRUMS BIBLE comes out on December 21 at 12 PM New York." };
+  if (phase === "early" && !verifyEarly(o.early)) return { error: "Right now only the early-access list can get in. Everyone gets in at 12 PM New York." };
   // Off sale when the launch week is over. A buyer already on the order page at midnight gets 15 minutes to finish.
-  if (now >= Date.parse(LAUNCH.close) + CLOSE_GRACE_MS) return "The launch week is over. The MIDI DRUMS BIBLE is off sale.";
-  if (o.bumps.includes("box") && !(await boxOpen(now))) return "The Collector Boxes are gone. Untick the box and you can still get the pack.";
+  if (now >= Date.parse(LAUNCH.close) + CLOSE_GRACE_MS) return { error: "The launch week is over. The MIDI DRUMS BIBLE is off sale." };
+  if (o.bumps.includes("box") && !(await boxOpen(now))) {
+    // Keep an actionable message for carts opened before a rollout as well.
+    return { error: "The Collector Box is unavailable. Untick it to continue with the digital pack.", unavailableBump: "box" };
+  }
   return null;
 }
