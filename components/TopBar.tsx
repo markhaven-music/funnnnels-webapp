@@ -6,6 +6,11 @@ type Props = {
   menuOpen?: boolean;
 };
 
+async function signOut() {
+  await fetch("/api/login", { method: "DELETE" });
+  window.location.replace("/login");
+}
+
 export function TopBar({ trail, onMenu, menuOpen = false }: Props) {
   const items = trail ?? [{ label: "Dashboard" }];
   return (
@@ -51,8 +56,13 @@ export function TopBar({ trail, onMenu, menuOpen = false }: Props) {
         >
           <I.bell size={15} />
         </button>
-        <div className="avatar" title="You">
+        <button type="button" className="avatar" aria-label="Your account" popoverTarget="account-menu">
           <I.person size={15} />
+        </button>
+        <div id="account-menu" className="account-menu" popover="auto">
+          <button type="button" onClick={signOut}>
+            Sign out
+          </button>
         </div>
       </div>
     </header>
