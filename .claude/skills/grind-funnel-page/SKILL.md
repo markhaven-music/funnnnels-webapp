@@ -181,11 +181,11 @@ a request conflict, the request wins; say which rule you are breaking.
 
 ## 11. Shipping
 
-- Work in the funnel's worktree. Before a deploy: `git rebase main` (other
-  sessions commit and deploy too; `npx vercel ls funnnnels --environment
-  production` first), typecheck, `npx vercel --prod --yes --force` with up to
-  three tries (a flaky build error happens), then fast-forward `main` if its
-  checkout is clean on the files touched; otherwise say so.
+- Work in the funnel's worktree. To ship: `git fetch`, merge `origin/main`
+  into your branch, typecheck, `git push origin HEAD:main`. GitHub deploys it
+  (about two minutes). Never `npx vercel --prod`: Vercel refuses production
+  builds that don't come from `main` on GitHub (AGENTS.md, "Production is
+  main").
 - Local dev for a worktree: a `jazz-polish`-style entry in both
   `.claude/launch.json` files and `turbopack: { root: process.cwd() }` in
   `next.config.ts`, both removed before the commit.

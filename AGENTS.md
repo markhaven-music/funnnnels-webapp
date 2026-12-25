@@ -4,6 +4,13 @@
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
 <!-- END:nextjs-agent-rules -->
 
+# Production is main
+
+Only `main` on GitHub goes live. To ship: `git fetch`, merge `origin/main` into your branch, typecheck, `git push origin HEAD:main`; Vercel deploys it by itself in about two minutes. Never run `vercel --prod`, whatever an older note or memory says: on 2026-12-24 the BIBLE's countdown and two bonuses went live that way without reaching `main`, and the next day's deploy from `main` took them off the site while the emails promised them.
+
+- The Vercel project's Build Command stops any production build that isn't `main` from GitHub ("BLOCKED"). Merge and push; don't work around it or change the setting.
+- After every production deploy [tools/live-check.mjs](tools/live-check.mjs) opens the public pages and looks for what must be there (GitHub Action "Live check", also hourly). A failure emails the owner. **When you add something a page must never lose, or take something off on purpose, update its line there in the same commit.**
+
 # Funnel pages are fast
 
 Any page a buyer sees (landing, order, upsell, thank-you) follows [docs/page-speed.md](docs/page-speed.md): 90+ on Google PageSpeed mobile, checked on pagespeed.web.dev after the deploy.
