@@ -1,0 +1,41 @@
+# After every production deploy, and once an hour: are the public pages up, with what must be on them?
+# tools/live-check.mjs holds the list. A failure emails the owner; the hourly runs stay quiet while the
+# run before them failed too, so one problem is one email, not 24 a day.
+name: Live check
+
+on:
+  deployment_status:
+  workflow_dispatch:
+  schedule:
+    - cron: "41 * * * *"
+
+concurrency:
+  group: live-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  check:
+    if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Was the last check already failing?
+        id: last
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/live-check.yml/runs?status=completed&per_page=20" --jq '[.workflow_runs[] | select(.conclusion=="success" or .conclusion=="failure")][0].conclusion // ""' || true)
+          [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$last" = failure ] && echo "quiet=1" >> "$GITHUB_OUTPUT" || true
+      - name: Open the pages
+        env:
+          SHOTS_TOKEN: ${{ secrets.SHOTS_TOKEN }}
+          QUIET: ${{ steps.last.outputs.quiet }}
+          COMMIT: ${{ github.event.deployment.sha }}
+        run: node tools/live-check.mjs

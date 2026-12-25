@@ -128,6 +128,7 @@ const PUBLIC = [
   /^\/api\/checkout\/shop\/(intent|paypal|gift)$/, // gift: a gift card's balance and the orders it pays in full (lib/gift.ts)
   /^\/funnels\/[^/]+\/.+\.[a-z0-9]+$/, // funnel assets in /public (audio, zips)
   /^\/api\/optin$/,
+  /^\/api\/live-check$/, // the alert when a public page lost something (tools/live-check.mjs), its own token
   /^\/api\/shots$/, // new screenshots of the funnel pages, from the GitHub Action (its own SHOTS_TOKEN)
   /^\/api\/checkout\/(lead|intent|paypal|paypal\/return|view|here|me|upsell|owned|go|open|countdown|resume|bonus|blog|recent|bible|bible\/comment|bible\/early|bible\/box)$/, // go, open: a click on / an open of an email (lib/mail.ts); countdown: the picture in the launch emails (lib/emailClock.ts); resume: its saved cart; here, me: dashboard → Live; bonus: the Drum Kit order page's 5-minute clock; owned: an upsell page asking if the buyer has it already; recent: the recent-buyer pop-up (lib/salesPop.ts)
   /^\/account$/, // the customer login and its API
