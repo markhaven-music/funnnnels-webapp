@@ -18,8 +18,13 @@ const enc = (s: string) => encodeURIComponent(s).replace(/[!'()*]/g, (c) => `%${
 const sha256 = (s: string) => createHash("sha256").update(s).digest("hex");
 const hmac = (key: Buffer | string, s: string) => createHmac("sha256", key).update(s).digest();
 
-/** A GET link to `key` in the bucket, valid for `seconds`, that downloads as `filename`. */
-export function presignedDownload(key: string, filename: string, seconds = 600): string {
+/**
+ * A GET link to `key` in the bucket, valid for `seconds`, that downloads as `filename`.
+ * `carried`: query parameters the request will also carry that are not in the
+ * returned link. They are signed too: a Vercel rewrite to this link (proxy.ts)
+ * appends the visitor's own query to it, and R2 checks every parameter.
+ */
+export function presignedDownload(key: string, filename: string, seconds = 600, carried: [string, string][] = []): string {
   const account = process.env.R2_ACCOUNT_ID!;
   const bucket = process.env.R2_BUCKET!;
   const accessKey = process.env.R2_ACCESS_KEY_ID!;
@@ -43,8 +48,12 @@ export function presignedDownload(key: string, filename: string, seconds = 600):
     .sort()
     .map((k) => `${enc(k)}=${enc(params[k])}`)
     .join("&");
+  // SigV4's canonical query: every parameter, encoded, sorted by name then value.
+  const pairs = [...Object.entries(params), ...carried.filter(([k]) => !(k in params) && k !== "X-Amz-Signature")].map(([k, v]) => [enc(k), enc(v)]);
+  pairs.sort(([a, x], [b, y]) => (a < b ? -1 : a > b ? 1 : x < y ? -1 : x > y ? 1 : 0));
+  const canonical = pairs.map(([k, v]) => `${k}=${v}`).join("&");
 
-  const request = ["GET", path, query, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
+  const request = ["GET", path, canonical, `host:${host}\n`, "host", "UNSIGNED-PAYLOAD"].join("\n");
   const toSign = ["AWS4-HMAC-SHA256", amzDate, scope, sha256(request)].join("\n");
   const signingKey = ["auto", "s3", "aws4_request"].reduce<Buffer>((k, part) => hmac(k, part), hmac(`AWS4${secret}`, day));
   const signature = createHmac("sha256", signingKey).update(toSign).digest("hex");

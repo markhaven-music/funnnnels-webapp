@@ -157,10 +157,10 @@ export async function productFile(slug: string, key: string): Promise<string | n
   return typeof files[key] === "string" ? files[key] : null;
 }
 
-/** A link to a paid zip that works for `seconds` (60 by default), named after the file. */
-export async function signedDownload(path: string, seconds = 60): Promise<string | null> {
+/** A link to a paid zip that works for 60 seconds, named after the file. */
+export async function signedDownload(path: string): Promise<string | null> {
   const name = path.split("/").pop() ?? "download.zip";
-  const { data, error } = await supabase().storage.from(BUCKET).createSignedUrl(path, seconds, { download: name });
+  const { data, error } = await supabase().storage.from(BUCKET).createSignedUrl(path, 60, { download: name });
   if (error) {
     console.error("signed download failed", error);
     return null;
