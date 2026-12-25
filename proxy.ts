@@ -10,6 +10,7 @@ import { isLive } from "@/app/blog/schedule";
 import { CF_PATHS as FREE_PAGES, CF_REDIRECTS as FREE_REDIRECTS } from "@/app/free/packs";
 import { BF, bfLive } from "@/lib/blackFriday";
 import { dealByCode } from "@/lib/personalDeals";
+import { openLink } from "@/lib/downloadLink";
 
 // funnnnels.com is the dashboard, behind ADMIN_PASSWORD. Funnels are public
 // but live on their brand's domain: m.thegrind.studio forwards /jazz-midi-pack
@@ -158,6 +159,15 @@ export function proxy(request: NextRequest) {
   // the brand domain stays and nothing else in this proxy is skipped elsewhere).
   // Read from the raw URL: nextUrl re-serializes the query and turns the ; into %3B.
   const search = new URL(request.url).search;
+  // A paid zip, after its route checked the order (lib/downloadLink.ts): the
+  // CDN fetches it from storage and passes it on under this address, so no
+  // function holds the file in memory. A bad or expired token gets a plain 403.
+  const dl = /\/download(\/[^/]+)?$/.test(pathname) ? request.nextUrl.searchParams.get("dl") : null;
+  if (dl) {
+    const link = openLink(dl);
+    if (!link) return new NextResponse("This download link has expired. Open the download page again for a fresh one.", { status: 403, headers: { "cache-control": "no-store" } });
+    return NextResponse.rewrite(link, { headers: { "cache-control": "private, no-store" } });
+  }
   if (/\/download(\/[^/]+)?$/.test(pathname) && /&amp(;|%3B)/i.test(search)) {
     const url = request.nextUrl.clone();
     url.search = search.replace(/&amp(;|%3B)/gi, "&");

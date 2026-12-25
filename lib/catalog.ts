@@ -11,6 +11,7 @@ import { funnel as bible } from "@/app/(funnels)/midi-drums-bible/funnel";
 import type { Money } from "@/lib/launch";
 import { signedDownload } from "@/lib/products";
 import { presignedDownload, r2Configured } from "@/lib/r2";
+import { LINK_SECONDS, sealLink } from "@/lib/downloadLink";
 import { SHOP_SLUG, imageUrl } from "@/lib/shop";
 import { supabase } from "@/lib/supabase";
 
@@ -196,16 +197,34 @@ async function streamFrom(link: string, name: string, req?: Request): Promise<Re
   return new Response(res.body, { status: res.status === 206 ? 206 : 200, headers: out });
 }
 
-/** The answer to a paid download: the zip itself, streamed from storage (or shipped with the deployment). Pass the request so a cut-off download can resume. */
+// The zip from storage through Vercel's CDN (lib/downloadLink.ts): a redirect
+// to this same address with ?dl=<token>, which proxy.ts rewrites to the storage
+// link. Path only, so the browser stays on the brand domain that forwarded the
+// request. Null when no secret is set: the caller then streams.
+function viaCdn(link: string, name: string, req?: Request): Response | null {
+  if (!req) return null;
+  const token = sealLink(link);
+  if (!token) return null;
+  const { pathname } = new URL(req.url);
+  console.log(`download: ${name}`);
+  return new Response(null, { status: 302, headers: { location: `${pathname}?dl=${token}`, "cache-control": "private, no-store" } });
+}
+
+/**
+ * The answer to a paid download. A zip in storage: a redirect that has the CDN
+ * fetch it (viaCdn), else streamed through this function. A zip shipped with
+ * the deployment: the file. Pass the request (the redirect needs its address,
+ * the stream its Range header).
+ */
 export async function deliver(file: StoredFile, req?: Request): Promise<Response | null> {
   const name = zipOf(file.path);
   if (file.store === "r2") {
     if (!r2Configured()) return null;
-    return streamFrom(presignedDownload(file.path, name), name, req);
+    return viaCdn(presignedDownload(file.path, name, LINK_SECONDS), name, req) ?? streamFrom(presignedDownload(file.path, name), name, req);
   }
   if (file.store === "supabase") {
-    const link = await signedDownload(file.path);
-    return link ? streamFrom(link, name, req) : null;
+    const link = await signedDownload(file.path, LINK_SECONDS);
+    return link ? (viaCdn(link, name, req) ?? streamFrom(link, name, req)) : null;
   }
   const data = await readFile(path.join(/*turbopackIgnore: true*/ process.cwd(), file.path)).catch(() => null);
   if (!data) return null;
