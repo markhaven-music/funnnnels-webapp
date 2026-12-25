@@ -14,10 +14,6 @@ on:
   schedule:
     - cron: "41 * * * *"
 
-concurrency:
-  group: live-check
-  cancel-in-progress: true
-
 permissions:
   contents: read
   actions: read
@@ -25,6 +21,10 @@ permissions:
 jobs:
   check:
     if: github.event_name != 'deployment_status' || (github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production')
+    # On the job, not the workflow: a preview deploy's skipped run must not cancel a real check.
+    concurrency:
+      group: live-check
+      cancel-in-progress: true
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

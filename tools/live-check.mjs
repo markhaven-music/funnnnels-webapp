@@ -4,13 +4,14 @@
 // By hand: node tools/live-check.mjs
 //
 // Add what a page must never lose; change its line in the same commit that takes something off on purpose.
+// The price has no currency sign: GitHub's machines are in the US and see dollars.
 // `until` / `from`: the line only counts before / after that moment. The visits are never counted: no JavaScript runs.
 const BIBLE_CLOSE = "2026-12-28T05:00:00Z"; // app/free/bible/launch.ts LAUNCH.close
 const SITE = process.env.SITE || "https://m.thegrind.studio";
 
 export const CHECKS = [
-  { path: "/midi-drums-bible", until: BIBLE_CLOSE, has: ["€297", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] }, // the buy button is drawn in the browser (BuyGate.tsx)
-  { path: "/midi-drums-bible/order", until: BIBLE_CLOSE, has: ["€297", "Sales close in", "PSALMS", "Drunk Swing Grooves II"] },
+  { path: "/midi-drums-bible", until: BIBLE_CLOSE, has: ["297", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] }, // the buy button is drawn in the browser (BuyGate.tsx)
+  { path: "/midi-drums-bible/order", until: BIBLE_CLOSE, has: ["297", "Sales close in", "PSALMS", "Drunk Swing Grooves II"] },
   { path: "/api/checkout/countdown?c=bible", until: BIBLE_CLOSE, type: "image/gif" },
   { path: "/midi-drums-bible/oracle", has: ["ORACLE"] },
   { path: "/en/midi-drum-kit", has: ["MIDI Drum Kit", 'href="/midi-drum-kit/order"'] },
@@ -29,7 +30,7 @@ export const CHECKS = [
 
 /** What is wrong with one page, or null. */
 async function problem(c) {
-  const url = SITE + c.path + (c.path.includes("?") ? "&" : "?") + "country=IT";
+  const url = SITE + c.path + (c.path.includes("?") ? "&" : "?") + "live-check=1";
   try {
     // A crawler's name: a landing with an A/B test then always answers with the same page (proxy.ts CRAWLER).
     const res = await fetch(url, { headers: { "user-agent": "GrindLiveCheck bot" }, signal: AbortSignal.timeout(15_000) });
