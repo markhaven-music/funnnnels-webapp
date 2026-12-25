@@ -162,6 +162,10 @@ export function proxy(request: NextRequest) {
   // A paid zip, after its route checked the order (lib/downloadLink.ts): the
   // CDN fetches it from storage and passes it on under this address, so no
   // function holds the file in memory. A bad or expired token gets a plain 403.
+  // TEMPORARY preview-only check of the CDN rewrite (removed before merge).
+  if (process.env.VERCEL_ENV === "preview" && pathname === "/cdn-test/download") {
+    return NextResponse.rewrite("https://cdn.ffunk.com/vsl/club-vsl-en-v1.mp4");
+  }
   const dl = /\/download(\/[^/]+)?$/.test(pathname) ? request.nextUrl.searchParams.get("dl") : null;
   if (dl) {
     const link = openLink(dl);
