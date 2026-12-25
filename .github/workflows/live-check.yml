@@ -6,6 +6,11 @@ name: Live check
 on:
   deployment_status:
   workflow_dispatch:
+    inputs:
+      test:
+        description: Send a test alert
+        type: boolean
+        default: false
   schedule:
     - cron: "41 * * * *"
 
@@ -37,5 +42,6 @@ jobs:
         env:
           SHOTS_TOKEN: ${{ secrets.SHOTS_TOKEN }}
           QUIET: ${{ steps.last.outputs.quiet }}
+          TEST_ALERT: ${{ inputs.test }}
           COMMIT: ${{ github.event.deployment.sha }}
         run: node tools/live-check.mjs

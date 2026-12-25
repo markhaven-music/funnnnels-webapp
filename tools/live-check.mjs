@@ -54,11 +54,13 @@ for (let round = 0; round < 3 && left.length; round++) {
   left = left.filter((_, i) => said[i]);
   problems = said.filter(Boolean);
 }
+// The workflow's "test" box: one alert email with nothing wrong, to see that it arrives.
+const test = process.env.TEST_ALERT === "true";
+if (test) problems = ["PROVA: l'avviso funziona, sul sito non manca niente"];
 if (!problems.length) {
   console.log(`${total} checks passed on ${SITE}`);
 } else {
   console.error(problems.join("\n"));
-  process.exitCode = 1;
   if (process.env.SHOTS_TOKEN && process.env.QUIET !== "1") {
     const res = await fetch(`${process.env.ALERT_ORIGIN || "https://funnnnels.com"}/api/live-check`, {
       method: "POST",
@@ -66,5 +68,7 @@ if (!problems.length) {
       body: JSON.stringify({ problems, commit: process.env.COMMIT ?? "" }),
     }).catch((e) => ({ ok: false, status: String(e) }));
     console.error(res.ok ? "The owner was emailed." : `The alert email failed: ${res.status}`);
+    if (test && res.ok) process.exit(0);
   }
+  process.exitCode = 1;
 }
