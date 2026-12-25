@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 // "pure": Stripe.js loads when loadStripe is called, not as soon as this file does.
 import { loadStripe } from "@stripe/stripe-js/pure";
 import { Elements, useElements, useStripe } from "@stripe/react-stripe-js";
@@ -16,6 +16,7 @@ import { FORM, type FormWords } from "./formWords";
 import { B } from "./Lines";
 import { Rich } from "./Rich";
 import base from "./order.module.css";
+import extras from "../midi-drums-bible/order/options.module.css";
 import { bumpFull } from "@/lib/bumpFull";
 import "../bumpDraft";
 import { LinkedText } from "../LinkedText";
@@ -57,6 +58,8 @@ type Props = {
   sells?: Sells;
   skin?: Styles;
   buttons?: Styles;
+  /** A direct BIBLE ?preview=open must neither start a checkout nor count a visit. */
+  previewOnly?: boolean;
   /** Its words (./formWords.ts), with the dashboard's edits. */
   words?: FormWords;
 };
@@ -74,7 +77,7 @@ function stripeFor(key: string) {
 
 const money = (n: number, c: Currency) => `${SIGN[c]}${n.toFixed(2)}`;
 
-export function OrderForm({ currency, country, publishableKey, afterOrder, upsell, offer, sells = TOP_HITS, skin, buttons, words = FORM }: Props) {
+export function OrderForm({ currency, country, publishableKey, afterOrder, upsell, offer, sells = TOP_HITS, skin, buttons, previewOnly = false, words = FORM }: Props) {
   const w = words;
   const s = useMemo(() => {
     const k = withSkin(base, skin);
@@ -86,13 +89,17 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
     if (/[?&]edit=1(&|$)/.test(location.search) && /[?&]step=2(&|$)/.test(location.search)) setStep(2);
   }, []);
   const [info, setInfo] = useState<Info>({ firstName: "", lastName: "", email: "" });
+  const bible = sells.slug === "midi-drums-bible";
+  const [paymentInFlight, setPaymentInFlight] = useState(false);
   const [picked, setPicked] = useState<string[]>([]);
+  const [boxUnavailable, setBoxUnavailable] = useState(false);
+  const available = bible && boxUnavailable ? offer.bumps.filter((b) => b.id !== "box") : offer.bumps;
   const [method, setMethod] = useState<Method>("card");
   // The server's price when it differs from the one the page was built with (the launch
   // price ended while the tab was open): the next click then pays the new total, not the
   // same refused one again (a buyer was stuck on "Check the total and pay again", 2026-11-23).
   const [repriced, setRepriced] = useState<number | null>(null);
-  const bumpsTotal = offer.bumps.filter((b) => picked.includes(b.id)).reduce((n, b) => n + b.price, 0);
+  const bumpsTotal = available.filter((b) => picked.includes(b.id)).reduce((n, b) => n + b.price, 0);
   const price = repriced ?? offer.price;
   const total = price + bumpsTotal;
   const onRepriced = (amount: number) => setRepriced(Math.round((amount - bumpsTotal) * 100) / 100);
@@ -104,7 +111,17 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
   const stripePromise = useMemo(() => (publishableKey && (wanted || touched) ? stripeFor(publishableKey) : null), [publishableKey, wanted, touched]);
   // Paid by card: the upsell, unless its product is already in the order.
   const next = upsell && picked.includes(upsell) ? sells.thankYou : afterOrder;
-  const state: PayState = { currency, country, info, method, picked, setPicked, total, next, offer, slug: sells.slug, onRepriced };
+  const state: PayState = {
+    currency, country, info, method, picked, setPicked, total, next, slug: sells.slug, onRepriced,
+    offer: bible ? { ...offer, price, bumps: available } : offer,
+    removeBox: bible && picked.includes("box") ? () => {
+      setBoxUnavailable(true);
+      setPicked((previous) => previous.filter((id) => id !== "box"));
+    } : undefined,
+    previewOnly,
+    lockOrder: bible ? setPaymentInFlight : undefined,
+    locked: paymentInFlight,
+  };
 
   return (
     <Words.Provider value={w}>
@@ -130,12 +147,15 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
             </ol>
             <InfoStep
               info={info}
+              previewOnly={previewOnly}
               slug={sells.slug}
               onDone={(next) => {
                 setInfo(next);
                 setWanted(true);
                 setStep(2);
                 // No scroll on "Go to step 2": the page stays where the buyer is ("dovrebbe rimanere normale").
+                // Changing the delivery email is still the same checkout.
+                if (previewOnly || (bible && !!info.email)) return;
                 pixel("InitiateCheckout", { content_name: offer.product, value: price, currency: currency.toUpperCase() });
                 track({ funnel: sells.slug, page: "checkout" });
               }}
@@ -143,7 +163,12 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
           </>
         ) : (
           <div className={s.body}>
-            <button type="button" className={s.back} onClick={() => setStep(1)}>
+            {bible && info.email && <div className={extras.delivery}>
+              <span>Send my files to</span>
+              <strong dir="ltr">{info.email.slice(0, info.email.lastIndexOf("@"))}<wbr />{info.email.slice(info.email.lastIndexOf("@"))}</strong>
+              <button type="button" disabled={paymentInFlight} onClick={() => setStep(1)}>Edit</button>
+            </div>}
+            {(!bible || !info.email) && <button type="button" className={s.back} disabled={paymentInFlight} onClick={() => setStep(1)}>
               <svg viewBox="0 0 448 512" width="14" height="14" aria-hidden>
                 <path
                   fill="currentColor"
@@ -151,17 +176,44 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
                 />
               </svg>
               {w.back}
-            </button>
+            </button>}
 
-            <label className={s.product}>
-              <input type="radio" checked readOnly className={s.radio} />
-              <span className={s.productText}>
-                <span className={s.productName}>{offer.name}</span>
-                {sells.tagline && <span className={s.productDesc}>{sells.tagline}</span>}
-              </span>
-              <span className={s.productPrice}>{money(price, currency)}</span>
-            </label>
+            {bible ? (
+              <div className={extras.base}>
+                <span><strong>{offer.product}</strong><small>Digital pack · 6 bonuses included</small></span>
+                <strong>{money(price, currency)}</strong>
+              </div>
+            ) : (
+              <label className={s.product}>
+                <input type="radio" checked readOnly className={s.radio} />
+                <span className={s.productText}>
+                  <span className={s.productName}>{offer.name}</span>
+                  {sells.tagline && <span className={s.productDesc}>{sells.tagline}</span>}
+                </span>
+                <span className={s.productPrice}>{money(price, currency)}</span>
+              </label>
+            )}
 
+            {bible && available.length > 0 && (
+              <details className={extras.options}>
+                <summary>Optional extras · {picked.length ? picked.length + " selected · +" + money(bumpsTotal, currency) : available.some(b => b.id === "box") ? "TOP HITS & USB" : "TOP HITS Vol. 2"}</summary>
+                {[...available].sort((a,b) => a.price - b.price).map(b => (
+                  <div key={b.id} className={extras.option}>
+                    <label data-bump={b.id}>
+                      <input type="checkbox" disabled={paymentInFlight} checked={picked.includes(b.id)} onChange={e => {
+                        const checked = e.target.checked;
+                        setPicked(previous => checked ? [...previous, b.id] : previous.filter(id => id !== b.id));
+                      }} />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img width="50" height="76" loading="lazy" src={b.image} alt="" />
+                      <b>{b.name}</b>
+                      <strong>+{money(b.price, currency)}</strong>
+                      <small>{b.body.map((line, i) => <Rich key={i} text={line} currency={currency} />)}</small>
+                    </label>
+                  </div>
+                ))}
+              </details>
+            )}
             <p className={s.label}>
               <span>{w.payInfo}</span>
             </p>
@@ -170,6 +222,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
                 type="button"
                 role="radio"
                 aria-checked={method === "card"}
+                disabled={paymentInFlight}
                 className={`${s.method} ${method === "card" ? s.methodOn : ""}`}
                 onClick={() => setMethod("card")}
               >
@@ -180,6 +233,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
                   type="button"
                   role="radio"
                   aria-checked={method === "paypal"}
+                  disabled={paymentInFlight}
                   className={`${s.method} ${method === "paypal" ? s.methodOn : ""}`}
                   onClick={() => setMethod("paypal")}
                 >
@@ -194,7 +248,9 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
               </Elements>
             ) : (
               <>
-                {method === "card" && <div className={s.notConnected}>Card payments switch on once the Stripe keys are added.</div>}
+                {previewOnly ? (
+                  <div className={extras.preview}>Preview only. Payments and contact collection are off.</div>
+                ) : method === "card" && <div className={s.notConnected}>Card payments switch on once the Stripe keys are added.</div>}
                 <PayBody {...state} cardOff />
               </>
             )}
@@ -206,14 +262,14 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
   );
 }
 
-function InfoStep({ info, slug, onDone }: { info: Info; slug: string; onDone: (info: Info) => void }) {
+function InfoStep({ info, slug, previewOnly, onDone }: { info: Info; slug: string; previewOnly: boolean; onDone: (info: Info) => void }) {
   const s = useContext(Skin);
   const w = useContext(Words);
   function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Info;
     // The lead is saved in the background: step 2 opens at once either way.
-    fetch("/api/checkout/lead", {
+    if (!previewOnly) fetch("/api/checkout/lead", {
       method: "POST",
       headers: { "content-type": "application/json" },
       // own: an owner or test device (lib/beacon.ts isPreview): not counted as a real checkout start.
@@ -224,20 +280,35 @@ function InfoStep({ info, slug, onDone }: { info: Info; slug: string; onDone: (i
   }
   return (
     <form onSubmit={submit} className={s.body}>
-      <div className={s.fields}>
-        <input name="firstName" placeholder={w.firstName} autoComplete="given-name" defaultValue={info.firstName} required className={s.input} />
-        <input name="lastName" placeholder={w.lastName} autoComplete="family-name" defaultValue={info.lastName} className={s.input} />
-        <input
-          name="email"
-          type="email"
-          placeholder={w.email}
-          autoComplete="email"
-          inputMode="email"
-          defaultValue={info.email}
-          required
-          className={`${s.input} ${s.wide}`}
-        />
-      </div>
+      {slug === "midi-drums-bible" ? (
+        <div className={extras.contact}>
+          <label>{w.firstName}
+            <input name="firstName" autoComplete="given-name" defaultValue={info.firstName} required />
+          </label>
+          <label>{w.lastName} <span>(optional)</span>
+            <input name="lastName" autoComplete="family-name" defaultValue={info.lastName} />
+          </label>
+          <label>{w.email}
+            <input name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} defaultValue={info.email} required aria-describedby="bible-email-note" />
+          </label>
+          <p id="bible-email-note">We’ll send your download link to this email.</p>
+        </div>
+      ) : (
+        <div className={s.fields}>
+          <input name="firstName" placeholder={w.firstName} autoComplete="given-name" defaultValue={info.firstName} required className={s.input} />
+          <input name="lastName" placeholder={w.lastName} autoComplete="family-name" defaultValue={info.lastName} className={s.input} />
+          <input
+            name="email"
+            type="email"
+            placeholder={w.email}
+            autoComplete="email"
+            inputMode="email"
+            defaultValue={info.email}
+            required
+            className={`${s.input} ${s.wide}`}
+          />
+        </div>
+      )}
       <button className={s.cta}>
         <svg viewBox="0 0 448 512" className={s.ctaArrow} aria-hidden>
           <path
@@ -265,7 +336,23 @@ type PayState = {
   offer: OrderOffer;
   slug: string;
   onRepriced: (amount: number) => void;
+  previewOnly: boolean;
+  lockOrder?: (busy: boolean) => void;
+  removeBox?: () => void;
+  locked: boolean;
 };
+
+// One response contract for card, pay later, wallets and PayPal. A price or inventory
+// change always stops this attempt. Only the buyer can submit the revised order.
+async function checkoutResult(res: Response, onRepriced: PayState["onRepriced"], removeBox: PayState["removeBox"]) {
+  const json = await res.json().catch(() => ({}));
+  if (res.status === 409 && typeof json.amount === "number") onRepriced(json.amount);
+  if (res.status === 403 && json.unavailableBump === "box" && removeBox) {
+    removeBox();
+    throw new Error("We removed the unavailable Collector Box. Check your new total before paying.");
+  }
+  return json;
+}
 
 function CardPay({ stripePromise, ...props }: PayState & { stripePromise: ReturnType<typeof loadStripe> }) {
   const s = useContext(Skin);
@@ -291,20 +378,21 @@ function CardPay({ stripePromise, ...props }: PayState & { stripePromise: Return
         expected: props.total,
       }),
     });
-    const json = await res.json().catch(() => ({}));
-    if (res.status === 409 && typeof json.amount === "number") props.onRepriced(json.amount);
+    const json = await checkoutResult(res, props.onRepriced, props.removeBox);
     if (!res.ok || !json.clientSecret) throw new Error(json.error ?? "Payment couldn't start.");
     return json.clientSecret;
   }
 
   async function payByCard() {
-    if (!stripe || !elements) return;
+    if (!stripe || !elements || props.previewOnly || props.locked) return;
+    props.lockOrder?.(true);
     setPaying(true);
     setError(null);
     try {
       await payWithCard(stripe, elements, billing, intent, props.next);
     } catch (err) {
       setError((err as Error).message);
+      props.lockOrder?.(false);
       setPaying(false);
     }
   }
@@ -317,7 +405,20 @@ function CardPay({ stripePromise, ...props }: PayState & { stripePromise: Return
           stripe={stripePromise}
           options={{ mode: "payment", amount: Math.round(props.total * 100), currency: props.currency, allowedPaymentMethodTypes: ["card"] }}
         >
-          <Wallet pay={(st, el) => payWithWallet(st, el, billing, intent, props.next)} onReady={setHasWallet} onError={setError} />
+          <Wallet
+            pay={async (st, el) => {
+              if (props.locked || props.previewOnly) throw new Error("Please check your order.");
+              props.lockOrder?.(true);
+              try {
+                await payWithWallet(st, el, billing, intent, props.next);
+              } catch (error) {
+                props.lockOrder?.(false);
+                throw error;
+              }
+            }}
+            onReady={setHasWallet}
+            onError={setError}
+          />
         </Elements>
         {hasWallet && (
           <div className={s.orCard}>
@@ -346,6 +447,10 @@ function PayBody({
   cardPaying,
   cardOff,
   cardError,
+  previewOnly,
+  lockOrder,
+  removeBox,
+  locked,
 }: PayState & { onCard?: () => void; cardPaying?: boolean; cardOff?: boolean; cardError?: string | null }) {
   const s = useContext(Skin);
   const w = useContext(Words);
@@ -353,10 +458,16 @@ function PayBody({
   const [paypalError, setPaypalError] = useState<string | null>(null);
   const paypal = method === "paypal";
   const busy = paypal ? paypalBusy : Boolean(cardPaying);
-  const blocked = busy || (!paypal && (cardOff || !onCard));
+  const blocked = previewOnly || locked || busy || (!paypal && (cardOff || !onCard));
   const error = paypal ? paypalError : cardError;
+  const alert = useRef<HTMLParagraphElement>(null);
+  useEffect(() => {
+    if (error && slug === "midi-drums-bible") alert.current?.scrollIntoView({ block: "nearest" });
+  }, [error, slug]);
 
   async function payWithPayPal() {
+    if (blocked) return;
+    lockOrder?.(true);
     setPaypalBusy(true);
     setPaypalError(null);
     try {
@@ -372,12 +483,12 @@ function PayBody({
           expected: total,
         }),
       });
-      const json = await res.json().catch(() => ({}));
-      if (res.status === 409 && typeof json.amount === "number") onRepriced(json.amount);
+      const json = await checkoutResult(res, onRepriced, removeBox);
       if (!res.ok || !json.approveUrl) throw new Error(json.error ?? "PayPal couldn't start.");
       window.location.assign(json.approveUrl);
     } catch (err) {
       setPaypalError((err as Error).message);
+      lockOrder?.(false);
       setPaypalBusy(false);
     }
   }
@@ -398,7 +509,7 @@ function PayBody({
       )}
 
       {/* Cheapest first, always (the owner, 2026-11-24). */}
-      {[...offer.bumps].sort((a, b) => a.price - b.price).map((b) => {
+      {slug !== "midi-drums-bible" && [...offer.bumps].sort((a, b) => a.price - b.price).map((b) => {
         const on = picked.includes(b.id);
         const full = bumpFull(b.id, b.price);
         return (
@@ -431,7 +542,7 @@ function PayBody({
           <span className={s.sumLeft}>
             <BasketGlyph /> {w.summary}
           </span>
-          <span className={s.sumRight}>
+          <span className={s.sumRight} aria-live={slug === "midi-drums-bible" ? "polite" : undefined} aria-atomic={slug === "midi-drums-bible" ? true : undefined}>
             {money(total, currency)}
             <svg viewBox="0 0 448 512" width="12" height="12" aria-hidden className={s.chev}>
               <path
@@ -476,7 +587,7 @@ function PayBody({
         )}
       </button>
       {error && (
-        <p className={s.error} role="alert">
+        <p ref={alert} className={s.error} role="alert">
           <LinkedText text={error} />
         </p>
       )}

@@ -357,24 +357,276 @@
 }
 
 /* a code funnel's launch (FunnelLaunchStats.tsx) */
-.hero {
+/* the launches to pick from */
+.picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.pick {
+  text-align: left;
+  background: var(--bg-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  color: var(--fg-0);
+  cursor: pointer;
+  font: inherit;
   display: grid;
   gap: 4px;
+}
+.pick:hover {
+  background: var(--bg-2);
+}
+.pickOn,
+.pickOn:hover {
+  background: oklch(0.74 0.19 295 / 0.24);
+}
+.pickHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pickName {
+  font-size: 15px;
+  font-weight: 600;
+}
+.pickMoney {
+  font-size: 28px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
   margin-top: 4px;
 }
-.heroValue {
-  font-size: 44px;
+.pickSub {
+  font-size: 13px;
+  color: var(--fg-1);
+}
+.badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: var(--radius-xs);
+  white-space: nowrap;
+}
+.b_good {
+  background: oklch(0.86 0.16 165 / 0.16);
+  color: var(--mint);
+}
+.b_warn {
+  background: oklch(0.82 0.16 75 / 0.16);
+  color: var(--amber);
+}
+.b_bad {
+  background: oklch(0.72 0.2 18 / 0.18);
+  color: var(--rose);
+}
+.b_idle {
+  background: oklch(from var(--fg-0) l c h / 0.1);
+  color: var(--fg-1);
+}
+
+/* the answer: did it make money, and the sum behind it */
+.verdict {
+  background: var(--bg-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 22px 24px;
+  margin-bottom: 16px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+.v_good {
+  background: linear-gradient(90deg, oklch(0.86 0.16 165 / 0.12), var(--bg-1) 60%);
+}
+.v_warn {
+  background: linear-gradient(90deg, oklch(0.82 0.16 75 / 0.12), var(--bg-1) 60%);
+}
+.v_bad {
+  background: linear-gradient(90deg, oklch(0.72 0.2 18 / 0.14), var(--bg-1) 60%);
+}
+.verdictLine {
+  font-size: 34px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0;
+  text-wrap: balance;
+}
+.verdictSub {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--fg-1);
+  margin: 0;
+  max-width: 760px;
+}
+.sum {
+  width: 100%;
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.part {
+  background: oklch(from var(--fg-0) l c h / 0.06);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: grid;
+  gap: 2px;
+  align-content: start;
+}
+.partLabel {
+  font-size: 13px;
+  color: var(--fg-1);
+}
+.partSign {
   font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
   color: var(--fg-0);
 }
-.capRow {
+.partValue {
+  font-size: 24px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.partNote {
+  font-size: 12px;
+  color: var(--fg-2);
+}
+.t_good {
+  color: var(--mint);
+}
+.t_bad {
+  color: var(--rose);
+}
+
+/* where people stop, and the days */
+.two {
   display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px;
-  align-items: center;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 16px;
+}
+.h2big {
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+  margin: 0;
+  text-wrap: balance;
+}
+.steps {
+  display: grid;
+  gap: 14px;
+  margin: 16px 0 14px;
+}
+.step {
+  display: grid;
+  gap: 5px;
+}
+.stepHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--fg-0);
+}
+.stepHead b {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.stepTrack {
+  height: 14px;
+  background: var(--bg-2);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+}
+.stepFill {
+  display: block;
+  height: 100%;
+  min-width: 2px;
+  background: var(--accent);
+  border-radius: var(--radius-xs);
+}
+.stepNote {
+  font-size: 13px;
+  color: var(--fg-2);
+}
+.stepWeak .stepFill {
+  background: var(--amber);
+}
+.stepWeak .stepNote {
+  color: var(--amber);
+}
+.columns {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0 14px;
+}
+.column {
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+}
+.columnValue {
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.columnTrack {
+  width: 100%;
+  max-width: 56px;
+  height: 150px;
+  background: var(--bg-2);
+  border-radius: var(--radius-xs);
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.columnFill {
+  width: 100%;
+  background: var(--accent);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+.columnLabel {
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+  color: var(--fg-2);
+}
+.more {
   margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.more summary {
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--fg-1);
+}
+.more summary:hover {
+  color: var(--fg-0);
+}
+.sold {
+  color: var(--mint);
+  font-weight: 600;
+}
+.amount {
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sum {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .verdictLine {
+    font-size: 27px;
+  }
 }
 .statSub {
   font-size: 12px;
@@ -427,12 +679,28 @@
 .trOrder .subject {
   white-space: normal;
 }
-.trGroup {
-  grid-template-columns: 1fr;
-  padding-top: 18px;
-}
+/* On a phone an email is its date, its subject, then its three numbers under their names. */
 @media (max-width: 720px) {
-  .trGroup {
-    display: grid;
+  .trEmail {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 4px;
+  }
+  .trEmail > :nth-child(2) {
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+  .trEmail > .num {
+    text-align: left;
+  }
+  .trEmail > .num:empty {
+    display: none;
+  }
+  .trEmail > .num::before {
+    content: attr(data-label);
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--fg-2);
   }
 }

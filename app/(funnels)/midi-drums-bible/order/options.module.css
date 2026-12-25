@@ -1,0 +1,307 @@
+/* This module skins the BIBLE order only. Keep the shared payment controls and native checkboxes. */
+main.checkout.checkout {
+  background: radial-gradient(ellipse at 32% 170px, #362712 0%, transparent 36rem), #0a0907;
+  --cream: #fff5e3;
+  --brass: #f7cc85;
+  --mid: #d2c4ae;
+  --text: #231f1a;
+}
+.checkout .strip.strip {
+  background: #281e12;
+  color: #ffe4ae;
+  border-bottom: 1px solid #73532d;
+  font-weight: 500;
+  font-size: 15px;
+  padding: 10px 6px;
+}
+.checkout .strip b { font-weight: 750 }
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(1056px, calc(100% - 44px));
+  margin: 0 auto;
+  padding: 24px 0;
+  border-bottom: 1px solid #6c53357a;
+}
+.wordmark { width: 144px; height: auto }
+.secure {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -.01em;
+  color: var(--cream);
+}
+.secure svg { color: var(--brass); width: .84em; height: .96em }
+.checkout .columns {
+  max-width: 1100px;
+  padding: 30px 22px 40px;
+  grid-template-columns: minmax(0, .94fr) minmax(390px, 1.06fr);
+  gap: clamp(24px, 4vw, 48px);
+  align-items: start;
+}
+.checkout .columns .overview > h2, .checkout .columns .complete > h2 {
+  margin-bottom: 18px;
+  color: var(--cream);
+  letter-spacing: -.03em;
+  line-height: 1.2;
+  font-size: clamp(25px, 2.45vw, 32px);
+}
+.checkout .columns .overview > h2 { color: var(--brass); font-weight: 740 }
+.checkout .overview .art {
+  display: block;
+  width: 238px;
+  height: auto;
+  margin: 0 auto;
+  filter: drop-shadow(0 10px 20px #0007);
+}
+.quick { display: none }
+.caption {
+  text-align: center;
+  margin: 12px auto;
+  color: var(--cream);
+  font-size: 19px;
+  font-weight: 630;
+  letter-spacing: -.012em;
+}
+.checkout .overview ul { width: min(100%, 390px); padding: 0; margin: 14px auto 0 }
+.checkout .columns .overview li { font-size: 16px; font-weight: 500; gap: 11px; color: #ebe2d5; line-height: 1.32; padding: 5px 0 }
+.credit { margin: 18px auto 0; border-top: 1px solid #604927; padding: 14px 0 0; display: flex; gap: 14px; align-items: center; max-width: 390px }
+.credit img { flex: none; object-fit: contain; width: 81px; height: 61px }
+.credit p { font-size: 14px; line-height: 1.35; color: var(--mid); margin: 0 }
+.credit strong { font-size: 16px; color: var(--brass); display: block; margin-bottom: 3px }
+.checkout .complete { min-width: 0; container: pay / inline-size }
+.checkout .complete .form {
+  background: #fffefb;
+  color: var(--text);
+  box-shadow: 0 12px 40px #0005, 0 1px 0 #fdd79c;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.checkout .steps { border: 0; background: #f4f1ec }
+.checkout .steps li { gap: 10px; padding: 16px 5px; background: none; border-bottom: 2px solid #dcd7d0; color: #665e56 }
+.checkout .steps .stepOn { background: #fffefb; color: var(--text); border-color: #b45917 }
+.checkout .stepOn::after { display: none }
+.checkout .stepSub { display: none }
+.checkout .steps .stepNum {
+  display: grid;
+  place-items: center;
+  border: 1px solid #978f85;
+  border-radius: 50%;
+  color: inherit;
+  font-size: 14px;
+  width: 26px;
+  height: 26px;
+}
+.checkout .steps .stepOn .stepNum { background: #352a1b; border-color: #352a1b; color: #ffdeac }
+.checkout .steps .stepTitle { font-size: 16px; letter-spacing: -.018em; line-height: 1.2 }
+.checkout .complete .body { padding: 20px 22px 16px; gap: 15px }
+.checkout .complete form.body { padding-top: 24px; gap: 20px }
+.contact {
+  display: grid;
+  gap: 16px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  color: #26211c;
+}
+.contact label { font-size: 15px; line-height: 1.5; font-weight: 600 }
+.contact label > span { font-size: 13px; font-weight: 450; color: #5f5a53 }
+.contact label:last-of-type, .contact p { grid-column: 1 / -1 }
+.contact input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 49px;
+  padding: 0 11px;
+  margin-top: 5px;
+  border: 1px solid #998e81;
+  border-radius: 8px;
+  background: white;
+  color: #1a1714;
+  font: 400 16px/1.3 var(--inter);
+}
+.checkout .contact input:focus { outline: 2px solid #8e541e; outline-offset: -2px; box-shadow: 0 0 0 3px #ffc87a50 }
+.checkout :is(.body, .steps) :is(button, a, input[type=checkbox], summary):focus-visible {
+  outline: 3px solid #2661d0;
+  outline-offset: 2px;
+}
+.contact p { color: #5e564f; font-size: 14px; margin: -9px 0 0; line-height: 1.4 }
+.checkout .complete .cta {
+  border: 0;
+  border-radius: 12px;
+  gap: 8px;
+  color: white;
+  background: linear-gradient(180deg, #ff7121, #e74408 32%, #cb3403 76%, #bd2f02);
+  box-shadow: 0 4px 0 #8e2c06, inset 0 1px 1px #ffdbac, 0 9px 18px -7px #c34a155e;
+  font-family: var(--inter);
+  font-weight: 800;
+  font-size: clamp(18px, 5.3cqi, 25px);
+  line-height: 1.2;
+  letter-spacing: -.026em;
+  padding: 19px 8px;
+  transition: box-shadow .15s, transform .15s;
+}
+.checkout .complete .ctaPay { row-gap: 5px; padding: 16px 8px; font-size: clamp(16px, 4.65cqi, 23px) }
+.checkout .complete .ctaSub { font: 550 15px/1.3 var(--inter); letter-spacing: 0; color: white }
+.checkout .complete .ctaArrow { height: .95em; width: .95em }
+.checkout .complete .cta:not(:disabled):hover { transform: translateY(-1px) }
+.checkout .complete .cta:not(:disabled):active { transform: translateY(3px); box-shadow: 0 1px 0 #8e2c06 }
+.checkout .complete .respect { margin-top: -1px; color: #615950; line-height: 1.4; font-size: 13px }
+.delivery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  font-size: 14px;
+  line-height: 1.4;
+  gap: 0 8px;
+  padding: 0 0 12px;
+  color: #685c4f;
+  border-bottom: 1px solid #ded8ce;
+}
+.delivery strong { grid-column: 1; overflow-wrap: anywhere; color: var(--text); font-weight: 600; font-size: 15px }
+.delivery button {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  border: 0;
+  padding: 6px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 5px;
+  font: 600 15px/1.2 var(--inter);
+  background: none;
+  color: #754115;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.base { display: grid; grid-template-columns: 1fr auto; gap: 8px; font-size: 16px; line-height: 1.35; letter-spacing: -.018em }
+.base small { display: block; margin-top: 3px; color: #64584c; font-size: 14px; letter-spacing: 0 }
+.options { border: 1px solid #cfc8bf; border-radius: 10px; background: #fff; color: #30291d; text-align: left }
+.options summary { padding: 13px; font-size: 15px; line-height: 1.4; font-weight: 600; cursor: pointer }
+.options summary::marker { color: #805127 }
+.option { border-top: 1px solid #e8e2dc }
+.option:last-child { border-radius: 0 0 10px 10px }
+.option:has(input:checked) { background: #fff6e3 }
+.option label {
+  padding: 14px 12px;
+  display: grid;
+  grid-template-columns: 20px 48px minmax(0, 1fr) auto;
+  gap: 5px 11px;
+  align-items: center;
+  cursor: pointer;
+}
+.option label > input { margin: 0; height: 20px; width: 20px; accent-color: #236837 }
+.option label > img { grid-row: 1 / 3; grid-column: 2; object-fit: contain; display: block; width: 48px; height: 74px }
+.option label > b, .option label > strong { font-size: 15px; line-height: 1.3; letter-spacing: -.015em }
+.option label > strong { color: #236837 }
+.option label > small { grid-column: 3 / -1; color: #584f47; font-size: 14px; line-height: 1.45 }
+.audition { margin: -4px 12px 14px 101px }
+.listen {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  min-height: 44px;
+  border: 1px solid #594529;
+  border-radius: 9px;
+  cursor: pointer;
+  background: linear-gradient(120deg, #362714, #17120d);
+  color: #fff2dd;
+  font: 620 14px/1.25 var(--inter);
+  letter-spacing: -.015em;
+  text-align: left;
+}
+.listen > :first-child { color: #ffd285; width: 1em; flex-shrink: 0; text-align: center }
+.kitName { margin-left: auto; font-size: 13px; text-align: right; color: #ffda9d; font-variant-numeric: tabular-nums }
+.preview { padding: 10px 12px; background: #f9f4e9; border-radius: 6px; color: #594720; font-size: 14px; line-height: 1.4 }
+.checkout .complete .method:disabled, .checkout .delivery button:disabled, .checkout .option:has(input:disabled) label { cursor: progress }
+.checkout .complete .methods:has(:only-child) { grid-template-columns: 1fr }
+.checkout .complete .label { font-size: 15px; margin: 3px 0 -3px; color: var(--text); gap: 12px }
+.checkout .complete .label::after { background: #ddd4c6 }
+.checkout .complete .method { border: 1px solid #b7afa7; border-radius: 8px; font-size: 15px; color: #4a433a }
+.checkout .complete .methodOn { border-color: #382e20; box-shadow: 0 0 0 1px #382e20 inset; color: var(--text); background: #fff8eb }
+.checkout .complete .summary { border-color: #d4cdc3; border-radius: 9px }
+.checkout .complete .error {
+  color: #8d2916;
+  border: 1px solid #e8cdbb;
+  background: #fff3ea;
+  border-radius: 8px;
+  padding: 11px 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  scroll-margin-block: 16px;
+}
+.checkout .complete .summary summary { font-size: 15px; color: var(--text); padding: 14px 12px }
+.checkout .complete .sumRight { font-size: 17px; font-weight: 730; font-variant-numeric: tabular-nums }
+.checkout .complete .sumRow { font-size: 14px; color: #37312b }
+.checkout .complete .sumRow > :last-child { white-space: nowrap }
+.checkout .complete .sumTotal { font-size: 16px }
+.checkout.checkout .assurance.assurance {
+  margin: 0 auto;
+  width: min(1056px, calc(100% - 44px));
+  padding: 25px;
+  background: linear-gradient(145deg, #211c15, #100e0b);
+  border: 1px solid #543f28;
+  border-radius: 16px;
+  overflow-wrap: anywhere;
+}
+.checkout .assurance > div { max-width: none }
+.checkout .assurance > div > div { gap: 16px }
+.checkout .assurance.assurance h2 { margin: 0 0 6px; color: var(--cream); font-size: 22px; font-weight: 630; line-height: 1.2; text-align: left; letter-spacing: -.015em }
+.checkout .assurance.assurance p { color: #d4c9ba; text-align: left; font-size: 15px; line-height: 1.45 }
+.checkout .assurance img { width: 70px; height: 70px; object-fit: contain }
+.checkout.checkout footer { max-width: 700px; margin: auto; padding: 24px 16px 30px; color: var(--mid); font-size: 13px; line-height: 1.9 }
+@media (max-width: 769px) {
+  .checkout .strip.strip { font-size: 14px; padding: 8px 4px }
+  .heading { width: min(520px, calc(100% - 36px)); padding: 16px 0 }
+  .wordmark { width: clamp(96px, 28vw, 123px) }
+  .secure { font-size: 15px; gap: 7px }
+  .checkout .columns { grid-template-columns: 1fr; max-width: 544px; gap: 13px; padding: 13px 10px 24px }
+  .checkout .columns .overview { display: flex; align-items: center; justify-content: center; gap: clamp(10px, 4vw, 18px) }
+  .checkout .columns .overview h2, .checkout .columns .complete > h2, .checkout .overview :is(.caption, ul, .credit) { display: none }
+  .checkout .columns .overview .art { width: 66px; margin: 0; flex: none }
+  .checkout .overview .quick { display: grid; gap: 4px; font-size: 14px; color: #ebe2d1; line-height: 1.34 }
+  .quick strong { color: var(--brass); font-size: 17px; letter-spacing: -.015em }
+  .checkout.checkout .assurance.assurance { padding: 20px 16px; width: min(524px, calc(100% - 20px)) }
+  .checkout .assurance > div { gap: 22px }
+  .checkout .assurance > div > div { align-items: start; gap: 12px }
+  .checkout .assurance.assurance h2 { font-size: 19px }
+  .checkout .assurance.assurance p { font-size: 14px }
+  .checkout .assurance img { width: 50px; height: 50px }
+}
+@container pay (max-width: 415px) {
+  .checkout .complete .body, .checkout .complete form.body { gap: 14px; padding: 16px 14px 13px }
+  .checkout .steps li { padding: 13px 4px; gap: 7px }
+  .checkout .steps .stepTitle { font-size: 15px }
+  .contact { gap: 13px 9px }
+  .contact label { font-size: 14px }
+  .contact label > span { font-size: 12px }
+  .contact p { margin-top: -6px }
+  .option label { grid-template-columns: 20px 38px minmax(0, 1fr) auto; gap: 8px; padding: 12px 10px }
+  .option label > img { width: 38px; height: 58px }
+  .option label > small { grid-column: 2 / -1 }
+  .audition { margin: 0 10px 12px }
+  .listen { padding: 10px }
+  .checkout .complete .cta { padding: 17px 7px }
+  .checkout .complete .respect { margin-top: 2px }
+}
+@container pay (max-width: 341px) {
+  .contact { grid-template-columns: minmax(0, 1fr); gap: 10px }
+  .contact p { margin: -3px 0 4px; font-size: 13px }
+  .contact input { height: 44px; margin-top: 3px }
+  .contact label, .contact label > span { font-size: 14px }
+  .options summary { font-size: 14px; padding: 13px 8px }
+  .option label { grid-template-columns: 20px 36px 1fr; gap: 4px 8px }
+  .option label > strong { grid-column: 3; text-align: left }
+  .option label > small { grid-column: 1 / -1; padding-top: 5px }
+  .checkout .complete .ctaPay { font-size: 15px }
+  .checkout .complete .summary summary { gap: 6px; padding: 14px 8px; font-size: 14px }
+  .checkout .complete .sumRight { font-size: 15px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .checkout .complete .cta, .checkout .complete .cta:hover { transition: none; transform: none }
+}

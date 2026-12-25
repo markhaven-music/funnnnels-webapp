@@ -12,8 +12,10 @@ import { BF, bfLive } from "@/lib/blackFriday";
 import { dealByCode } from "@/lib/personalDeals";
 import { openFile } from "@/lib/downloadLink";
 import { presignedDownload, r2Configured } from "@/lib/r2";
+import { ADMIN_COOKIE, adminCookie, newAdminSession, readAdminSession, safeNext } from "@/lib/adminSession";
 
-// funnnnels.com is the dashboard, behind ADMIN_PASSWORD. Funnels are public
+// funnnnels.com is the dashboard, behind ADMIN_PASSWORD (typed on /login, kept
+// as a signed cookie: lib/adminSession.ts). Funnels are public
 // but live on their brand's domain: m.thegrind.studio forwards /jazz-midi-pack
 // here (rewrites in grind-studio-landing-pages/vercel.json, which also pass the
 // visitor's country), so on funnnnels.com those paths redirect to the brand.
@@ -64,7 +66,7 @@ const CURRENCY_PAGES = new Set(["/jazz-midi-pack", "/jazz-midi-pack/order", "/ja
 const LOCALIZED: Record<string, readonly string[]> = { "midi-drum-kit": DRUM_KIT_LANGS };
 const LANG_PREFIXES = new Set(["fr", "it", "de", "nl", "es"]);
 
-const APP_SEGMENTS = new Set(["", "api", "funnels", "p", "account", "unsubscribe", "jazz-midi-pack", "top-hits-midi-bundle", "top-hits-chords", "midi-drum-kit", "famous-beats-bundle", "drunk-swing-grooves", "midi-drums-bible", "shop", "home", "links", "coaching", "legal", "terms-and-conditions", "privacy-policy", "refund-policy", "free", "blog", ...LANG_PREFIXES]);
+const APP_SEGMENTS = new Set(["", "api", "login", "funnels", "p", "account", "unsubscribe", "jazz-midi-pack", "top-hits-midi-bundle", "top-hits-chords", "midi-drum-kit", "famous-beats-bundle", "drunk-swing-grooves", "midi-drums-bible", "shop", "home", "links", "coaching", "legal", "terms-and-conditions", "privacy-policy", "refund-policy", "free", "blog", ...LANG_PREFIXES]);
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /** /fr/midi-drum-kit/order → { slug, lang: "fr", page: "order" }; null for anything else. */
@@ -104,6 +106,7 @@ function kitSlug(pathname: string): string | null {
 }
 
 const PUBLIC = [
+  /^\/(api\/)?login$/, // the dashboard's sign-in page and its API (app/login)
   /^\/p\//, // pages published from the builder
   /^\/jazz-midi-pack(\/|$)/,
   /^\/top-hits-midi-bundle(\/|$)/,
@@ -126,7 +129,7 @@ const PUBLIC = [
   /^\/funnels\/[^/]+\/.+\.[a-z0-9]+$/, // funnel assets in /public (audio, zips)
   /^\/api\/optin$/,
   /^\/api\/shots$/, // new screenshots of the funnel pages, from the GitHub Action (its own SHOTS_TOKEN)
-  /^\/api\/checkout\/(lead|intent|paypal|paypal\/return|view|here|me|upsell|owned|go|open|resume|bonus|blog|recent|bible|bible\/comment|bible\/early|bible\/box)$/, // go, open: a click on / an open of an email (lib/mail.ts); resume: its saved cart; here, me: dashboard → Live; bonus: the Drum Kit order page's 5-minute clock; owned: an upsell page asking if the buyer has it already; recent: the recent-buyer pop-up (lib/salesPop.ts)
+  /^\/api\/checkout\/(lead|intent|paypal|paypal\/return|view|here|me|upsell|owned|go|open|countdown|resume|bonus|blog|recent|bible|bible\/comment|bible\/early|bible\/box)$/, // go, open: a click on / an open of an email (lib/mail.ts); countdown: the picture in the launch emails (lib/emailClock.ts); resume: its saved cart; here, me: dashboard → Live; bonus: the Drum Kit order page's 5-minute clock; owned: an upsell page asking if the buyer has it already; recent: the recent-buyer pop-up (lib/salesPop.ts)
   /^\/account$/, // the customer login and its API
   /^\/api\/checkout\/account\/(login|verify|session)$/,
   // Email: Stripe's webhook, the email job (its own CRON_SECRET), unsubscribing.
@@ -244,9 +247,9 @@ export function proxy(request: NextRequest) {
   const home = FUNNEL_HOME[loc?.slug ?? pathname.split("/")[1]] ?? (slug ? KIT_HOME : undefined);
   // The dashboard's editor (funnel map → Edit) shows a page here, in place,
   // with ?edit=1, to whoever is signed in to the dashboard.
-  // Asked without the password, it asks for it (the browser sends the dashboard's again) instead of leaving.
+  // Asked by someone who isn't, it goes to the sign-in page and back instead of leaving.
   const wantsEdit = request.nextUrl.searchParams.get("edit") === "1" && DASHBOARD_HOSTS.has(host);
-  if (home && wantsEdit && !isAdmin(request)) return challenge();
+  if (home && wantsEdit && !isAdmin(request)) return signIn(request);
   const editing = wantsEdit && isAdmin(request);
   if (home && DASHBOARD_HOSTS.has(host) && !editing) {
     return NextResponse.redirect(`${home}${pathname}${request.nextUrl.search}`, 308);
@@ -316,13 +319,19 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
+  // Already signed in: the sign-in page opens what it was asked for.
+  if (pathname === "/login" && isAdmin(request)) {
+    return NextResponse.redirect(new URL(safeNext(request.nextUrl.searchParams.get("next")), request.url), 307);
+  }
   if (slug || PUBLIC.some((re) => re.test(pathname))) return NextResponse.next();
 
   if (!process.env.ADMIN_PASSWORD && process.env.NODE_ENV === "production") {
     return new NextResponse("ADMIN_PASSWORD is not set", { status: 503 });
   }
-  if (isAdmin(request)) return NextResponse.next();
-  return challenge();
+  if (!isAdmin(request)) return signIn(request);
+  const res = NextResponse.next();
+  if (readAdminSession(request.cookies.get(ADMIN_COOKIE)?.value)?.renew) res.cookies.set(ADMIN_COOKIE, newAdminSession(), adminCookie);
+  return res;
 }
 
 /**
@@ -359,24 +368,20 @@ function fbbVariant(request: NextRequest): { variant: FbbLp; assign: boolean } {
   return { variant: FBB_LP.split[Math.floor(Math.random() * FBB_LP.split.length)] as FbbLp, assign: true };
 }
 
-const challenge = () =>
-  new NextResponse("Authentication required", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="funnnnels", charset="UTF-8"' },
-  });
+/** Not signed in: a page goes to /login and comes back after it; anything the dashboard fetches gets a plain 401. */
+function signIn(request: NextRequest): NextResponse {
+  const page = request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html");
+  if (!page) return NextResponse.json({ error: "Sign in again" }, { status: 401, headers: { "cache-control": "no-store" } });
+  const { pathname, search } = request.nextUrl;
+  const url = new URL("/login", request.url);
+  if (pathname + search !== "/") url.searchParams.set("next", pathname + search);
+  return NextResponse.redirect(url, { status: 307, headers: { "cache-control": "no-store" } });
+}
 
-/** Signed in to the dashboard (its Basic password); anyone in `next dev` without ADMIN_PASSWORD. */
+/** Signed in to the dashboard; anyone in `next dev` without ADMIN_PASSWORD. */
 function isAdmin(request: NextRequest): boolean {
-  const password = process.env.ADMIN_PASSWORD;
-  if (!password) return process.env.NODE_ENV !== "production";
-  const header = request.headers.get("authorization") ?? "";
-  if (!header.startsWith("Basic ")) return false;
-  try {
-    const decoded = atob(header.slice(6));
-    return decoded.slice(decoded.indexOf(":") + 1) === password;
-  } catch {
-    return false; // malformed header
-  }
+  if (!process.env.ADMIN_PASSWORD) return process.env.NODE_ENV !== "production";
+  return readAdminSession(request.cookies.get(ADMIN_COOKIE)?.value) !== null;
 }
 
 export const config = {

@@ -20,33 +20,46 @@ function Disc({ on, big }: { on: boolean; big?: boolean }) {
   );
 }
 
-/** Rows of beats: play, name, tempo, the hook's roll, how far the preview is. */
-export function Tracks({ items, play = "Play", lead }: { items: Track[]; play?: string; lead?: boolean }) {
+/** Shared single-clip behavior for rows, individual parts and the long song. */
+function useRecording() {
   const [on, setOn] = useState<string | null>(null);
   const [pos, setPos] = useState(0);
+  const [error, setError] = useState<string | null>(null);
   const turn = useRef<object | null>(null);
   const raf = useRef(0);
 
-  useEffect(() => () => {
-    cancelAnimationFrame(raf.current);
-    if (turn.current) stopClip();
+  useEffect(() => {
+    const leave = () => { if (turn.current) stopClip() };
+    const hide = () => { if (document.hidden) leave() };
+    document.addEventListener("visibilitychange", hide);
+    window.addEventListener("pagehide", leave);
+    return () => {
+      document.removeEventListener("visibilitychange",hide);
+      window.removeEventListener("pagehide",leave);
+      cancelAnimationFrame(raf.current);
+      if (turn.current) {
+        turn.current = null;
+        stopClip();
+      }
+    };
   }, []);
 
-  async function toggle(t: Track) {
+  async function toggle(t: Pick<Track,"slug" | "audio">, length?: number) {
     cancelAnimationFrame(raf.current);
+    setError(null);
     if (on === t.slug) {
-      turn.current = null;
       stopClip();
-      setOn(null);
       return;
     }
     const mine = {};
     turn.current = mine;
     setOn(t.slug);
     setPos(0);
-    const h = await playClip(`${BASE}/audio/${t.audio}?v=20261220`, {
+    const h = await playClip(`${BASE}/audio/${t.audio}?v=20261222`, {
+      onError: () => { if (turn.current === mine) setError(t.slug) },
       onEnd: () => {
         if (turn.current !== mine) return;
+        turn.current = null;
         cancelAnimationFrame(raf.current);
         setOn(null);
         setPos(0);
@@ -54,12 +67,22 @@ export function Tracks({ items, play = "Play", lead }: { items: Track[]; play?: 
     });
     if (!h || turn.current !== mine) return;
     const tick = () => {
-      setPos(h.position() / h.duration);
+      if (turn.current !== mine) return;
+      setPos(Math.min(1, h.position() / (length ?? h.duration)));
       raf.current = requestAnimationFrame(tick);
     };
     raf.current = requestAnimationFrame(tick);
   }
+  return {on, pos, error, toggle};
+}
 
+function Retry() {
+  return <p className={p.retry} role="status">The audio couldn’t load. Tap again to retry.</p>;
+}
+
+/** Rows of beats: play, name, tempo, the hook's roll, how far the preview is. */
+export function Tracks({ items, play = "Play", lead }: { items: Track[]; play?: string; lead?: boolean }) {
+  const {on, pos, error, toggle} = useRecording();
   return (
     <ul className={`${p.tracks} ${lead ? p.tracksLead : ""}`}>
       {items.map((t) => {
@@ -74,10 +97,11 @@ export function Tracks({ items, play = "Play", lead }: { items: Track[]; play?: 
               </span>
               <span className={p.trackRoll}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={`${BASE}/rolls/${t.roll}?v=20261220`} alt="" loading="lazy" decoding="async" width={600} height={80} />
+                <img src={`${BASE}/rolls/${t.roll}?v=20261222`} alt="" loading="lazy" decoding="async" width={600} height={80} />
               </span>
               <span className={p.srOnly}>{playing ? "Stop" : `${play} ${t.name}`}</span>
             </button>
+            {error === t.slug && <Retry />}
             {/* how far the preview is (it tours the whole song, so it is not a playhead on the hook's roll) */}
             <i className={p.progress} style={{ transform: `scaleX(${playing ? pos : 0})` }} aria-hidden />
           </li>
@@ -95,45 +119,7 @@ export type Part = { name: string; text: string; file: string; slug: string; bar
  * that crosses the roll is a true playhead: `bpm` and the part's bars give its length (the clip has a short tail).
  */
 export function Parts({ items, bpm, play = "Play" }: { items: Part[]; bpm: number; play?: string }) {
-  const [on, setOn] = useState<string | null>(null);
-  const [pos, setPos] = useState(0);
-  const turn = useRef<object | null>(null);
-  const raf = useRef(0);
-
-  useEffect(() => () => {
-    cancelAnimationFrame(raf.current);
-    if (turn.current) stopClip();
-  }, []);
-
-  async function toggle(t: Part) {
-    cancelAnimationFrame(raf.current);
-    if (on === t.slug) {
-      turn.current = null;
-      stopClip();
-      setOn(null);
-      return;
-    }
-    const mine = {};
-    turn.current = mine;
-    setOn(t.slug);
-    setPos(0);
-    const h = await playClip(`${BASE}/audio/${t.audio}?v=20261220`, {
-      onEnd: () => {
-        if (turn.current !== mine) return;
-        cancelAnimationFrame(raf.current);
-        setOn(null);
-        setPos(0);
-      },
-    });
-    if (!h || turn.current !== mine) return;
-    const length = (t.bars * 4 * 60) / bpm;
-    const tick = () => {
-      setPos(Math.min(1, h.position() / length));
-      raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-  }
-
+  const {on, pos, error, toggle} = useRecording();
   return (
     <ul className={p.parts}>
       {items.map((t) => {
@@ -141,7 +127,7 @@ export function Parts({ items, bpm, play = "Play" }: { items: Part[]; bpm: numbe
         return (
           <li key={t.slug} className={playing ? p.partOn : undefined}>
             <div>
-              <button type="button" className={p.partBtn} aria-pressed={playing} onClick={() => void toggle(t)}>
+              <button type="button" className={p.partBtn} aria-pressed={playing} onClick={() => void toggle(t, t.bars * 240 / bpm)}>
                 <Disc on={playing} />
                 <h3>{t.name}</h3>
                 <span className={p.srOnly}>{playing ? "Stop" : `${play} ${t.name}`}</span>
@@ -149,11 +135,12 @@ export function Parts({ items, bpm, play = "Play" }: { items: Part[]; bpm: numbe
               <p>{t.text}</p>
               <code>{t.file}</code>
             </div>
-            <button type="button" className={p.partRoll} tabIndex={-1} aria-hidden onClick={() => void toggle(t)}>
+            <button type="button" className={p.partRoll} tabIndex={-1} aria-hidden onClick={() => void toggle(t, t.bars * 240 / bpm)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${BASE}/rolls/part-${t.slug}.svg?v=20261220`} alt="" loading="lazy" decoding="async" width={640} height={92} />
+              <img src={`${BASE}/rolls/part-${t.slug}.svg?v=20261222`} alt="" loading="lazy" decoding="async" width={640} height={92} />
               {playing && <i className={p.playhead} style={{ left: `${pos * 100}%` }} />}
             </button>
+            {error === t.slug && <Retry />}
           </li>
         );
       })}
@@ -175,49 +162,18 @@ export function SongPlayer({
   bars: number;
   label: string;
 }) {
-  const [on, setOn] = useState(false);
-  const [pos, setPos] = useState(0);
-  const turn = useRef<object | null>(null);
-  const raf = useRef(0);
-  useEffect(() => () => cancelAnimationFrame(raf.current), []);
-
-  async function toggle() {
-    cancelAnimationFrame(raf.current);
-    if (on) {
-      turn.current = null;
-      stopClip();
-      setOn(false);
-      return;
-    }
-    const mine = {};
-    turn.current = mine;
-    setOn(true);
-    const h = await playClip(`${BASE}/audio/${audio}?v=20261220`, {
-      onEnd: () => {
-        if (turn.current !== mine) return;
-        cancelAnimationFrame(raf.current);
-        setOn(false);
-        setPos(0);
-      },
-    });
-    if (!h || turn.current !== mine) return;
-    const tick = () => {
-      setPos(h.position() / h.duration);
-      raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-  }
-
+  const {on, pos, error, toggle} = useRecording();
   return (
     <div className={p.song}>
       <div className={p.songHead}>
-        <button type="button" className={p.songBtn} aria-pressed={on} onClick={() => void toggle()}>
-          <Disc on={on} big />
+        <button type="button" className={p.songBtn} aria-pressed={!!on} onClick={() => void toggle({slug: audio, audio})}>
+          <Disc on={!!on} big />
           <span className={p.srOnly}>{on ? "Stop" : "Play"}</span>
         </button>
         <span className={p.songLabel}>{label}</span>
         <i className={p.progress} style={{ transform: `scaleX(${on ? pos : 0})` }} aria-hidden />
       </div>
+      {error && <Retry />}
       <div className={p.songScroll}>
         <div className={p.songInner}>
           <div className={p.form} aria-hidden>
@@ -229,7 +185,7 @@ export function SongPlayer({
           </div>
           <div className={p.songRoll}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={`${BASE}/rolls/${roll}?v=20261220`} alt={`The full song, ${bars} bars, part by part`} loading="lazy" decoding="async" width={1200} height={170} />
+            <img src={`${BASE}/rolls/${roll}?v=20261222`} alt={`The full song, ${bars} bars, part by part`} loading="lazy" decoding="async" width={1200} height={170} />
           </div>
           <div className={p.songBars} aria-hidden>
             <span>Bar 1</span>

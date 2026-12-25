@@ -165,12 +165,12 @@ const SHELVES: Record<string, Shelf> = {
       pack: bible.product,
       box: "Collector Box (shipped)",
       ...bible.fileNames,
-      oracle: "Open ORACLE (Bonus #3): find the right beat for your song",
+      oracle: "Open ORACLE · Find a beat",
       "box-address": "Your Collector Box: tell us where to ship it",
     },
     // A Collector Box order also gets the way back to its shipping form (the thank-you page), in the receipt
     // email and the account: a buyer who closed the page before sending the address had no other way (2026-12-13).
-    unlocked: (items) => [...bibleUnlocked(items), ...(bibleUnlocked(items).includes("pack") ? ["oracle"] : []), ...(items.includes("box") ? ["box-address"] : [])],
+    unlocked: (items) => [...(items.includes("pack") ? ["oracle"] : []), ...bibleUnlocked(items), ...(items.includes("box") ? ["box-address"] : [])],
     cover: () => "/funnels/midi-drums-bible/v3/box-glass-640.webp?v=2",
     download: (o, file) =>
       file === "oracle"

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFunnel, resolveFunnel } from "@/lib/funnels";
-import { CURRENCIES, type Currency, priceIn } from "@/lib/geo";
+import { CURRENCIES, type Currency, type PriceList, listOf, priceIn } from "@/lib/geo";
+import { GIFT_CENTS } from "@/lib/giftMath";
 import { money } from "@/lib/launch";
 import { fill } from "@/lib/words";
 import { LAUNCH, testNow } from "@/app/free/bible/launch";
@@ -12,15 +13,17 @@ import { Tracking } from "../../top-hits-midi-bundle/Tracking";
 import { Rich } from "../../drunk-swing-grooves/Rich";
 import s from "../../drunk-swing-grooves/landing.module.css";
 import { BuyGate } from "../BuyGate";
-import { funnel, heroVideo } from "../funnel";
-import { LANDING as w, STYLES } from "../words";
+import { funnel } from "../funnel";
+import { LANDING as w, STYLES, BONUSES } from "../words";
 import b from "../bible.module.css";
 import p from "../premium.module.css";
 import art from "../art.json";
+import { bonusSet, cardSet, glassSet, wordmarkSet } from "../artwork";
 import { Parts, SongPlayer, Tracks, type Track } from "../Tracks";
+import { OraclePreview } from "../OraclePreview";
+import { SoundComparison } from "../SoundComparison";
 import { StyleWall, type WallStyle } from "../StyleWall";
 import beats from "../oracle/beats.json";
-import { VslFacade } from "../VslFacade";
 import { black, title } from "../fonts";
 
 // The MIDI DRUMS BIBLE sales page (the Cymatics "Launch Edition" page: the waiting-list body, the price
@@ -56,7 +59,8 @@ var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origi
 var q=new URLSearchParams(location.search),k=${JSON.stringify(CARRY)};
 for(var i=0;i<k.length;i++){var x=q.get(k[i]);if(x)u.searchParams.set(k[i],x);}
 if(q.get('preview')==='open')u.searchParams.set('preview','open');
-a.setAttribute('href',u.pathname+u.search+u.hash);}catch(e){}},true);}catch(e){}})();`;
+a.setAttribute('href',u.pathname+u.search+u.hash);
+if(a.hasAttribute('data-cta')&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey&&window.__fvTap)window.__fvTap('cta',[].indexOf.call(document.querySelectorAll('a[data-cta]'),a)+1);}catch(e){}},true);}catch(e){}})();`;
 // ?preview=open is the owner's look at the open page: a preview, so nothing is tracked (lib/beacon.ts fv:preview).
 const PREVIEW_SCRIPT = `try{if(/[?&]preview=open(?:&|$)/.test(location.search))sessionStorage.setItem('fv:preview','1')}catch(e){}`;
 
@@ -73,7 +77,7 @@ const BONUS_TRACKS = (key: "exodus" | "revelation"): Track[] =>
 // The brand's pictures (owner 2026-12-15, Higgsfield renders, originals on the T7: 02. All products/18. MIDI Drum Kit Vol.2/Brand 2026-12-15): one family
 // of leather-bound boxes with the same gold-foil blackletter. Heights are for the 800px-wide file.
 const V3 = "/funnels/midi-drums-bible/v3";
-const BOXES = { bible: 1131, exodus: 1130, revelation: 1133, oracle: 1132, genesis: 1189, mystery: 1175, glass: 1292 } as const; // glass: for its 1000px file
+const BOXES = { swing: 1200, psalms: 1200, bible: 1131, exodus: 1130, revelation: 1133, oracle: 1132, genesis: 1189, mystery: 1175, glass: 1292 } as const; // glass: for its 1000px file
 type BoxName = keyof typeof BOXES;
 const NOTIFY = "/free/bible/notify?utm_source=site&utm_medium=sales-page&utm_campaign=bible";
 
@@ -82,27 +86,32 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
   if (!CURRENCIES.includes(currency)) notFound();
   const f = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   const price = priceIn(f.price, currency);
-  const gift = money(25, currency); // bonus #4, the gift card (owner 2026-12-15: "€25 sullo shop")
+  const shop = listOf(currency);
+  const gift = money(GIFT_CENTS / 100, shop);
   // The value stack: the stated value of each line (funnel.ts `regular`, `values`), and their sum.
-  const worth = {
-    pack: priceIn(funnel.regular, currency),
+  const worth: Record<string, number> = {
+    glass: priceIn(funnel.regular, currency),
+    psalms: priceIn(funnel.values.psalms, currency),
+    swing: priceIn(funnel.values.swing, currency),
+    oracle: priceIn(funnel.values.oracle, currency),
     exodus: priceIn(funnel.values.exodus, currency),
     revelation: priceIn(funnel.values.revelation, currency),
-    oracle: priceIn(funnel.values.oracle, currency),
-    gift: 25,
+    gift: GIFT_CENTS / 100,
   };
-  const total = worth.pack + worth.exodus + worth.revelation + worth.oracle + worth.gift;
+  const total = Object.values(worth).reduce((n, x) => n + x, 0);
   // In dollars: "or pay monthly with Affirm" (Affirm and Klarna are tabs at checkout, USD only, funnel.ts payLater).
   const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
   const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
-  const hero = heroVideo(); // video 4 from the list time on (funnel.ts vslOpen)
-  const gate = <BuyGate early={LAUNCH.early} open={LAUNCH.open} close={LAUNCH.close} testNow={testNow()} cta={cta} notifyHref={NOTIFY} w={w.gate} />;
+  const timing = { early: LAUNCH.early, open: LAUNCH.open, close: LAUNCH.close, testNow: testNow(), notifyHref: NOTIFY, w: w.gate };
+  const gate = <BuyGate {...timing} cta={cta} />;
+  // With the countdown to the close: the first button, the offer's and the last one.
+  const gateClock = <BuyGate {...timing} clock cta={cta} />;
 
   return (
     <main className={`${s.page} ${p.page} ${display.variable} ${title.variable} ${black.variable}`}>
       <script dangerouslySetInnerHTML={{ __html: PREVIEW_SCRIPT }} />
       <Tracking value={price} currency={currency} product={funnel.product} />
-      <Beacon funnel={funnel.slug} page="landing" />
+      <Beacon funnel={funnel.slug} page="landing" noAvailability />
       <script dangerouslySetInnerHTML={{ __html: CARRY_SCRIPT }} />
 
       <header className={p.bar}>
@@ -115,20 +124,25 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             </a>
           ))}
         </nav>
-        <a className={p.barBtn} href="#buy">
-          {w.nav.cta}
-        </a>
+        <BuyGate compact {...timing}
+          cta={
+            <div className={p.barOrder}>
+              <span className={p.barPrice}>{money(price, currency)}</span>
+              <a className={p.barBtn} href={funnel.checkout.orderPage} data-cta>{w.gate.cta}</a>
+            </div>
+          }
+        />
       </header>
 
       <section className={p.hero}>
         <Light eager />
-        <div className={s.narrow}>
+        <div className={`${s.narrow} ${p.introCopy}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className={p.lockup}
             src={`${V3}/logo-600.webp`}
-            srcSet={`${V3}/logo-440.webp 440w, ${V3}/logo-600.webp 600w, ${V3}/logo-1000.webp 1000w`}
-            sizes="(max-width: 500px) 54vw, 270px"
+            srcSet={wordmarkSet}
+            sizes="(max-width: 375px) 44vw, (max-width: 759px) 165px, (max-width: 949px) 270px, 212px"
             alt="MIDI DRUMS BIBLE"
             width={600}
             height={438}
@@ -140,10 +154,11 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           </h1>
           <p className={s.sub}>{w.hero.sub}</p>
           <div className={p.firstAction} id="buy">
-            {gate}
-            <Tracks items={[TRAP_TRACKS[0]]} play="Preview" />
+            <Tracks items={[{ slug: "first-listen", name: "Verse to hook", bpm: 154,
+              meta: "Trap 01 · 154 BPM", audio: "paired-hook.mp3", roll: "paired-hook.svg" }]} play="Preview" />
+            {gateClock}
           </div>
-          <VslFacade initial={hero} release={funnel.vslOpen} early={LAUNCH.early} testNow={testNow()} className={s.vsl} />
+
           <ul className={s.bullets}>
             {w.bullets.map((x, i) => (
               <li key={i}>
@@ -155,7 +170,40 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
             ))}
           </ul>
         </div>
-        <Stage />
+        <Stage shop={shop} gift={gift} />
+      </section>
+
+      <section id="hear" className={[p.block, p.lazy].join(" ")}>
+        <div className={p.wide}>
+          <h2 className={p.title}><Rich text={w.session.title} /></h2>
+          <p className={p.lede}>{w.session.sub}</p>
+          <SoundComparison kind="trap" />
+          <p className={p.caption}>{w.session.note}</p>
+          <small className={p.credit}>Piano by Alexander Holm · Salamander Grand Piano · CC BY 3.0 · Sampled and re-pitched.</small>
+          <details className={p.explore}>
+            <summary>{w.song.title}</summary>
+            <p className={p.lede}>{w.song.sub}</p>
+            <SongPlayer audio="trap-1.mp3" roll="full-song.svg" form={art.full.form as [string, number][]} bars={art.full.bars} label={w.song.play} />
+          </details>
+        </div>
+      </section>
+
+      <section id="oracle" className={[p.block, p.lazy].join(" ")}>
+        <div className={p.mid}>
+          <h2 className={p.title}><Rich text={w.session.finder} /></h2>
+          <p className={p.lede}>{w.session.try}</p>
+          <OraclePreview />
+          <div className={p.finderAction}>{gate}</div>
+        </div>
+      </section>
+
+      <section className={`${p.block} ${p.lazy}`}>
+        <div className={`${s.narrow} ${b.letter} ${p.letterPage}`}>
+          <h2 className={`${s.h2} ${p.plainTitle}`}>{w.letter.title}</h2>
+          {w.letter.body.map((x, i) => (
+            <p key={i}>{x}</p>
+          ))}
+        </div>
       </section>
 
       <section className={p.block}>
@@ -171,7 +219,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         </div>
       </section>
 
-      <section id="hear" className={`${p.block} ${p.lazy}`}>
+      <section id="examples" className={`${p.block} ${p.lazy}`}>
         <div className={p.wide}>
           <h2 className={p.title}>
             <Rich text={w.hear.title} />
@@ -179,28 +227,11 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
           <p className={p.lede}>{w.hear.sub}</p>
           <h3 className={p.tracksHead}>{w.hear.trap}</h3>
           <Tracks items={TRAP_TRACKS} lead />
-          <h3 className={p.tracksHead}>{w.hear.more}</h3>
-          <Tracks items={OTHER_TRACKS} />
+          <details className={p.explore}>
+            <summary>{w.hear.more}</summary>
+            <Tracks items={OTHER_TRACKS} />
+          </details>
           <p className={p.note}>{w.hear.note}</p>
-        </div>
-      </section>
-
-      <section className={`${p.block} ${p.lazy}`}>
-        <div className={`${s.narrow} ${b.letter} ${p.letterPage}`}>
-          <h2 className={`${s.h2} ${p.plainTitle}`}>{w.letter.title}</h2>
-          {w.letter.body.map((x, i) => (
-            <p key={i}>{x}</p>
-          ))}
-        </div>
-      </section>
-
-      <section className={`${p.block} ${p.lazy}`}>
-        <div className={p.wide}>
-          <h2 className={p.title}>
-            <Rich text={w.song.title} />
-          </h2>
-          <p className={p.lede}>{w.song.sub}</p>
-          <SongPlayer audio="trap-1.mp3" roll="full-song.svg" form={art.full.form as [string, number][]} bars={art.full.bars} label={w.song.play} />
         </div>
       </section>
 
@@ -208,6 +239,8 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         <div className={p.wide}>
           <h2 className={p.title}>{w.parts.title}</h2>
           <p className={p.lede}>{w.parts.sub}</p>
+          <details className={p.explore}>
+            <summary>Play the nine individual parts</summary>
           <Parts
             bpm={art.full.bpm}
             items={w.parts.items.flatMap(([name, text]) => {
@@ -215,6 +248,7 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
               return part ? [{ name, text, file: part.file, slug: part.slug, bars: part.bars, audio: part.audio }] : [];
             })}
           />
+          </details>
         </div>
       </section>
 
@@ -237,89 +271,88 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
         <div className={p.wide}>
           <h2 className={p.title}>{w.styles.title}</h2>
           <p className={p.lede}>{w.styles.sub}</p>
-          <StyleWall families={WALL} words={w.styles} />
+          <details className={p.explore}>
+            <summary>Browse all 48 styles</summary>
+            <StyleWall families={WALL} words={w.styles} />
+          </details>
         </div>
       </section>
 
       {/* The Collector Box is not on this page: it is sold on the order page only, as its add-on (owner 2026-12-15:
           "the collector box is only on the order bump page"). */}
 
-      <section id="bonuses" className={`${p.block} ${p.lazy} ${p.bonusBand}`}>
+      <section id="bonuses" className={`${p.block} ${p.bonusBand}`}>
         <div className={p.wide}>
           <h2 className={p.title}>
             <Rich text={w.bonuses.title} />
           </h2>
           <p className={p.lede}>{w.bonuses.sub}</p>
-          <div className={p.stack}>
-            {w.bonuses.items.map(([n, name, what, text, link], i) => (
-              <div key={n} className={p.panel}>
-                <div className={p.panelArt}>
-                  {name === "GIFT CARD" ? (
+          <div className={p.edition}>
+            {BONUSES.map(({id, name, headline, kind, text}) => (
+              <article id={id === "oracle" ? "oracle-bonus" : id} key={id} className={p.volume} data-bonus={id}>
+                <div className={p.cover}>
+                  {id === "gift" ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className={p.giftArt} src={`${V3}/gift-${currency}-480.webp`} srcSet={`${V3}/gift-${currency}-240.webp 240w, ${V3}/gift-${currency}-480.webp 480w`} sizes="(max-width: 759px) 70vw, 340px" alt={`${gift} gift card`} width={480} height={361} loading="lazy" decoding="async" />
-                  ) : (
-                    <Box name={name.toLowerCase() as BoxName} />
-                  )}
+                    <img className={p.giftArt} src={`${V3}/gift-${shop}-480.webp`} alt="" width={480} height={361} loading="lazy" decoding="async" />
+                  ) : id === "swing" ? <span className={p.midiSleeve}><Box name="swing" /></span> : <Box name={id} />}
                 </div>
-                <div className={p.panelCopy}>
-                  <span className={p.tag}>{n}</span>
-                  <h3>{name}</h3>
-                  <p className={p.what}>{fill(what, { gift })}</p>
-                  <p>{fill(text, { gift })}</p>
-                  {i < 2 && (
-                    <>
-                      <p className={p.note} style={{ textAlign: "left", margin: "18px 0 0" }}>
-                        {w.bonuses.hear}
-                      </p>
-                      <Tracks items={BONUS_TRACKS(i === 0 ? "exodus" : "revelation")} />
-                    </>
-                  )}
-                  {link && (
-                    <a className={p.link} href={link}>
-                      {w.bonuses.oracle} →
-                    </a>
-                  )}
+                <div className={p.spine}>
+                  <span>{kind}</span>
+                  <h3>{fill(name, {gift})}</h3>
+                  <strong>{headline}</strong>
+                  <p>{id === "gift" && shop !== currency && "The shop checks out in euros. "}{fill(text, {gift})}</p>
                 </div>
-              </div>
+                {id === "oracle" && <a className={p.returnDemo} href="#oracle">Try ORACLE ↑</a>}
+                {id === "swing" && <SoundComparison kind="swing" />}
+                {id === "psalms" && <a className={p.returnDemo} href="#hear">Hear it with the drums ↑</a>}
+                {id === "psalms" && <div className={p.samples}>
+                  <Tracks items={["Verse", "Hook", "Bridge"].map(part => ({
+                    slug: part, name: part, bpm: 154, meta: "C minor · 154 bpm", audio: "psalms-" + part.toLowerCase() + ".mp3",
+                    roll: "psalms-" + part.toLowerCase() + ".svg",
+                  }))} />
+                  <small>Trap 01 · Each piano part is eight bars. Salamander Grand Piano by Alexander Holm, CC BY 3.0.</small>
+                </div>}
+                {(id === "exodus" || id === "revelation") && (
+                  <details className={p.studioScreen}>
+                    <summary>Hear three beats from {name}</summary>
+                    <div className={p.samples}><Tracks items={BONUS_TRACKS(id)} /></div>
+                  </details>
+                )}
+                {id === "oracle" && <OracleScreen />}
+              </article>
             ))}
           </div>
+          {gate}
         </div>
       </section>
 
-      <section id="get" className={`${p.block} ${p.lazy} ${p.offerBand}`}>
+      <section id="get" className={`${p.block} ${p.offerBand}`}>
         <div className={p.mid}>
           <h2 className={p.title}>{w.offer.title}</h2>
         </div>
-        <Stage />
-        <div className={p.pile} aria-hidden>
-          {STYLES.flatMap(([, list]) => list).map((x) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img key={x} src={`${V3}/styles/${slug(x)}-180.webp`} alt="" width={180} height={242} loading="lazy" decoding="async" />
-          ))}
-        </div>
-        <div className={p.mid}>
+        <div className={p.offerLayout}>
           <ul className={p.get}>
             {w.offer.items.map(([name, text, key]) => (
               <li key={name}>
-                <span className={p.thumbs}>
-                  {(GET_ART[name] ?? ["box-glass-160"]).map((n) => {
-                    const file = n === "gift" ? `gift-${currency}-240` : n;
+                <span className={p.thumbs} data-art={key}>
+                  {[key === "gift" ? "gift" : ["license", "guarantee"].includes(key) ? "card-" + key + "-240" : "box-" + key + "-160"].map((n) => {
+                    const file = n === "gift" ? `gift-${shop}-240` : n;
                     const card = !file.startsWith("box");
                     // eslint-disable-next-line @next/next/no-img-element
                     return <img key={n} className={card ? p.cardThumb : undefined} src={`${V3}/${file}.webp`} alt="" width={card ? 240 : 160} height={card ? 204 : 226} loading="lazy" decoding="async" />;
                   })}
                 </span>
                 <span>
-                  <b>{name}</b>
+                  <b>{fill(name, { gift })}</b>
                   <span>{fill(text, { gift })}</span>
                 </span>
                 {/* its stated value: the pack's plain, a bonus struck and free */}
                 <em className={p.val}>
-                  {key === "pack" ? (
-                    money(worth.pack, currency)
-                  ) : key ? (
+                  {key === "glass" ? (
+                    money(worth.glass, currency)
+                  ) : worth[key] ? (
                     <>
-                      <s>{money(worth[key as keyof typeof worth], currency)}</s>
+                      <s>{key === "gift" ? gift : money(worth[key], currency)}</s>
                       <i>{w.offer.free}</i>
                     </>
                   ) : (
@@ -329,23 +362,29 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
               </li>
             ))}
           </ul>
-          <p className={p.total}>
-            <span>{w.offer.total}</span>
-            <s>{money(total, currency)}</s>
-          </p>
-          <p className={p.price}>
-            <small>{w.offer.today}</small>
-            <b>{money(price, currency)}</b>
-          </p>
-          <p className={p.save}>{fill(w.offer.save, { save: money(total - price, currency) })}</p>
-          {gate}
+          <div className={p.offerAction}>
+            <BuyGate {...timing} clock cta={
+              <>
+                <p className={p.total}>
+                  <span>{w.offer.total}</span>
+                  <s>{money(total, currency)}</s>
+                </p>
+                <p className={p.price}>
+                  <small>{w.offer.today}</small>
+                  <b>{money(price, currency)}</b>
+                </p>
+                <p className={p.save}>{fill(w.offer.save, { save: money(total - price, currency) })}</p>
+                {cta}
+              </>
+            } />
+          </div>
         </div>
       </section>
 
       <section className={`${p.block} ${p.lazy}`}>
         <div className={s.narrow}>
           <div className={s.promise}>
-            <div className={s.sealRow}>
+            <div className={`${s.sealRow} ${p.seal}`}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src="/funnels/midi-drum-kit/badge-quality-sm.webp" alt="60-day quality guarantee" width={172} height={172} loading="lazy" decoding="async" />
               <div>
@@ -377,13 +416,13 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
 
       <section className={`${p.block} ${p.lazy} ${p.last}`}>
         <Light />
-        <div className={s.narrow}>
+        <div className={`${s.narrow} ${p.introCopy}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className={p.lockup} src={`${V3}/logo-440.webp`} alt="" width={440} height={321} loading="lazy" decoding="async" />
+          <img className={p.lockup} src={`${V3}/logo-440.webp`} srcSet={wordmarkSet} sizes="(max-width: 535px) 56vw, 300px" alt="" width={440} height={321} loading="lazy" decoding="async" />
           <h2 className={p.big}>
             <Rich text={w.final.title} />
           </h2>
-          {gate}
+          {gateClock}
         </div>
       </section>
 
@@ -394,19 +433,6 @@ export default async function MidiDrumsBible({ params }: { params: Promise<{ cur
     </main>
   );
 }
-
-// "Everything you get": the box beside each line.
-// The picture beside each line of "Everything you get". A launch bonus never goes without its picture (owner
-// 2026-12-15): the bonuses' line shows all three boxes; the license and the guarantee are cards of the family.
-const GET_ART: Record<string, string[]> = {
-  "MIDI DRUMS BIBLE": ["box-glass-160"],
-  "Bonus #1: EXODUS": ["box-exodus-160"],
-  "Bonus #2: REVELATION": ["box-revelation-160"],
-  "Bonus #3: ORACLE": ["box-oracle-160"],
-  "Bonus #4: Gift card": ["gift"],
-  "Commercial license": ["card-license-240"],
-  "60-day quality guarantee": ["card-guarantee-240"],
-};
 
 const slug = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
@@ -420,37 +446,98 @@ const WALL = STYLES.map(([family, list]) => {
   return [family, styles] as const;
 });
 
+// The only browser tool in this edition. The full mobile capture loads on demand.
+function OracleScreen() {
+  const id = "oracle";
+  const label = "ORACLE · Search result";
+  const alt = "Trap beat 01 at 154 BPM. Download the full song or just the intro, verse, hook, bridge or outro.";
+  const dialog = "screen-oracle";
+  const file = V3 + "/studio-oracle";
+  const [width, height] = [1520, 1072];
+  const large = file + ".webp", small = file + "-760.webp";
+  return (
+    <div className={p.screen} data-screen={id}>
+      <button type="button" className={p.view} popoverTarget={dialog} aria-describedby={`${dialog}-description`} aria-haspopup="dialog">
+        <span className={p.screenHead}>
+          <strong>{label}</strong>
+          <span className={p.zoom}>
+            Zoom
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+              <path d="M2 6V2h4M10 2h4v4M14 10v4h-4M6 14H2v-4" />
+            </svg>
+          </span>
+        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={large} srcSet={`${small} 760w, ${large} ${width}w`} sizes="(max-width: 640px) 84vw, (max-width: 1130px) 80vw, 890px"
+          width={width} height={height} loading="lazy" decoding="async" alt="" />
+      </button>
+      <span id={`${dialog}-description`} hidden>{alt}</span>
+      <div id={dialog} className={p.viewer} role="dialog" aria-label={label} popover="auto">
+        <div className={p.screenHead}>
+          <strong>{label}</strong>
+          <button type="button" popoverTarget={dialog} popoverTargetAction="hide" aria-label="Close screenshot">
+            <svg width="21" height="21" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
+              <path d="m4 4 12 12M4 16 16 4" />
+            </svg>
+          </button>
+        </div>
+        <div className={p.viewport} tabIndex={0} role="region" aria-label={label}>
+          <picture>
+            <source media="(max-width: 640px)" width={708} height={1072} srcSet={file + "-mobile.webp"} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={large} width={width} height={height} loading="lazy" decoding="async" alt={alt} />
+          </picture>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 // The main box is glass and stands alone, bigger than everything (owner 2026-12-15: "si distingua ancora di più",
 // "effetto trasparente vetro come cymatics"); the leather boxes line up at its feet.
-function Stage() {
+// Center to edges, following the fan of covers in premium.module.css.
+const familySize = [
+  "(max-width: 759px) 25vw, (max-width: 949px) 175px, (max-width: 1280px) 12vw, 139px",
+  "(max-width: 759px) 22vw, (max-width: 949px) 155px, (max-width: 1280px) 10vw, 118px",
+  "(max-width: 759px) 19vw, (max-width: 949px) 136px, (max-width: 1280px) 9vw, 105px",
+];
+
+function Stage({ shop, gift }: { shop: PriceList; gift: string }) {
   return (
     <div className={p.stage}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className={p.glass}
-        src={`${V3}/box-glass-640.webp?v=2`}
-        srcSet={`${V3}/box-glass-360.webp 360w, ${V3}/box-glass-640.webp?v=2 640w, ${V3}/box-glass-1000.webp 1000w`}
-        sizes="(max-width: 759px) 80vw, 460px"
+        src={V3 + "/box-glass-640.webp?v=2"}
+        srcSet={glassSet}
+        sizes="(max-width: 759px) 65vw, (max-width: 949px) 460px, (max-width: 1280px) 28vw, 352px"
         alt="The MIDI DRUMS BIBLE"
         width={1000}
         height={BOXES.glass}
         loading="lazy"
         decoding="async"
       />
-      <div className={p.family}>
-        {(["genesis", "exodus", "mystery", "revelation", "oracle"] as BoxName[]).map((n) => (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img key={n} src={`${V3}/box-${n}-480.webp`} srcSet={`${V3}/box-${n}-160.webp 160w, ${V3}/box-${n}-480.webp 480w`} sizes="(max-width: 759px) 24vw, 210px" alt={n.toUpperCase()} width={800} height={BOXES[n]} loading="lazy" decoding="async" />
+      <div className={p.family} aria-hidden="true">
+        {(["exodus", "psalms", "oracle", "swing", "revelation"] as const).map((n, i) => (
+          <span key={n} className={n === "swing" ? p.midiSleeve : undefined} style={{ zIndex: 4 - Math.abs(i - 2) }}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={`${V3}/box-${n}-160.webp`} srcSet={bonusSet(n)}
+              sizes={familySize[Math.abs(i - 2)]} alt="" width={800} height={BOXES[n]} loading="lazy"
+              decoding="async" />
+          </span>
         ))}
       </div>
-      {/* Cymatics lays cards among its boxes (owner 2026-12-15: "anche la card commercial license") */}
       <div className={p.cards}>
         {[
-          ["license", "Commercial license: royalty-free, you keep 100%"],
-          ["guarantee", "60-day quality guarantee"],
-        ].map(([n, alt]) => (
+          ["card-license", "Commercial license included"],
+          ["gift-" + shop, gift + " gift card"],
+          ["card-guarantee", "60-day quality guarantee"],
+        ].map(([n, alt], i) => (
           // eslint-disable-next-line @next/next/no-img-element
-          <img key={n} src={`${V3}/card-${n}-480.webp`} srcSet={`${V3}/card-${n}-240.webp 240w, ${V3}/card-${n}-480.webp 480w`} sizes="(max-width: 759px) 40vw, 270px" alt={alt} width={480} height={408} loading="lazy" decoding="async" />
+          <img key={n} src={`${V3}/${n}-240.webp`} srcSet={cardSet(n)}
+            sizes={i === 1
+              ? "(max-width: 759px) 33vw, (max-width: 949px) 238px, (max-width: 1280px) 15vw, 187px"
+              : "(max-width: 759px) 28vw, (max-width: 949px) 203px, (max-width: 1280px) 13vw, 160px"} alt={alt} width={480} height={i === 1 ? 361 : 408} loading="lazy" decoding="async" />
         ))}
       </div>
     </div>
@@ -466,7 +553,7 @@ function Box({ name, big }: { name: BoxName; big?: boolean }) {
       className={`${p.boxArt} ${big ? p.boxBig : ""}`}
       src={`${V3}/box-${name}-480.webp`}
       srcSet={`${V3}/box-${name}-480.webp 480w, ${V3}/box-${name}-800.webp 800w`}
-      sizes={big ? "(max-width: 560px) 70vw, 380px" : "(max-width: 560px) 80vw, 340px"}
+      sizes={big ? "(max-width: 560px) 70vw, 380px" : "(max-width: 640px) 130px, 260px"}
       alt={name === "bible" ? "The MIDI DRUMS BIBLE box" : `${name.toUpperCase()}, MIDI DRUMS BIBLE`}
       width={800}
       height={BOXES[name]}
@@ -489,6 +576,7 @@ function Light({ eager }: { eager?: boolean }) {
       width={800}
       height={1072}
       loading={eager ? "eager" : "lazy"}
+      fetchPriority={eager ? "high" : "auto"}
       decoding="async"
     />
   );

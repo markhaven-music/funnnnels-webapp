@@ -43,7 +43,11 @@ async function whole(url: string): Promise<ArrayBuffer> {
 export function loadClip(url: string): Promise<AudioBuffer> {
   let p = buffers.get(url);
   if (!p) {
-    p = whole(url).then((ab) => new Promise<AudioBuffer>((ok, no) => audioContext()!.decodeAudioData(ab, ok, no)));
+    p = whole(url).then((ab) => new Promise<AudioBuffer>((ok, no) => {
+      // Some engines reject the returned promise in addition to invoking the error callback.
+      // Keep callback-only WebKit support and handle both paths for damaged recordings.
+      audioContext()!.decodeAudioData(ab, ok, no)?.catch(no);
+    }));
     p.catch(() => buffers.delete(url));
     buffers.set(url, p);
   }
@@ -52,6 +56,15 @@ export function loadClip(url: string): Promise<AudioBuffer> {
 
 export type Playing = { stop: () => void; position: () => number; duration: number };
 let current: { stop: () => void } | null = null;
+
+/** Register a grouped player on the same transport as the single-clip demos.
+ * The release function only relinquishes its own claim, including during pending loads. */
+export function claimPlayback(stop: () => void) {
+  stopClip();
+  const entry = { stop };
+  current = entry;
+  return () => { if (current === entry) current = null };
+}
 
 /** Stops whatever recording plays on the page. */
 export function stopClip() {
@@ -64,10 +77,11 @@ export function stopClip() {
  * Plays a recording from `offset` seconds; `loop` repeats it. onEnd: it finished, was stopped, or another one
  * started. Resolves to its handle, or null if something else started (or it failed) while it loaded.
  */
-export async function playClip(url: string, opts: { offset?: number; loop?: boolean; onEnd?: () => void } = {}): Promise<Playing | null> {
+export async function playClip(url: string, opts: { offset?: number; loop?: boolean; onEnd?: () => void; onError?: () => void } = {}): Promise<Playing | null> {
   const c = audioContext();
   stopClip();
   if (!c) {
+    opts.onError?.();
     opts.onEnd?.();
     return null;
   }
@@ -83,7 +97,10 @@ export async function playClip(url: string, opts: { offset?: number; loop?: bool
   try {
     buf = await loadClip(url);
   } catch {
-    if (current === waiting) current = null;
+    if (current === waiting) {
+      current = null;
+      opts.onError?.();
+    }
     end();
     return null;
   }

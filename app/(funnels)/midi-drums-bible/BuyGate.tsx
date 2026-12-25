@@ -1,11 +1,12 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { timeLeft } from "./EndsIn";
 import s from "./bible.module.css";
 
 // What sits where the Buy button goes, by the launch clock (the server checks the same rules: lib/bibleGate.ts):
 //   before 11 AM New York (Dec 21)  the countdown and "Get early access"
 //   11 AM to 12 PM                  the list types its email once, then the button
-//   from 12 PM                      the button
+//   from 12 PM                      the button, with the countdown to the close where `clock` is set
 //   after the launch week           "The launch week is over": the pack is off sale (owner 2026-12-15)
 // ?preview=open shows the button at any time (the owner's preview; tracking is off, see the page's inline script).
 // The page is prebuilt, so the state is picked in the browser and moves on by itself when the clock gets there.
@@ -22,6 +23,8 @@ export function BuyGate({
   close,
   testNow = null,
   cta,
+  compact = false,
+  clock = false,
   notifyHref,
   w,
 }: {
@@ -32,8 +35,11 @@ export function BuyGate({
   /** a test clock (app/free/bible/launch.ts), never set in production */
   testNow?: number | null;
   cta: ReactNode;
+  compact?: boolean;
+  /** the countdown to the close above the button while the pack is on sale (owner 2026-12-24) */
+  clock?: boolean;
   notifyHref: string;
-  w: { countdown: string; early: string; earlyNote: string; listTitle: string; listField: string; listButton: string; listNote: string; closedTitle: string; closedNote: string };
+  w: { countdown: string; ends: string; early: string; earlyNote: string; listTitle: string; listField: string; listButton: string; listNote: string; closedTitle: string; closedNote: string };
 }) {
   const [now, setNow] = useState<number | null>(null);
   const [preview, setPreview] = useState(false);
@@ -83,8 +89,17 @@ export function BuyGate({
     else setErr(d.error || "Something went wrong. Try again.");
   }
 
-  if (state === "open" || (state === "early" && listed)) return <>{cta}</>;
+  if (state === "open" || (state === "early" && listed)) {
+    return (
+      <>
+        {clock && now !== null && <Clock label={w.ends} left={Date.parse(close) - now} />}
+        {cta}
+      </>
+    );
+  }
 
+  if (compact) return null;
+  if (now === null) return <div className={`${s.pendingGate} ${clock ? s.pendingClock : ""}`} aria-hidden />;
   if (state === "closed") {
     return (
       <div className={s.gate}>
@@ -108,28 +123,31 @@ export function BuyGate({
     );
   }
 
-  const left = now === null ? null : Math.max(0, o - now); // to 12 PM New York, the public opening
-  const parts: [string, number | null][] = [
-    ["days", left === null ? null : Math.floor(left / 86_400_000)],
-    ["hours", left === null ? null : Math.floor(left / 3_600_000) % 24],
-    ["min", left === null ? null : Math.floor(left / 60_000) % 60],
-    ["sec", left === null ? null : Math.floor(left / 1000) % 60],
-  ];
   return (
     <div className={s.gate}>
-      <p className={s.countLabel}>{w.countdown}</p>
-      <div className={s.countRow} aria-label={w.countdown}>
-        {parts.map(([k, v]) => (
-          <span key={k} className={s.countCell}>
-            <b>{v === null ? "--" : String(v).padStart(2, "0")}</b>
-            <small>{k}</small>
-          </span>
-        ))}
-      </div>
+      {/* to 12 PM New York, the public opening */}
+      <Clock label={w.countdown} left={o - now} />
       <a className={s.earlyBtn} data-notify href={notifyHref}>
         {w.early}
       </a>
       <p className={s.gateNote}>{w.earlyNote}</p>
+    </div>
+  );
+}
+
+/** Days, hours, minutes and seconds left. */
+function Clock({ label, left }: { label: string; left: number }) {
+  return (
+    <div className={s.clock} role="timer" aria-label={label}>
+      <p className={s.countLabel}>{label}</p>
+      <div className={s.countRow}>
+        {timeLeft(left).map(([k, v]) => (
+          <span key={k} className={s.countCell}>
+            <b>{v}</b>
+            <small>{k}</small>
+          </span>
+        ))}
+      </div>
     </div>
   );
 }

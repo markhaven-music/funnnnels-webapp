@@ -24,10 +24,8 @@ export const funnel = {
     privacy: "/privacy-policy",
     refund: "/refund-policy",
   },
-  // The hero video: launch video 1 (the loop vs the song) until the list gets in, then video 4 "It is out" (the
-  // open-cart video, v2 of 2026-12-15: EXODUS 210 beats, REVELATION 270, ORACLE, the gift card as bonus four, no Collector Box
-  // (owner: "the collector box is only on the order bump page"), the four bonuses end Dec 27 midnight New York).
-  // Switched at render time by heroVideo() (the page revalidates every minute), so launch day needs no deploy.
+  // Archived videos describe the opening-day offer. Keep their IDs for old links.
+  // This sales page uses Trap 01 and the current launch bonuses instead.
   vsl: { wistiaId: "nl6o2a0jlc", title: "Why your beats stay loops" },
   vslOpen: { wistiaId: "lq12tp0znn", title: "It is out" },
   tagline: "48 drum styles. Every beat comes as a full song, part by part, in MIDI.",
@@ -44,6 +42,10 @@ export const funnel = {
     exodus: { eur: 97, usd: 97 },
     revelation: { eur: 97, usd: 97 },
     oracle: { eur: 47, usd: 47 },
+    // 2026-12-24, for the two bonuses added in the launch week: 27, what our single packs cost (TOP HITS Vol. 2, the
+    // Jazz MIDI Pack, the MIDI Drum Kit).
+    psalms: { eur: 27, usd: 27 },
+    swing: { eur: 27, usd: 27 },
   },
   // The Collector Box: a printed box with a USB stick (the whole pack + secret hooks + secret MIDI drums
   // that are only on the stick), shipped. Owner 2026-11-22: "57 €"; 2026-11-29: "do less like 10".
@@ -78,15 +80,19 @@ export const funnel = {
     // #3 is ORACLE, its own page (./oracle).
     exodus: `${BIBLE_RELEASE}/EXODUS.zip`,
     revelation: `${BIBLE_RELEASE}/REVELATION.zip`,
+    psalms: "midi-drums-bible/bonus-20261223/PSALMS.zip",
+    swing: "midi-drums-bible/bonus-20261223/DRUNK SWING GROOVES II.zip",
     // The TOP HITS Vol. 2 add-on, uploaded 2026-12-12.
     "top-hits-2": "midi-drums-bible/TOP HITS MIDI Bundle 2.zip",
   },
   // The gate ends sales. Keep these entitlements for existing buyers after closing.
-  includes: { pack: ["exodus", "revelation"] } as Record<string, readonly string[]>,
+  includes: { pack: ["psalms", "swing", "exodus", "revelation"] } as Record<string, readonly string[]>,
   fileNames: {
     ...PART_NAMES,
-    exodus: "Bonus #1: EXODUS (210 hip-hop full song beats)",
-    revelation: "Bonus #2: REVELATION (270 full song beats)",
+    psalms: "PSALMS · 100 matching MIDI sets",
+    swing: "Drunk Swing Grooves II · 500 grooves and 100 templates",
+    exodus: "EXODUS (210 hip-hop full song beats)",
+    revelation: "REVELATION (270 full song beats)",
     "top-hits-2": "TOP HITS MIDI Bundle Vol. 2 (320 chord progressions)",
   } as Record<string, string>,
   // Paying in instalments, as tabs next to the card on the order form, allowed on its PaymentIntents (both
@@ -106,7 +112,7 @@ export const funnel = {
 
 /** An order's files: the box is shipped, so the pack (with its Vault and preview zips) and its bonuses download. */
 export const unlocked = (items: readonly string[]) => [
-  ...new Set(items.filter((i) => i !== "box").flatMap((i) => [i, ...(i === "pack" ? PACK_PARTS : []), ...(funnel.includes[i] ?? [])])),
+  ...new Set(items.filter((i) => i !== "box").flatMap((i) => [i, ...(funnel.includes[i] ?? []), ...(i === "pack" ? PACK_PARTS : [])])),
 ];
 
 /** The hero video right now: video 4 from the list time (LAUNCH.early) on, video 1 before. */

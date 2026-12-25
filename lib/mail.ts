@@ -1,3 +1,4 @@
+import { CLOCKS } from "@/lib/emailClock";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { SUPPORT, type Email } from "@/lib/ses";
 
@@ -165,6 +166,7 @@ const pixel = (t: Track, email: string) =>
 //   # Title                 a heading
 //   - item                  a bullet
 //   [button: Get it](url)   a button on its own line
+//   [countdown: bible]      a live countdown on its own line (lib/emailClock.ts); not a link
 //   [text](url), https://…  links
 //   **bold**
 //   {first_name}            the first name, or "there" ({first_name|hey} picks the fallback)
@@ -203,6 +205,7 @@ function inline(s: string, href: Href): string {
     .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, (_, pre, u) => `${pre}<a href="${href(unesc(u))}" style="${LINK}">${u}</a>`);
 }
 
+const COUNTDOWN = /^\[countdown:\s*([a-z0-9-]+)\]$/i;
 const BUTTON = /^\[button:\s*(.+?)\]\((https?:\/\/\S+)\)$/i;
 
 /**
@@ -230,7 +233,12 @@ export function render(text: string, href: Href = plainHref): { html: string; te
   for (const block of blocks) {
     const lines = block.split("\n").map((l) => l.trimEnd());
     const button = lines.length === 1 && lines[0].trim().match(BUTTON);
-    if (button) {
+    const clock = lines.length === 1 ? CLOCKS[lines[0].trim().match(COUNTDOWN)?.[1].toLowerCase() ?? ""] : undefined;
+    if (clock) {
+      const src = `${CLICK_ORIGIN}/api/checkout/countdown?c=${lines[0].trim().match(COUNTDOWN)![1].toLowerCase()}`;
+      html.push(`<img src="${esc(src)}" width="480" alt="${esc(clock.words)}" style="display:block;width:100%;max-width:480px;height:auto;margin:6px 0 24px;border:0;border-radius:4px;background:#0d0b08;color:#efe6d3;font-size:15px;line-height:1.6">`);
+      plain.push(clock.words);
+    } else if (button) {
       html.push(
         `<table role="presentation" cellpadding="0" cellspacing="0" style="margin:8px 0 24px"><tr><td style="border-radius:10px;background:#111"><a href="${href(button[2])}" style="display:inline-block;padding:15px 26px;font-size:16px;font-weight:700;color:#fff;text-decoration:none;border-radius:10px">${esc(button[1])}</a></td></tr></table>`,
       );
@@ -298,31 +306,39 @@ export type CardButton = { label: string; url: string; primary?: boolean };
  */
 // `extra`: one more line with a link of its own, between the buttons and the notes (the MIDI DRUMS BIBLE
 // receipt's gift card, lib/outbox.ts). Without it the card is what it always was.
-export function card(o: { lang: string; title: string; lead: string; buttons: CardButton[]; notes: string[]; help: string; track?: { t: Track; email: string }; extra?: { text: string; link: CardButton } }): string {
+export function card(o: { edition?: "bible"; lang: string; title: string; lead: string; buttons: CardButton[]; notes: string[]; help: string; track?: { t: Track; email: string }; extra?: { text: string; link: CardButton; code?: string; note?: string } }): string {
   const tr = o.track;
+  const bible = o.edition === "bible";
+  const pad = bible ? "21px" : "36px";
+  const primary = bible ? "background:#f8ce85;color:#251703" : "background:#22c55e;color:#04140a";
+  const secondary = bible ? "background:#211e18;color:#fff4db;border:1px solid #554936" : "background:#262626;color:#ffffff;border:1px solid #3a3a3a";
+  const code = o.extra?.code ? `<br><strong style="display:inline-block;margin:7px 0;font:700 18px/1.5 monospace;letter-spacing:.04em;white-space:nowrap;user-select:all;color:#ffe1a5">${esc(o.extra.code)}</strong>` : "";
+  const note = o.extra?.note ? `<br><span style="font-size:15px;line-height:1.55;font-weight:400;color:#efe9dd">${esc(o.extra.note)}</span>` : "";
   const extra = o.extra
-    ? `\n<tr><td style="padding:32px 36px 0;text-align:center;color:#fff;font-size:17px;line-height:1.6;font-weight:700">${esc(o.extra.text)}<br><a href="${esc(tr ? clickUrl(tr.t, tr.email, o.extra.link.url) : o.extra.link.url)}" style="color:#22c55e;font-weight:700">${esc(o.extra.link.label)}</a></td></tr>`
+    ? `\n<tr><td style="padding:${bible ? 24 : 32}px ${pad} 0;text-align:center;color:#fff;font-size:${bible ? 16 : 17}px;line-height:1.6;font-weight:700">${esc(o.extra.text)}${code}${note}<br><a href="${esc(tr ? clickUrl(tr.t, tr.email, o.extra.link.url) : o.extra.link.url)}" style="color:${bible ? "#ffd48a" : "#22c55e"};font-weight:700">${esc(o.extra.link.label)}</a></td></tr>`
     : "";
   const buttons = o.buttons
     .map((b) => (tr ? { ...b, url: clickUrl(tr.t, tr.email, b.url) } : b))
     .map((b, i) => {
-      const style = b.primary ?? i === 0 ? "background:#22c55e;color:#04140a" : "background:#262626;color:#ffffff;border:1px solid #3a3a3a";
-      return `<tr><td style="padding:${i === 0 ? 36 : 12}px 36px 0;text-align:center"><a href="${esc(b.url)}" style="display:inline-block;${style};font-weight:700;font-size:16px;text-decoration:none;padding:16px 28px;border-radius:12px">${esc(b.label)}</a></td></tr>`;
+      const style = (b.primary ?? i === 0) ? primary : secondary;
+      const gap = i === 0 ? (bible ? 24 : 36) : (bible ? 9 : 12);
+      const display = bible ? "block;line-height:1.35" : "inline-block";
+      return `<tr><td style="padding:${gap}px ${pad} 0;text-align:center"><a href="${esc(b.url)}" style="display:${display};${style};font-weight:700;font-size:16px;text-decoration:none;padding:${bible ? "14px 12px" : "16px 28px"};border-radius:${bible ? 9 : 12}px">${esc(b.label)}</a></td></tr>`;
     })
     .join("\n");
-  const notes = o.notes.map((n) => `<tr><td style="padding:14px 36px 0;text-align:center;color:#9a9a9a;font-size:13px;line-height:1.6">${esc(n)}</td></tr>`).join("\n");
+  const notes = o.notes.map((n) => `<tr><td style="padding:14px ${pad} 0;text-align:center;color:${bible ? "#c1b6a4;overflow-wrap:anywhere;word-break:break-word" : "#9a9a9a"};font-size:13px;line-height:1.6">${esc(n)}</td></tr>`).join("\n");
   return `<!doctype html><html lang="${esc(o.lang)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body style="margin:0;padding:0;background:#0b0b0b;font-family:Arial,Helvetica,sans-serif">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0b0b" style="background:#0b0b0b"><tr><td align="center" style="padding:64px 16px 72px">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#161616;border:1px solid #2a2a2a;border-radius:20px">
-<tr><td style="padding:48px 36px 0;text-align:center;color:#fff;font-size:15px;font-weight:700;letter-spacing:.2em">GRIND ◆ STUDIO</td></tr>
-<tr><td style="padding:44px 36px 0;text-align:center;color:#fff;font-size:28px;line-height:1.25;font-weight:800">${esc(o.title)}</td></tr>
-<tr><td style="padding:16px 36px 0;text-align:center;color:#d6d6d6;font-size:17px;line-height:1.6">${esc(o.lead)}</td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#0b0b0b" style="background:#0b0b0b"><tr><td align="center" style="padding:${bible ? "24px 12px 32px" : "64px 16px 72px"}">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:${bible ? "#141310;border:1px solid #4d3e2a" : "#161616;border:1px solid #2a2a2a"};border-radius:20px">
+<tr><td style="padding:${bible ? 30 : 48}px ${pad} 0;text-align:center;color:${bible ? "#ffda99" : "#fff"};font-size:15px;font-weight:700;letter-spacing:.2em">GRIND ◆ STUDIO</td></tr>
+<tr><td style="padding:${bible ? 22 : 44}px ${pad} 0;text-align:center;color:#fff;font-size:${bible ? 25 : 28}px;line-height:1.25;font-weight:800">${esc(o.title)}</td></tr>
+<tr><td style="padding:16px ${pad} 0;text-align:center;color:#d6d6d6;font-size:${bible ? 16 : 17}px;line-height:1.6">${esc(o.lead)}</td></tr>
 ${buttons}${extra}
-<tr><td style="padding:28px 0 0"></td></tr>
+<tr><td style="padding:${bible ? 10 : 28}px 0 0"></td></tr>
 ${notes}
-<tr><td style="padding:36px 36px 44px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid #2a2a2a;padding-top:28px;text-align:center;color:#7a7a7a;font-size:13px;line-height:1.6">${esc(o.help)}<br><a href="mailto:${SUPPORT}" style="color:#d6d6d6;text-decoration:none;font-weight:700">${SUPPORT}</a></td></tr></table></td></tr>
+<tr><td style="padding:${bible ? "24px 21px 30px" : "36px 36px 44px"}"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:1px solid #2a2a2a;padding-top:28px;text-align:center;color:${bible ? "#b9ae9d" : "#7a7a7a"};font-size:13px;line-height:1.6">${esc(o.help)}<br><a href="mailto:${SUPPORT}" style="color:#d6d6d6;text-decoration:none;font-weight:700">${SUPPORT}</a></td></tr></table></td></tr>
 </table>
-<p style="margin:28px 0 0;color:#555;font-size:12px">© ${new Date().getFullYear()} GRIND STUDIO</p>
+<p style="margin:28px 0 0;color:${bible ? "#a79d8d" : "#555"};font-size:12px">© ${new Date().getFullYear()} GRIND STUDIO</p>
 ${tr ? pixel(tr.t, tr.email) : ""}
 </td></tr></table></body></html>`;
 }

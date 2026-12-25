@@ -135,11 +135,11 @@ type Props = {
   analytics: Analytics | null;
   /** Opens dashboard → Black Friday, whose numbers this page leaves out. */
   onBlackFriday?: () => void;
-  /** Opens dashboard → Analytics, which counts the BIBLE launch too. */
-  onAnalytics?: () => void;
+  /** Opens dashboard → Launches, where the BIBLE launch has its own numbers. */
+  onLaunches?: () => void;
 };
 
-export function DashboardHome({ funnels: all, analytics, onBlackFriday, onAnalytics }: Props) {
+export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunches }: Props) {
   const [tab, setTab] = useState<TabKey>("all");
   // The lead magnets (free packs) have their own section under the funnels that sell.
   const funnels = useMemo(() => all.filter((f) => !isApart(f)), [all]);
@@ -281,8 +281,8 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onAnalyt
         )}
         {/* The BIBLE launch is in none of these numbers (lib/launchApart.ts): said with what was left out. */}
         {data?.apart && data.apart.total.orders > 0 && (
-          <button type="button" className={s.bfNote} onClick={onAnalytics}>
-            {APART.name} launch left out: {data.apart.total.orders} order{data.apart.total.orders === 1 ? "" : "s"}, {money(fromEur(data.apart.total.revenue, cur, data.usdToEur), cur)} · see Analytics →
+          <button type="button" className={s.bfNote} onClick={onLaunches}>
+            {APART.name} launch left out: {data.apart.total.orders} order{data.apart.total.orders === 1 ? "" : "s"}, {money(fromEur(data.apart.total.revenue, cur, data.usdToEur), cur)} · see Launches →
           </button>
         )}
         {data && !data.sources.stripe && <span className={s.warn}>Stripe isn&apos;t connected on this server: card sales are missing.</span>}

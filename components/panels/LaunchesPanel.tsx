@@ -6,11 +6,13 @@ import { I } from "@/components/icons";
 import { KIT_HOME } from "@/lib/liveUrl";
 import { PHASE_LABELS, STEP_LABELS, money, phaseAt, type Money, type Phase } from "@/lib/launch";
 import type { DaySales, LaunchEmail, LaunchSummary } from "@/lib/products";
-import { FUNNEL_LAUNCHES } from "@/lib/funnelLaunchDefs";
-import { FunnelLaunchDetail } from "./FunnelLaunchStats";
+import { FUNNEL_LAUNCHES, latestLaunch } from "@/lib/funnelLaunchDefs";
+import type { FunnelLaunchStats } from "@/lib/funnelLaunches";
+import { FunnelLaunchDetail, LaunchCard, type LaunchLoad } from "./FunnelLaunchStats";
 import c from "./launches.module.css";
 
-// Dashboard → Launches: the launch playbook in one place.
+// Dashboard → Launches. On top the launches of the code funnels (lib/funnelLaunchDefs.ts: TOP HITS, MIDI DRUMS
+// BIBLE), each with what it made; the latest one is open. Under them the launches made with New launch:
 //   create a product + its launch (prices, early-bird, real dates)
 //   see the phase timeline, waitlist sign-ups and sales per day
 //   upload the paid zips, open the page in the editor
@@ -63,13 +65,16 @@ async function send<T>(url: string, method: string, body?: unknown): Promise<T> 
   return json as T;
 }
 
+const funnelKey = (id: string) => `funnel:${id}`;
+
 export function LaunchesPanel() {
   const [rows, setRows] = useState<Row[] | null>(null);
-  // A code funnel's launch is "funnel:<id>"; the live one opens by itself.
+  // A code funnel's launch is "funnel:<id>". One is always open: the latest, live or ended.
   const [selected, setSelected] = useState<string | null>(() => {
-    const live = FUNNEL_LAUNCHES.find((l) => Date.now() >= Date.parse(l.start) && Date.now() < Date.parse(l.ends) + 7 * 86_400_000);
-    return live ? `funnel:${live.id}` : null;
+    const latest = latestLaunch();
+    return latest ? funnelKey(latest.id) : null;
   });
+  const [stats, setStats] = useState<Record<string, LaunchLoad>>({});
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,18 +92,44 @@ export function LaunchesPanel() {
     load();
   }, [load]);
 
+  // Every code funnel's launch is read once (its card shows what it made); the live ones again every minute.
+  useEffect(() => {
+    let on = true;
+    const read = async (id: string) => {
+      try {
+        const got = await send<FunnelLaunchStats>(`/api/launches/funnel/${id}`, "GET");
+        if (on) setStats((cur) => ({ ...cur, [id]: { data: got, error: null } }));
+      } catch (err) {
+        // A failed refresh keeps the numbers already on screen.
+        if (on) setStats((cur) => ({ ...cur, [id]: { data: cur[id]?.data ?? null, error: (err as Error).message } }));
+      }
+    };
+    FUNNEL_LAUNCHES.forEach((l) => read(l.id));
+    const t = setInterval(() => {
+      const now = Date.now();
+      FUNNEL_LAUNCHES.filter((l) => now >= Date.parse(l.start) && now < Date.parse(l.ends) + HOUR).forEach((l) => read(l.id));
+    }, 60_000);
+    return () => {
+      on = false;
+      clearInterval(t);
+    };
+  }, []);
+
   const now = Date.now();
+  const funnelLaunches = [...FUNNEL_LAUNCHES].sort((a, b) => Date.parse(b.start) - Date.parse(a.start));
+  const open = selected?.startsWith("funnel:") ? selected.slice(7) : null;
+  // The launch before the open one, to tell a good number from a bad one.
+  const openAt = funnelLaunches.findIndex((l) => l.id === open);
+  const other = open ? (funnelLaunches[openAt + 1] ?? funnelLaunches[openAt - 1]) : undefined;
   return (
     <main className="main">
       <div className="page-head">
         <div>
           <h1 className="page-title">Launches</h1>
-          <p className="page-sub">
-            Waitlist → cart open at the early-bird price → full price. Real dates, enforced at checkout.
-          </p>
+          <p className="page-sub">What each launch made. Pick one to see where people stopped and which emails sold.</p>
         </div>
         <div className="cta-group">
-          <button type="button" className="btn primary" onClick={() => setCreating((v) => !v)}>
+          <button type="button" className="btn ghost" onClick={() => setCreating((v) => !v)}>
             <I.rocket size={14} /> New launch
           </button>
         </div>
@@ -117,33 +148,19 @@ export function LaunchesPanel() {
         />
       )}
 
-      {FUNNEL_LAUNCHES.length > 0 && (
-        <div className={c.grid}>
-          {FUNNEL_LAUNCHES.map((l) => {
-            const key = `funnel:${l.id}`;
-            const phase = now < Date.parse(l.start) ? "Upcoming" : now < Date.parse(l.ends) ? "Live" : "Ended";
-            return (
-              <button
-                key={key}
-                type="button"
-                className={`${c.card} ${selected === key ? c.cardOn : ""}`}
-                onClick={() => setSelected(selected === key ? null : key)}
-              >
-                <span className={c.cardName}>{l.name}</span>
-                <span className={c.mono}>/{l.funnel}</span>
-                <span className={`${c.chip} ${phase === "Live" ? c.chip_open : ""}`}>{phase}</span>
-                <span className={c.mono}>{l.priceNote}</span>
-              </button>
-            );
-          })}
+      {funnelLaunches.length > 0 && (
+        <div className={c.picker}>
+          {funnelLaunches.map((l) => (
+            <LaunchCard key={l.id} def={l} load={stats[l.id]} on={open === l.id} onPick={() => setSelected(funnelKey(l.id))} />
+          ))}
         </div>
       )}
 
-      {selected?.startsWith("funnel:") && <FunnelLaunchDetail key={selected} id={selected.slice(7)} />}
+      {open && <FunnelLaunchDetail key={open} load={stats[open]} other={other ? (stats[other.id]?.data ?? null) : null} />}
 
       {rows === null ? (
-        <p className="page-sub">Loading…</p>
-      ) : rows.length === 0 && FUNNEL_LAUNCHES.length > 0 ? null : rows.length === 0 && !creating ? (
+        funnelLaunches.length > 0 ? null : <p className="page-sub">Loading…</p>
+      ) : rows.length === 0 && funnelLaunches.length > 0 ? null : rows.length === 0 && !creating ? (
         <div className={`${c.panel} ${c.empty}`}>
           <img className={c.emptyArt} src="/funnels/dashboard/launches.webp" width={112} height={112} alt="" />
           <p className={c.h2}>No launches yet</p>
@@ -159,7 +176,7 @@ export function LaunchesPanel() {
               key={r.id}
               type="button"
               className={`${c.card} ${selected === r.id ? c.cardOn : ""}`}
-              onClick={() => setSelected(selected === r.id ? null : r.id)}
+              onClick={() => setSelected(r.id)}
             >
               <span className={c.cardName}>{r.product.name}</span>
               <span className={c.mono}>/{r.product.slug}</span>
@@ -172,13 +189,14 @@ export function LaunchesPanel() {
         </div>
       )}
 
-      {selected && !selected.startsWith("funnel:") && (
+      {selected && !open && (
         <LaunchDetail
           key={selected}
           id={selected}
           onChanged={load}
           onDeleted={async () => {
-            setSelected(null);
+            const latest = latestLaunch();
+            setSelected(latest ? funnelKey(latest.id) : null);
             await load();
           }}
         />

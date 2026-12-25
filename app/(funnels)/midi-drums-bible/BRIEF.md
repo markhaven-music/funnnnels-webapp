@@ -3,6 +3,22 @@
 Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funnel-page`. Launch model: Cymatics
 ("we're modeling it after them", owner 2026-11-29; playbook https://claude.ai/artifact/JtzmqQ1m3biANGeKvBz1N3).
 
+## Six-bonus launch update · 2026-12-23, live from 2026-12-24
+
+Owner, 2026-12-23, “6 bonus ora, THE ARK e ARSENAL dopo la revisione audio”. This decision supersedes the older four-bonus offer and its video below. Publishing approved by the owner on 2026-12-24 ("Sì, procedi").
+
+- Countdown to the close (owner, 2026-12-24: "devi mettere il countdown sulla pagina e sulle email"): `LAUNCH.close`, the real end of sales. On the sales page above the first, the offer's and the last button (`BuyGate.tsx` `clock`), in the order page's top strip (`EndsIn.tsx`), and in every launch email still to go out (`[countdown: bible]`, `lib/emailClock.ts`).
+- Value stack restored 2026-12-24: the pack 497, PSALMS 27, Drunk Swing Grooves II 27 (what one of our single packs costs), ORACLE 47, EXODUS 97, REVELATION 97, gift card 25: total 817, price 297, saving 520.
+- PSALMS, 2026-12-24: the chord names in `Chord charts.csv` and the MIDI markers were checked against the notes of all 2,400 chords; 43 files corrected. The box of Drunk Swing Grooves II says MIDI GROOVES: there is no "engine" in it.
+- No guarantee and no refund in the launch emails (owner, 2026-12-24: "Don't incentivize people to refund"); the guarantee stays on the site.
+
+- One payment of 297. The pack goes off sale at the end of December 27 New York time (2026-12-28 05:00 UTC). Access stays with all launch buyers, including early access. Keep the 60-day quality guarantee. Keep ad settings unchanged.
+- Display six bonuses in this order. PSALMS, Drunk Swing Grooves II, ORACLE, EXODUS, REVELATION and the gift card. The original four retain the same keys, awards and eligibility. Use the existing gift card once. The shop prices are USD or EUR, so show $25 for USD and €25 otherwise, with a shop currency note where needed.
+- PSALMS has 100 sets each linked by style and number to a specific BIBLE beat. Each contains six eight-bar parts, all MIDI. Verse, hook and bridge chords, hook melody, hook 808 and bridge 808. Chord charts.csv and MIDI markers show the chords. Trap 01 is in C minor at 154 BPM. The first demo uses only the BIBLE drum MIDI for the verse and hook, with those PSALMS chords and the hook melody. It starts six bars into the verse. Piano is sampled and re-pitched from Salamander Grand Piano by Alexander Holm (CC BY 3.0).
+- Drunk Swing Grooves II is a new library with 500 four-bar grooves in ten styles and five feels. GM and multitrack are alternate layouts, with 100 additional two-bar timing templates. Neo Soul 05 at 80 BPM is Heavy Drunk. The A/B compares the as-delivered performance with a copy in which only the hats were quantized to sixteenths. Both sides use the same recorded sounds from the BIBLE preview kits and the same gain. There are no sound downloads, software or plug-ins promised in these two bonuses. ORACLE stays the browser beat finder.
+- TOP HITS MIDI Bundle Vol. 2 (27, 320 hit transcriptions) and the Collector Box (57, cap 10) stay optional and unchecked at checkout before payment. The box is never promoted on the sales page or in launch emails. Don't advertise a new ZIP on the USB. The new files are separate account downloads.
+- Before activation, verify both versioned private objects in funnel.ts against the release manifest, then authenticate as an existing buyer and verify the downloads. Announce only when access works. Adjust the still-unsent launch emails in place. The archive and earlier launch planning below are historical records.
+
 ## Decisions (the owner's words)
 - 2026-11-22: "proviamo 297 come prezzo": €297 / $297, one time.
 - 2026-11-22: name "MIDI DRUMS BIBLE" ("Ci sta"). Inside: GENESIS = the beats, ORACLE = finds the right beat for
@@ -89,7 +105,7 @@ Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funn
 - Gift card applies in the cart on shop items marked “Add to cart”. Any unused credit remains on the card.
 
 ## Launch access and fulfillment
-- Sales close at LAUNCH.close. Preserve includes and existing buyers’ access to all four bonuses after closing.
+- Sales close at LAUNCH.close. Preserve includes and existing buyers’ access to all six bonuses after closing.
 - ORACLE (bonus #3) is built (2026-12-11, ./oracle, its README.md): speed (type or tap, half and double speed too),
   then one of 10 feelings, then the pack's beats that fit with an MP3 preview, drag out (Chrome, Edge) or Download.
   Buyers only (the order, as the download route), the files from R2 `midi-drums-bible/20261220/pack/`. Every pack owner gets
