@@ -129,6 +129,19 @@ main.checkout.checkout {
   text-decoration: underline;
   text-underline-offset: .2em;
 }
+.closedBox {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 16px;
+  border-block: 1px solid #e4ded2;
+  color: #595347;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.closedBox img { object-fit: contain; filter: grayscale(.85); opacity: .8 }
+.closedBox strong { display: block; font-size: 16px; color: #48443c }
+.closedBox span { display: block; margin-top: 2px }
 /* Keep the Kit's selection animation and full-card hit area, with a warm gold frame. */
 .checkout .widget [data-bump] { background: #fff8e6; border-color: #e6b866 }
 .checkout .widget [data-bump]:has(input:checked) { border-color: #fff8e6 }

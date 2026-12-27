@@ -13,8 +13,8 @@ import { ORDER } from "./words";
 // changed. An add-on added from Products says its name and tagline.
 
 // words: the add-ons' words as the page has them (with the dashboard's edits), else ./words.ts'.
-// withBox: false once the 10 Collector Boxes are sold or the launch week is over (lib/bibleGate.ts boxOpen).
-export async function orderOffer(currency: Currency, product?: Product, words: Record<string, string[]> = ORDER.bumps, withBox = true): Promise<OrderOffer> {
+// withBox: false when the Collector Box is closed or unavailable (lib/bibleGate.ts boxOpen).
+export async function orderOffer(currency: Currency, product?: Product, words: Record<string, string[]> = ORDER.bumps, withBox = false): Promise<OrderOffer> {
   const code = getFunnel(funnel.slug)!;
   const f = product ?? (await resolveFunnel(funnel.slug)) ?? code;
   const offer = {
@@ -23,7 +23,7 @@ export async function orderOffer(currency: Currency, product?: Product, words: R
     price: priceIn(f.price, currency),
     // Retire TOP HITS Vol. 2 from new BIBLE checkouts, including dashboard offers.
     // Keep its catalog entry for checkouts already open and paid downloads.
-    bumps: (f.bumps ?? []).filter((b) => b.id !== "top-hits-2" && (withBox || b.id !== "box")).map((b) => {
+    bumps: (f.bumps ?? []).filter((b) => b.id !== "top-hits-2" && (b.id !== "box" || (funnel.boxCap > 0 && withBox))).map((b) => {
       const known = funnel.bumps.find((x) => x.id === b.id);
       const was = priceIn(known?.price, currency) ?? priceIn(b.price, currency);
       return {

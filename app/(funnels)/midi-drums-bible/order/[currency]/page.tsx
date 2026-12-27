@@ -33,7 +33,7 @@ import green from "../green.module.css";
 // form), with this pack's picture, words and the Collector Box. Rendered on every visit, because it
 // follows the launch (lib/bibleGate.ts): before 11 AM New York on Dec 21 it sends you back to the sales
 // page, from 11 AM only the early-access list (its signed cookie) gets in, from 12 PM everyone, and when the launch week is over (Dec 28 05:00 UTC) it sends you back again: the pack is off sale; the box
-// shows while fewer than 10 are paid and the launch week lasts. ?preview=open: the owner's look at any time
+// is closed for new orders. ?preview=open: the owner's look at any time
 // (the checkout APIs still refuse a payment before the hour).
 
 export const dynamic = "force-dynamic";
@@ -84,7 +84,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
   const phase = biblePhase();
   const early = verifyEarly((await cookies()).get(EARLY_COOKIE)?.value);
   if (!preview && (phase === "before" || phase === "closed" || (phase === "early" && !early))) redirect(`/${funnel.slug}`);
-  const withBox = (preview && funnel.boxCap > 0) || (await boxOpen()); // boxCap 0: no box, in the preview too
+  const withBox = funnel.boxCap > 0 && (preview || (await boxOpen()));
   // What it sells, as dashboard → Products has it (../../offer.ts); saving there revalidates the page.
   const product = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   // Its words, with the dashboard's edits (funnel map → Edit).
@@ -168,6 +168,13 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               upsell={product.offers?.[0]?.id ?? null}
               offer={offer}
               sells={{ slug: funnel.slug, tagline: "", thankYou: funnel.checkout.thankYou, payLater: funnel.payLater }}
+              beforeBumps={funnel.boxCap <= 0 && (
+                <div className={opt.closedBox}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/funnels/midi-drums-bible/v3/collector-360.webp" alt="" width={38} height={57} loading="lazy" />
+                  <div><strong>Collector Box</strong><span>No longer available</span></div>
+                </div>
+              )}
               skin={widget}
               overrides={orderLines}
               buttons={buttons}

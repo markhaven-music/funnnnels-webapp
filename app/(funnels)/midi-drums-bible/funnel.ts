@@ -49,7 +49,7 @@ export const funnel = {
   },
   // The Collector Box: a printed box with a USB stick (the whole pack + secret hooks + secret MIDI drums
   // that are only on the stick), shipped. Owner 2026-11-22: "57 €"; 2026-11-29: "do less like 10".
-  boxCap: 10,
+  boxCap: 0, // Closed by the owner on Dec 27. Keep paid orders and their shipping form intact.
   bumps: [
     {
       id: "box",

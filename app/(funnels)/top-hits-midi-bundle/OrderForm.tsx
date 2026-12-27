@@ -59,6 +59,7 @@ type Props = {
   skin?: Styles;
   /** Replace complete rules (e.g. the Kit’s order bumps) instead of merging their classes. */
   overrides?: Styles;
+  beforeBumps?: React.ReactNode;
   buttons?: Styles;
   /** A direct BIBLE ?preview=open must neither start a checkout nor count a visit. */
   previewOnly?: boolean;
@@ -79,7 +80,7 @@ function stripeFor(key: string) {
 
 const money = (n: number, c: Currency) => `${SIGN[c]}${n.toFixed(2)}`;
 
-export function OrderForm({ currency, country, publishableKey, afterOrder, upsell, offer, sells = TOP_HITS, skin, overrides, buttons, previewOnly = false, words = FORM }: Props) {
+export function OrderForm({ currency, country, publishableKey, afterOrder, upsell, offer, sells = TOP_HITS, skin, overrides, buttons, beforeBumps, previewOnly = false, words = FORM }: Props) {
   const w = words;
   const s = useMemo(() => {
     const k: Styles = { ...withSkin(base, skin), ...overrides };
@@ -121,6 +122,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
       setPicked((previous) => previous.filter((id) => id !== "box"));
     } : undefined,
     previewOnly,
+    beforeBumps,
     lockOrder: bible ? setPaymentInFlight : undefined,
     locked: paymentInFlight,
   };
@@ -357,6 +359,7 @@ type PayState = {
   slug: string;
   onRepriced: (amount: number) => void;
   previewOnly: boolean;
+  beforeBumps?: React.ReactNode;
   lockOrder?: (busy: boolean) => void;
   removeBox?: () => void;
   locked: boolean;
@@ -468,6 +471,7 @@ function PayBody({
   cardOff,
   cardError,
   previewOnly,
+  beforeBumps,
   lockOrder,
   removeBox,
   locked,
@@ -548,6 +552,7 @@ function PayBody({
         </div>
       )}
 
+      {beforeBumps}
       {/* Cheapest first, always (the owner, 2026-11-24). */}
       {[...offer.bumps].sort((a, b) => a.price - b.price).map((b) => {
         const on = picked.includes(b.id);
