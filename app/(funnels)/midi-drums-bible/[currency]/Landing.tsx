@@ -134,7 +134,7 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
         />
       </header>
 
-      <section className={p.hero}>
+      <section className={p.hero} data-video={video ? "center" : undefined}>
         <Light eager />
         <div className={`${s.narrow} ${p.introCopy}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
