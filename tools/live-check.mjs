@@ -10,7 +10,8 @@ const BIBLE_CLOSE = "2026-12-28T05:00:00Z"; // app/free/bible/launch.ts LAUNCH.c
 const SITE = process.env.SITE || "https://m.thegrind.studio";
 
 export const CHECKS = [
-  { path: "/midi-drums-bible", until: BIBLE_CLOSE, has: ["297", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] }, // the buy button is drawn in the browser (BuyGate.tsx)
+  { path: "/midi-drums-bible", until: BIBLE_CLOSE, has: ["297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "share-six.jpg", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] }, // the buy button is drawn in the browser (BuyGate.tsx)
+  { path: "/midi-drums-bible/video", until: BIBLE_CLOSE, has: ["x8a674qu8h", "297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "share-six.jpg", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] },
   { path: "/midi-drums-bible/order", until: BIBLE_CLOSE, has: ["297", "Sales close in", "PSALMS", "Drunk Swing Grooves II"] },
   { path: "/api/checkout/countdown?c=bible", until: BIBLE_CLOSE, type: "image/gif" },
   { path: "/midi-drums-bible/oracle", has: ["ORACLE"] },
