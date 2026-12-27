@@ -129,53 +129,20 @@ main.checkout.checkout {
   text-decoration: underline;
   text-underline-offset: .2em;
 }
-.options { border: 1px solid #cfc8bf; border-radius: 10px; background: #fff; color: #30291d; text-align: left }
-.options summary { padding: 13px; font-size: 15px; line-height: 1.4; font-weight: 600; cursor: pointer }
-.options summary::marker { color: #805127 }
-.option { border-top: 1px solid #e8e2dc }
-.option:last-child { border-radius: 0 0 10px 10px }
-.option:has(input:checked) { background: #fff6e3 }
-.option label {
-  padding: 14px 12px;
-  display: grid;
-  grid-template-columns: 20px 48px minmax(0, 1fr) auto;
-  gap: 5px 11px;
-  align-items: center;
-  cursor: pointer;
-}
-.option label > input { margin: 0; height: 20px; width: 20px; accent-color: #236837 }
-.option label > img { grid-row: 1 / 3; grid-column: 2; object-fit: contain; display: block; width: 48px; height: 74px }
-.option label > b, .option label > strong { font-size: 15px; line-height: 1.3; letter-spacing: -.015em }
-.option label > strong { color: #236837 }
-.option label > small { grid-column: 3 / -1; color: #584f47; font-size: 14px; line-height: 1.45 }
-.audition { margin: -4px 12px 14px 101px }
-.listen {
-  display: flex;
-  justify-content: flex-start;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  padding: 9px 12px;
-  min-height: 44px;
-  border: 1px solid #594529;
-  border-radius: 9px;
-  cursor: pointer;
-  background: linear-gradient(120deg, #362714, #17120d);
-  color: #fff2dd;
-  font: 620 14px/1.25 var(--inter);
-  letter-spacing: -.015em;
-  text-align: left;
-}
-.listen > :first-child { color: #ffd285; width: 1em; flex-shrink: 0; text-align: center }
-.kitName { margin-left: auto; font-size: 13px; text-align: right; color: #ffda9d; font-variant-numeric: tabular-nums }
+/* Keep the Kit's selection animation and full-card hit area, with a warm gold frame. */
+.checkout .widget [data-bump] { background: #fff8e6; border-color: #e6b866 }
+.checkout .widget [data-bump]:has(input:checked) { border-color: #fff8e6 }
+.checkout .widget [data-bump-oto] { color: #b5331a }
+.checkout .widget [data-bump-h] { overflow-wrap: anywhere }
+.checkout .widget [data-bump]:has(input:disabled), .checkout .widget [data-bump] input:disabled { cursor: progress }
+.checkout .widget [aria-live="polite"] { font-variant-numeric: tabular-nums }
 .preview { padding: 10px 12px; background: #f9f4e9; border-radius: 6px; color: #594720; font-size: 14px; line-height: 1.4 }
-.checkout .complete .method:disabled, .checkout .delivery button:disabled, .checkout .option:has(input:disabled) label { cursor: progress }
+.checkout .complete .method:disabled, .checkout .delivery button:disabled { cursor: progress }
 .checkout .complete .methods:has(> button:only-child) { grid-template-columns: 1fr }
 .checkout .complete .label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text); gap: 14px; margin: 6px 0 -2px }
 .checkout .complete .label::after { background: #ddd4c6 }
 .checkout .complete .method { border: 0; height: 48px; font-size: 15px; font-weight: 700; background: var(--ink); color: var(--cream-2) }
 .checkout .complete .methodOn { background: #252421; color: #fff9eb }
-.checkout .complete .summary { border: 1px solid #d4cdc3 }
 .checkout .complete .error {
   color: #8d2916;
   border: 1px solid #e8cdbb;
@@ -186,11 +153,6 @@ main.checkout.checkout {
   overflow-wrap: anywhere;
   scroll-margin-block: 16px;
 }
-.checkout .complete .summary summary { font-size: 15px; color: var(--text); padding: 14px 12px }
-.checkout .complete .sumRight { font-size: 17px; font-weight: 730; font-variant-numeric: tabular-nums }
-.checkout .complete .sumRow { font-size: 14px; color: #37312b }
-.checkout .complete .sumRow > :last-child { white-space: nowrap }
-.checkout .complete .sumTotal { font-size: 16px }
 .checkout.checkout .assurance.assurance {
   margin: 0 auto;
   width: min(1056px, calc(100% - 44px));
@@ -226,19 +188,10 @@ main.checkout.checkout {
 }
 @container pay (max-width: 415px) {
   .checkout .widget .body { padding: 20px 12px }
-  .option label { grid-template-columns: 20px 38px minmax(0, 1fr) auto; gap: 8px; padding: 12px 10px }
-  .option label > img { width: 38px; height: 58px }
-  .option label > small { grid-column: 2 / -1 }
-  .audition { margin: 0 10px 12px }
-  .listen { padding: 10px }
 }
 @container pay (max-width: 341px) {
+  .checkout .widget [data-bump] { grid-template-columns: 52px minmax(0, 1fr); gap: 8px; padding: 8px }
+  .checkout .widget [data-bump-h] { font-size: 15px }
   .checkout .widget ol :is(button, div) { padding-inline: 9px; gap: 7px }
-  .options summary { font-size: 14px; padding: 13px 8px }
-  .option label { grid-template-columns: 20px 36px 1fr; gap: 4px 8px }
-  .option label > strong { grid-column: 3; text-align: left }
-  .option label > small { grid-column: 1 / -1; padding-top: 5px }
   .checkout .complete .ctaPay { font-size: 15px }
-  .checkout .complete .summary summary { gap: 6px; padding: 14px 8px; font-size: 14px }
-  .checkout .complete .sumRight { font-size: 15px }
 }

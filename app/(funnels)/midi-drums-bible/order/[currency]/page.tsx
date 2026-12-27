@@ -56,6 +56,14 @@ const widget = {
   orderName: j.orderName, orderDesc: j.orderDesc, orderPrice: j.orderPrice,
   shine: k.shine, buttonLabel: k.label,
 };
+// Use the Drum Kit's bump cards and itemised total instead of layering
+// two competing sets of grid, checkbox and selection styles on each card.
+const orderLines = {
+  bump: j.bump, bumpPremium: j.bumpPremium, bumpImg: j.bumpPic, bumpHead: j.bumpHead,
+  bumpArrow: j.bumpArrow, bumpCheck: j.bumpCheck, bumpTitle: j.bumpTitle, bumpPrice: j.bumpPrice,
+  bumpWas: j.bumpWas, bumpNow: j.bumpNow, bumpText: j.bumpPitch, bumpPara: j.bumpPara, oto: j.bumpOffer,
+  sumBody: j.summary, sumRow: j.sumRow, sumTotal: j.sumTotal,
+};
 const buttons = {
   cta: `${k.btn} ${k.full} ${dk.bigBtn}`, ctaPay: opt.ctaPay,
   ctaSub: `${k.inner} ${dk.bigInner}`, ctaArrow: k.arrow,
@@ -161,6 +169,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               offer={offer}
               sells={{ slug: funnel.slug, tagline: "", thankYou: funnel.checkout.thankYou, payLater: funnel.payLater }}
               skin={widget}
+              overrides={orderLines}
               buttons={buttons}
               words={w.form}
             />

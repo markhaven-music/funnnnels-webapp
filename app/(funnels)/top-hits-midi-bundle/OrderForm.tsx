@@ -57,6 +57,8 @@ type Props = {
   offer: OrderOffer;
   sells?: Sells;
   skin?: Styles;
+  /** Replace complete rules (e.g. the Kit’s order bumps) instead of merging their classes. */
+  overrides?: Styles;
   buttons?: Styles;
   /** A direct BIBLE ?preview=open must neither start a checkout nor count a visit. */
   previewOnly?: boolean;
@@ -77,12 +79,12 @@ function stripeFor(key: string) {
 
 const money = (n: number, c: Currency) => `${SIGN[c]}${n.toFixed(2)}`;
 
-export function OrderForm({ currency, country, publishableKey, afterOrder, upsell, offer, sells = TOP_HITS, skin, buttons, previewOnly = false, words = FORM }: Props) {
+export function OrderForm({ currency, country, publishableKey, afterOrder, upsell, offer, sells = TOP_HITS, skin, overrides, buttons, previewOnly = false, words = FORM }: Props) {
   const w = words;
   const s = useMemo(() => {
-    const k = withSkin(base, skin);
+    const k: Styles = { ...withSkin(base, skin), ...overrides };
     return buttons ? { ...k, cta: buttons.cta, ctaPay: buttons.ctaPay, ctaSub: buttons.ctaSub, ctaArrow: buttons.ctaArrow } : k;
-  }, [skin, buttons]);
+  }, [skin, overrides, buttons]);
   const [step, setStep] = useState<1 | 2>(1);
   // The dashboard's editor (funnel map → Edit, "Form step 2") opens the form on step 2, to edit its words.
   useEffect(() => {
@@ -216,26 +218,6 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
               </label>
             )}
 
-            {bible && available.length > 0 && (
-              <details className={extras.options}>
-                <summary>Optional extras · {picked.length ? picked.length + " selected · +" + money(bumpsTotal, currency) : available.some(b => b.id === "box") ? "TOP HITS & USB" : "TOP HITS Vol. 2"}</summary>
-                {[...available].sort((a,b) => a.price - b.price).map(b => (
-                  <div key={b.id} className={extras.option}>
-                    <label data-bump={b.id}>
-                      <input type="checkbox" disabled={paymentInFlight} checked={picked.includes(b.id)} onChange={e => {
-                        const checked = e.target.checked;
-                        setPicked(previous => checked ? [...previous, b.id] : previous.filter(id => id !== b.id));
-                      }} />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img width="50" height="76" loading="lazy" src={b.image} alt="" />
-                      <b>{b.name}</b>
-                      <strong>+{money(b.price, currency)}</strong>
-                      <small>{b.body.map((line, i) => <Rich key={i} text={line} currency={currency} />)}</small>
-                    </label>
-                  </div>
-                ))}
-              </details>
-            )}
             <p className={s.label}>
               <span>{w.payInfo}</span>
             </p>
@@ -534,6 +516,26 @@ function PayBody({
   const toggle = (id: string, on: boolean) => setPicked(on ? [...picked, id] : picked.filter((x) => x !== id));
   const chosen = offer.bumps.filter((b) => picked.includes(b.id));
 
+  const bible = slug === "midi-drums-bible";
+  const lines = (
+    <div className={s.sumBody}>
+      <div className={s.sumRow}>
+        <span>{offer.name}</span>
+        <span>{money(offer.price, currency)}</span>
+      </div>
+      {chosen.map((b) => (
+        <div key={b.id} className={s.sumRow}>
+          <span>{b.name}</span>
+          <span>{money(b.price, currency)}</span>
+        </div>
+      ))}
+      <div className={`${s.sumRow} ${s.sumTotal}`} aria-live={bible ? "polite" : undefined} aria-atomic={bible || undefined}>
+        <span>{w.total}</span>
+        <span>{money(total, currency)}</span>
+      </div>
+    </div>
+  );
+
   return (
     <>
       {paypal && (
@@ -547,21 +549,21 @@ function PayBody({
       )}
 
       {/* Cheapest first, always (the owner, 2026-11-24). */}
-      {slug !== "midi-drums-bible" && [...offer.bumps].sort((a, b) => a.price - b.price).map((b) => {
+      {[...offer.bumps].sort((a, b) => a.price - b.price).map((b) => {
         const on = picked.includes(b.id);
         const full = bumpFull(b.id, b.price);
         return (
           <label key={b.id} className={b.id === "hustle" ? `${s.bump} ${s.bumpPremium}` : s.bump} data-bump={b.id}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={b.image} alt="" className={s.bumpImg} width={80} height={80} />
+            <img src={b.image} alt="" className={s.bumpImg} width={bible ? 84 : 80} height={bible ? 84 : 80} />
             <span className={s.bumpHead}>
               {/* Gone once ticked, as on ClickFunnels. */}
               {!on && <BumpArrow />}
-              <input type="checkbox" checked={on} onChange={(e) => toggle(b.id, e.target.checked)} className={s.bumpCheck} />
+              <input type="checkbox" disabled={locked} checked={on} onChange={(e) => toggle(b.id, e.target.checked)} className={s.bumpCheck} />
               <span className={s.bumpTitle} data-bump-h>{b.headline}</span>
               <span className={s.bumpPrice}>
                 {full && <s className={s.bumpWas}>{money(full, currency)}</s>}
-                <b className={s.bumpNow}>{money(b.price, currency)}</b>
+                <b className={s.bumpNow}>{bible && Number.isInteger(b.price) ? SIGN[currency] + b.price : money(b.price, currency)}</b>
               </span>
             </span>
             <span className={s.bumpText} data-bump-b>
@@ -575,38 +577,25 @@ function PayBody({
         );
       })}
 
-      <details className={s.summary}>
-        <summary>
-          <span className={s.sumLeft}>
-            <BasketGlyph /> {w.summary}
-          </span>
-          <span className={s.sumRight} aria-live={slug === "midi-drums-bible" ? "polite" : undefined} aria-atomic={slug === "midi-drums-bible" ? true : undefined}>
-            {money(total, currency)}
-            <svg viewBox="0 0 448 512" width="12" height="12" aria-hidden className={s.chev}>
-              <path
-                fill="currentColor"
-                d="M207 381.5L12.7 187.1c-9.4-9.4-9.4-24.6 0-33.9l22.7-22.7c9.4-9.4 24.5-9.4 33.9 0L224 284.5l154.7-154c9.4-9.3 24.5-9.3 33.9 0l22.7 22.7c9.4 9.4 9.4 24.6 0 33.9L241 381.5c-9.4 9.4-24.6 9.4-33.9 0z"
-              />
-            </svg>
-          </span>
-        </summary>
-        <div className={s.sumBody}>
-          <div className={s.sumRow}>
-            <span>{offer.name}</span>
-            <span>{money(offer.price, currency)}</span>
-          </div>
-          {chosen.map((b) => (
-            <div key={b.id} className={s.sumRow}>
-              <span>{b.name}</span>
-              <span>{money(b.price, currency)}</span>
-            </div>
-          ))}
-          <div className={`${s.sumRow} ${s.sumTotal}`}>
-            <span>{w.total}</span>
-            <span>{money(total, currency)}</span>
-          </div>
-        </div>
-      </details>
+      {bible ? lines : (
+        <details className={s.summary}>
+          <summary>
+            <span className={s.sumLeft}>
+              <BasketGlyph /> {w.summary}
+            </span>
+            <span className={s.sumRight}>
+              {money(total, currency)}
+              <svg viewBox="0 0 448 512" width="12" height="12" aria-hidden className={s.chev}>
+                <path
+                  fill="currentColor"
+                  d="M207 381.5L12.7 187.1c-9.4-9.4-9.4-24.6 0-33.9l22.7-22.7c9.4-9.4 24.5-9.4 33.9 0L224 284.5l154.7-154c9.4-9.3 24.5-9.3 33.9 0l22.7 22.7c9.4 9.4 9.4 24.6 0 33.9L241 381.5c-9.4 9.4-24.6 9.4-33.9 0z"
+                />
+              </svg>
+            </span>
+          </summary>
+          {lines}
+        </details>
+      )}
 
       <button type="button" className={`${s.cta} ${s.ctaPay}`} disabled={blocked} onClick={() => (paypal ? payWithPayPal() : onCard?.())}>
         {busy && !cardOff ? (

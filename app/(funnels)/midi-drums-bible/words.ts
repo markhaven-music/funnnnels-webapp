@@ -208,7 +208,7 @@ export const ORDER = {
   },
   payments: {
     title: "Check your total",
-    text: "Open the order summary to check the price and any extras you selected before you pay.",
+    text: "The total above the payment button includes only the items you choose. Uncheck an item to remove it.",
   },
   form: {
     ...TOP_HITS_ORDER.form,
