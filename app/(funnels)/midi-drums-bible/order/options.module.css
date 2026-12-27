@@ -170,7 +170,7 @@ main.checkout.checkout {
 .kitName { margin-left: auto; font-size: 13px; text-align: right; color: #ffda9d; font-variant-numeric: tabular-nums }
 .preview { padding: 10px 12px; background: #f9f4e9; border-radius: 6px; color: #594720; font-size: 14px; line-height: 1.4 }
 .checkout .complete .method:disabled, .checkout .delivery button:disabled, .checkout .option:has(input:disabled) label { cursor: progress }
-.checkout .complete .methods:has(:only-child) { grid-template-columns: 1fr }
+.checkout .complete .methods:has(> button:only-child) { grid-template-columns: 1fr }
 .checkout .complete .label { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--text); gap: 14px; margin: 6px 0 -2px }
 .checkout .complete .label::after { background: #ddd4c6 }
 .checkout .complete .method { border: 0; height: 48px; font-size: 15px; font-weight: 700; background: var(--ink); color: var(--cream-2) }

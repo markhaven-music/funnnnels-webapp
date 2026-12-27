@@ -198,7 +198,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
             {bible ? (
               <div className={s.orderBox}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img className={s.orderPic} src="/funnels/midi-drums-bible/v3/box-glass-640.webp?v=2" alt="" width={52} height={67} />
+                <img className={s.orderPic} src="/funnels/midi-drums-bible/v3/fit/box-glass-136.webp" alt="" width={52} height={67} />
                 <span className={s.orderText}>
                   <strong className={s.orderName}>{offer.product}</strong>
                   <span className={s.orderDesc}>Digital pack · 6 bonuses included</span>
