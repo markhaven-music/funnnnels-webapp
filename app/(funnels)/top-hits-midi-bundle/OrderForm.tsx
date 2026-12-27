@@ -126,10 +126,27 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
   return (
     <Words.Provider value={w}>
     <Skin.Provider value={s}>
-      <div className={s.form} onFocusCapture={() => setWanted(true)} onPointerDownCapture={() => setWanted(true)}>
+      <div className={bible ? s.widget : s.form} onFocusCapture={() => setWanted(true)} onPointerDownCapture={() => setWanted(true)}>
+        {bible && (
+          <ol className={s.tabs}>
+            <li>
+              <button type="button" className={`${s.tab} ${step === 1 ? s.tabOn : ""}`} aria-current={step === 1 ? "step" : undefined}
+                disabled={paymentInFlight} onClick={() => setStep(1)}>
+                <span className={s.tabNum}>1</span>
+                <span><span className={s.tabTitle}>{w.step1}</span><span className={s.tabSub}>{w.step1Sub}</span></span>
+              </button>
+            </li>
+            <li>
+              <div className={`${s.tab} ${step === 2 ? s.tabOn : ""}`} aria-current={step === 2 ? "step" : undefined}>
+                <span className={s.tabNum}>2</span>
+                <span><span className={s.tabTitle}>{w.step2}</span><span className={s.tabSub}>{w.step2Sub}</span></span>
+              </div>
+            </li>
+          </ol>
+        )}
         {step === 1 ? (
           <>
-            <ol className={s.steps}>
+            {!bible && <ol className={s.steps}>
               <li className={s.stepOn}>
                 <span className={s.stepNum}>1</span>
                 <span>
@@ -144,7 +161,7 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
                   <span className={s.stepSub}>{w.step2Sub}</span>
                 </span>
               </li>
-            </ol>
+            </ol>}
             <InfoStep
               info={info}
               previewOnly={previewOnly}
@@ -179,9 +196,14 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
             </button>}
 
             {bible ? (
-              <div className={extras.base}>
-                <span><strong>{offer.product}</strong><small>Digital pack · 6 bonuses included</small></span>
-                <strong>{money(price, currency)}</strong>
+              <div className={s.orderBox}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img className={s.orderPic} src="/funnels/midi-drums-bible/v3/box-glass-640.webp?v=2" alt="" width={52} height={67} />
+                <span className={s.orderText}>
+                  <strong className={s.orderName}>{offer.product}</strong>
+                  <span className={s.orderDesc}>Digital pack · 6 bonuses included</span>
+                  <span className={s.orderPrice}>{money(price, currency)} · One payment</span>
+                </span>
               </div>
             ) : (
               <label className={s.product}>
@@ -262,6 +284,22 @@ export function OrderForm({ currency, country, publishableKey, afterOrder, upsel
   );
 }
 
+function KitButtonLabel({ text, sub }: { text: string; sub?: string }) {
+  const s = useContext(Skin);
+  return (
+    <>
+      <span className={s.shine} aria-hidden />
+      <span className={s.buttonLabel}>
+        <span>{text}</span>
+        <svg className={s.ctaArrow} aria-hidden width="26" height="26" viewBox="0 0 24 24" fill="none">
+          <path d="M13 5l7 7-7 7M4 12h16" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </span>
+      {sub && <span className={s.ctaSub}>{sub}</span>}
+    </>
+  );
+}
+
 function InfoStep({ info, slug, previewOnly, onDone }: { info: Info; slug: string; previewOnly: boolean; onDone: (info: Info) => void }) {
   const s = useContext(Skin);
   const w = useContext(Words);
@@ -278,37 +316,37 @@ function InfoStep({ info, slug, previewOnly, onDone }: { info: Info; slug: strin
     }).catch(() => {});
     onDone(data);
   }
+  if (slug === "midi-drums-bible") return (
+    <form onSubmit={submit} className={s.contactForm}>
+      <div className={s.contactRow}>
+        <input className={s.contactInput} name="firstName" aria-label={w.firstName} placeholder={w.firstName}
+          autoComplete="given-name" defaultValue={info.firstName} required />
+        <input className={s.contactInput} name="lastName" aria-label={`${w.lastName} (optional)`} placeholder={w.lastName}
+          autoComplete="family-name" defaultValue={info.lastName} />
+      </div>
+      <input className={s.contactInput} name="email" aria-label={w.email} placeholder={w.email} type="email"
+        inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} defaultValue={info.email} required />
+      <button className={s.cta}><KitButtonLabel text={w.toStep2} /></button>
+      <p className={s.fine}>{w.respect}</p>
+      <OwnerSkip onSkip={() => onDone(info)} />
+    </form>
+  );
   return (
     <form onSubmit={submit} className={s.body}>
-      {slug === "midi-drums-bible" ? (
-        <div className={extras.contact}>
-          <label>{w.firstName}
-            <input name="firstName" autoComplete="given-name" defaultValue={info.firstName} required />
-          </label>
-          <label>{w.lastName} <span>(optional)</span>
-            <input name="lastName" autoComplete="family-name" defaultValue={info.lastName} />
-          </label>
-          <label>{w.email}
-            <input name="email" type="email" inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} defaultValue={info.email} required aria-describedby="bible-email-note" />
-          </label>
-          <p id="bible-email-note">We’ll send your download link to this email.</p>
-        </div>
-      ) : (
-        <div className={s.fields}>
-          <input name="firstName" placeholder={w.firstName} autoComplete="given-name" defaultValue={info.firstName} required className={s.input} />
-          <input name="lastName" placeholder={w.lastName} autoComplete="family-name" defaultValue={info.lastName} className={s.input} />
-          <input
-            name="email"
-            type="email"
-            placeholder={w.email}
-            autoComplete="email"
-            inputMode="email"
-            defaultValue={info.email}
-            required
-            className={`${s.input} ${s.wide}`}
-          />
-        </div>
-      )}
+      <div className={s.fields}>
+        <input name="firstName" placeholder={w.firstName} autoComplete="given-name" defaultValue={info.firstName} required className={s.input} />
+        <input name="lastName" placeholder={w.lastName} autoComplete="family-name" defaultValue={info.lastName} className={s.input} />
+        <input
+          name="email"
+          type="email"
+          placeholder={w.email}
+          autoComplete="email"
+          inputMode="email"
+          defaultValue={info.email}
+          required
+          className={`${s.input} ${s.wide}`}
+        />
+      </div>
       <button className={s.cta}>
         <svg viewBox="0 0 448 512" className={s.ctaArrow} aria-hidden>
           <path
@@ -573,6 +611,8 @@ function PayBody({
       <button type="button" className={`${s.cta} ${s.ctaPay}`} disabled={blocked} onClick={() => (paypal ? payWithPayPal() : onCard?.())}>
         {busy && !cardOff ? (
           paypal ? w.openingPaypal : w.processing
+        ) : slug === "midi-drums-bible" ? (
+          <KitButtonLabel text={w.pay} sub={w.paySub} />
         ) : (
           <>
             <svg viewBox="0 0 448 512" className={s.ctaArrow} aria-hidden>

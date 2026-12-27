@@ -11,6 +11,8 @@ import { Check } from "../../../top-hits-midi-bundle/sections";
 import { Tracking } from "../../../top-hits-midi-bundle/Tracking";
 import base from "../../../top-hits-midi-bundle/order.module.css";
 import dk from "../../../midi-drum-kit/order.module.css";
+import j from "../../../jazz-midi-pack/checkout.module.css";
+import k from "../../../jazz-midi-pack/btn.module.css";
 import { poppins } from "../../../midi-drum-kit/fonts";
 import { Beacon } from "../../../Beacon";
 import { withSkin } from "../../../skin";
@@ -42,6 +44,22 @@ const IMG = "/funnels/top-hits-midi-bundle";
 const FB = "/funnels/famous-beats-bundle";
 const s = withSkin(base, skin);
 const IMG_OWN = "/funnels/midi-drums-bible";
+
+// Reuse the Drum Kit's light widget and physical buttons. Pass only the styles
+// this offer uses so other checkouts don't need to load these stylesheets.
+const widget = {
+  ...opt,
+  widget: `${j.widget} ${j.light} ${opt.widget}`,
+  tabs: j.tabs, tab: j.tab, tabOn: j.tabOn, tabNum: j.tabNum, tabTitle: j.tabTitle, tabSub: j.tabSub,
+  contactForm: `${j.body} ${j.form}`, contactRow: j.row, contactInput: j.input, fine: j.fine,
+  orderBox: `${j.orderBox} ${j.orderBoxPic}`, orderPic: j.orderPic, orderText: j.orderText,
+  orderName: j.orderName, orderDesc: j.orderDesc, orderPrice: j.orderPrice,
+  shine: k.shine, buttonLabel: k.label,
+};
+const buttons = {
+  cta: `${k.btn} ${k.full} ${dk.bigBtn}`, ctaPay: opt.ctaPay,
+  ctaSub: `${k.inner} ${dk.bigInner}`, ctaArrow: k.arrow,
+};
 
 
 export const metadata: Metadata = {
@@ -142,8 +160,8 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
               upsell={product.offers?.[0]?.id ?? null}
               offer={offer}
               sells={{ slug: funnel.slug, tagline: "", thankYou: funnel.checkout.thankYou, payLater: funnel.payLater }}
-              skin={opt}
-              buttons={withSkin(dk, opt)}
+              skin={widget}
+              buttons={buttons}
               words={w.form}
             />
           </div>

@@ -212,8 +212,7 @@ export const ORDER = {
   },
   form: {
     ...TOP_HITS_ORDER.form,
-    step1: "Your details", step2: "Payment", firstName: "First name", lastName: "Last name",
-    toStep2: "Continue to payment", payInfo: "Payment method", paypal: "PayPal",
+    toStep2: "Go to step 2", payInfo: "Payment method", paypal: "PayPal",
     summary: "Order summary", pay: "GET THE MIDI DRUMS BIBLE", paySub: "Get instant access",
     paypalNote: "After you click **GET THE MIDI DRUMS BIBLE**, finish paying on PayPal. You’ll come back here for your download.",
   },
