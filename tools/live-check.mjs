@@ -12,7 +12,7 @@ const SITE = process.env.SITE || "https://m.thegrind.studio";
 export const CHECKS = [
   { path: "/midi-drums-bible", until: BIBLE_CLOSE, has: ["297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "share-six.jpg", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] }, // the buy button is drawn in the browser (BuyGate.tsx)
   { path: "/midi-drums-bible/video", until: BIBLE_CLOSE, has: ["x8a674qu8h", "297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "share-six.jpg", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] },
-  { path: "/midi-drums-bible/order", until: BIBLE_CLOSE, has: ["297", "Sales close in", "PSALMS", "Drunk Swing Grooves II", 'name="firstName"', 'name="email"', "Go to step 2", "top-hits-2", "bumpCheck"] },
+  { path: "/midi-drums-bible/order", until: BIBLE_CLOSE, has: ["297", "Sales close in", "PSALMS", "Drunk Swing Grooves II", 'name="firstName"', 'name="email"', "Go to step 2", "bumpCheck"], absent: ["top-hits-2"] },
   { path: "/api/checkout/countdown?c=bible", until: BIBLE_CLOSE, type: "image/gif" },
   { path: "/midi-drums-bible/oracle", has: ["ORACLE"] },
   { path: "/en/midi-drum-kit", has: ["MIDI Drum Kit", 'href="/midi-drum-kit/order"'] },
@@ -38,6 +38,8 @@ async function problem(c) {
     if (!res.ok) return `${c.path}: answers ${res.status}`;
     if (c.type) return (res.headers.get("content-type") ?? "").startsWith(c.type) ? null : `${c.path}: not a ${c.type}`;
     const html = (await res.text()).replaceAll("<!-- -->", "");
+    const unexpected = c.absent?.filter((t) => html.includes(t));
+    if (unexpected?.length) return `${c.path}: unexpected ${unexpected.join(", ")}`;
     const missing = c.has.filter((t) => !html.includes(t));
     return missing.length ? `${c.path}: missing ${missing.join(", ")}` : null;
   } catch (e) {

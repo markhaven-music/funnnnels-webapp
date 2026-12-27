@@ -21,7 +21,9 @@ export async function orderOffer(currency: Currency, product?: Product, words: R
     product: f.product,
     name: f.product === code.product ? funnel.orderName : f.product,
     price: priceIn(f.price, currency),
-    bumps: (f.bumps ?? []).filter((b) => withBox || b.id !== "box").map((b) => {
+    // Retire TOP HITS Vol. 2 from new BIBLE checkouts, including dashboard offers.
+    // Keep its catalog entry for checkouts already open and paid downloads.
+    bumps: (f.bumps ?? []).filter((b) => b.id !== "top-hits-2" && (withBox || b.id !== "box")).map((b) => {
       const known = funnel.bumps.find((x) => x.id === b.id);
       const was = priceIn(known?.price, currency) ?? priceIn(b.price, currency);
       return {

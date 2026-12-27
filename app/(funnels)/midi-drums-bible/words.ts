@@ -208,7 +208,7 @@ export const ORDER = {
   },
   payments: {
     title: "Check your total",
-    text: "The total above the payment button includes only the items you choose. Uncheck an item to remove it.",
+    text: "You can review your total above the payment button before you pay.",
   },
   form: {
     ...TOP_HITS_ORDER.form,
@@ -217,7 +217,6 @@ export const ORDER = {
     paypalNote: "After you click **GET THE MIDI DRUMS BIBLE**, finish paying on PayPal. You’ll come back here for your download.",
   },
   bumps: {
-    "top-hits-2": ["320 MIDI chord progressions from Billboard hits, 2000–2025. PSALMS is already included with your BIBLE."],
     box: ["Printed case and USB with the pack and exclusive MIDI hooks and drums. Ships from the US in early January. 10 boxes at launch. Import fees may apply outside the US."],
   } as Record<string, string[]>,
 };
