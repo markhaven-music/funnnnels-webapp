@@ -2,13 +2,16 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import { LAUNCH, launchNow, testNow } from "@/app/free/bible/launch";
 import { funnel } from "@/app/(funnels)/midi-drums-bible/funnel";
 import { supabase } from "@/lib/supabase";
+import { egSaleOpen } from "@/lib/bibleEvergreen";
+export { EG_COOKIE } from "@/app/(funnels)/midi-drums-bible/evergreen";
 
 // The MIDI DRUMS BIBLE launch rules, checked on the server (the Cymatics model, owner 2026-11-29):
 //   before LAUNCH.early   nobody buys: the page is the launch teaser
 //   early → open          only the early-access list (launch_signups) buys: 1 hour head start
 //   open → close          everyone, the Collector Box while the first 10 last
-//   after close           nobody buys: the pack is off sale (owner 2026-12-15: "dopo il pack viene tolto e inizia
-//                         evergreen solo per nuovi acquisti"; the evergreen is not built yet)
+//   after close           the pack is off sale (owner 2026-12-15: "dopo il pack viene tolto e inizia evergreen solo
+//                         per nuovi acquisti"), except for a person inside their own evergreen launch week
+//                         (lib/bibleEvergreen.ts: their signed token, or the address their emails went to)
 // The list proves itself by typing its email once (/api/checkout/bible/early): a signed cookie then
 // lets that browser through, on the order page and in the checkout APIs.
 
@@ -97,13 +100,18 @@ type Refusal = { error: string; unavailableBump?: "box" };
  * The checkout APIs' rule for this funnel: null when the order may go ahead, otherwise the error to show.
  * `early` is the request's signed cookie; `bumps` the add-on ids picked.
  */
-export async function bibleCheckoutError(o: { now: number; early: string | undefined; bumps: readonly string[] }): Promise<Refusal | null> {
+export async function bibleCheckoutError(o: { now: number; early: string | undefined; bumps: readonly string[]; eg?: string; email?: string }): Promise<Refusal | null> {
   const now = testNow() ?? o.now; // a test clock (launch.ts) wins over the request's
   const phase = biblePhase(now);
+  // Off sale when the launch week is over (a buyer already paying at midnight gets 15 minutes), except inside one's
+  // own evergreen launch week (lib/bibleEvergreen.ts).
+  if (now >= Date.parse(LAUNCH.close) + CLOSE_GRACE_MS) {
+    if (!(await egSaleOpen({ token: o.eg, email: o.email, now }))) return { error: "The launch week is over. The MIDI DRUMS BIBLE is off sale." };
+    if (o.bumps.includes("box")) return { error: "The Collector Box is unavailable. Untick it to continue with the digital pack.", unavailableBump: "box" };
+    return null;
+  }
   if (phase === "before") return { error: "The MIDI DRUMS BIBLE comes out on December 21 at 12 PM New York." };
   if (phase === "early" && !verifyEarly(o.early)) return { error: "Right now only the early-access list can get in. Everyone gets in at 12 PM New York." };
-  // Off sale when the launch week is over. A buyer already on the order page at midnight gets 15 minutes to finish.
-  if (now >= Date.parse(LAUNCH.close) + CLOSE_GRACE_MS) return { error: "The launch week is over. The MIDI DRUMS BIBLE is off sale." };
   if (o.bumps.includes("box") && !(await boxOpen(now))) {
     // Keep an actionable message for carts opened before a rollout as well.
     return { error: "The Collector Box is unavailable. Untick it to continue with the digital pack.", unavailableBump: "box" };

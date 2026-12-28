@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { cookies } from "next/headers";
-import { EARLY_COOKIE, biblePhase, boxOpen, verifyEarly } from "@/lib/bibleGate";
+import { EARLY_COOKIE, EG_COOKIE, biblePhase, boxOpen, verifyEarly } from "@/lib/bibleGate";
+import { egMode, readEg } from "@/lib/bibleEvergreen";
+import { EVERGREEN } from "../../evergreen";
 import { getFunnel, nextStep, resolveFunnel } from "@/lib/funnels";
 import { money } from "@/lib/launch";
 import { CURRENCIES, type Currency, listOf } from "@/lib/geo";
@@ -75,15 +77,21 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ currency: string }>; searchParams: Promise<{ preview?: string }> }) {
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ currency: string }>; searchParams: Promise<{ preview?: string; eg?: string }> }) {
   const { currency } = (await params) as { currency: Currency };
   if (!CURRENCIES.includes(currency)) notFound();
   const shop = listOf(currency);
   const gift = money(GIFT_CENTS / 100, shop);
-  const preview = (await searchParams).preview === "open";
+  const query = await searchParams;
+  const preview = query.preview === "open";
   const phase = biblePhase();
-  const early = verifyEarly((await cookies()).get(EARLY_COOKIE)?.value);
-  if (!preview && (phase === "before" || phase === "closed" || (phase === "early" && !early))) redirect(`/${funnel.slug}`);
+  const jar = await cookies();
+  const early = verifyEarly(jar.get(EARLY_COOKIE)?.value);
+  // After the December launch week: open only inside this person's own evergreen launch week (lib/bibleEvergreen.ts).
+  const eg = phase === "closed" && egMode() !== "off" ? readEg(query.eg ?? jar.get(EG_COOKIE)?.value) : null;
+  const egOpen = Boolean(eg && Date.now() >= eg.opens && Date.now() < eg.closes + EVERGREEN.graceMs);
+  if (!preview && (phase === "before" || (phase === "closed" && !egOpen) || (phase === "early" && !early))) redirect(`/${funnel.slug}`);
+  const closeAt = egOpen && eg ? new Date(eg.closes).toISOString() : LAUNCH.close;
   const withBox = funnel.boxCap > 0 && (preview || (await boxOpen()));
   // What it sells, as dashboard → Products has it (../../offer.ts); saving there revalidates the page.
   const product = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
@@ -104,7 +112,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </>}
       <div className={`${base.redbar} ${skin.dk} ${opt.strip}`}>
         <B text={fill(w.redbar, { price: money(offer.price, currency) })} />
-        <EndsIn close={LAUNCH.close} label={ORDER.ends} testNow={testNow()} />
+        <EndsIn close={closeAt} label={ORDER.ends} testNow={testNow()} />
       </div>
       <header className={opt.heading}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

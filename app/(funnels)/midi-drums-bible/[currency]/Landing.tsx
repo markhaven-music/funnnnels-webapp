@@ -13,7 +13,8 @@ import { display } from "../../jazz-midi-pack/fonts";
 import { Tracking } from "../../top-hits-midi-bundle/Tracking";
 import { Rich } from "../../drunk-swing-grooves/Rich";
 import s from "../../drunk-swing-grooves/landing.module.css";
-import { BuyGate } from "../BuyGate";
+import { BuyGate, EvergreenDates } from "../BuyGate";
+import { egMode } from "@/lib/bibleEvergreen";
 import { funnel } from "../funnel";
 import { LANDING as w, STYLES, BONUSES } from "../words";
 import b from "../bible.module.css";
@@ -102,7 +103,9 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
   // In dollars: "or pay monthly with Affirm" (Affirm and Klarna are tabs at checkout, USD only, funnel.ts payLater).
   const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
   const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
-  const timing = { early: LAUNCH.early, open: LAUNCH.open, close: LAUNCH.close, testNow: testNow(), notifyHref: NOTIFY, w: w.gate };
+  // The evergreen launch (lib/bibleEvergreen.ts): visitors from its emails get their own clock in the browser.
+  const evergreen = egMode() !== "off";
+  const timing = { early: LAUNCH.early, open: LAUNCH.open, close: LAUNCH.close, testNow: testNow(), notifyHref: NOTIFY, w: w.gate, evergreen };
   const gate = <BuyGate {...timing} cta={cta} />;
   // With the countdown to the close: the first button, the offer's and the last one.
   const gateClock = <BuyGate {...timing} clock cta={cta} />;
@@ -113,6 +116,7 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
       <Tracking value={price} currency={currency} product={funnel.product} />
       <Beacon funnel={funnel.slug} page="landing" />
       <script dangerouslySetInnerHTML={{ __html: CARRY_SCRIPT }} />
+      <EvergreenDates evergreen={evergreen} />
 
       <header className={p.bar}>
         {/* eslint-disable-next-line @next/next/no-img-element */}

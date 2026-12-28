@@ -19,6 +19,7 @@ Vercel), from one job:
 | Sequences | a contact gets the trigger tag → step 1, step 2 N hours later…; a sequence can be for one language | Dashboard → Automations |
 | Broadcasts | now or at a time, to a tag or everyone subscribed | Dashboard → Broadcasts |
 | Launch emails | their scheduled time | Dashboard → Launches |
+| MIDI DRUMS BIBLE evergreen launch | 17 emails on each new subscriber's own clock, from video 1 to "30 minutes" before their own deadline; stops when they buy. Off until `BIBLE_EVERGREEN=on` | `app/(funnels)/midi-drums-bible/evergreen-emails.ts`, `lib/bibleEvergreen.ts` |
 
 Orders are recorded (`lib/sales.ts`) by the Stripe webhook, the PayPal return
 and every thank-you page; Stripe/PayPal stay the judge of what's paid.

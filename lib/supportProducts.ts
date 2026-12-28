@@ -23,6 +23,7 @@ import { KIT_HOME, liveUrl, PRODUCT_TYPE, SHOP_URL } from "@/lib/liveUrl";
 
 export const FACTS = `MIDI DRUMS BIBLE (launch week, December 21–27, 2026)
 - Page: https://m.thegrind.studio/midi-drums-bible
+- Evergreen launch: people who joined the email list after the December launch get their own launch week by email, with their own deadline at midnight New York. The sales page and the checkout open for them through the links in those emails (or with the email address those emails went to). Never extend anyone's deadline or open it for an address that didn't get those emails.
 - One payment of €297, $297, £297 or CHF 297. Sales close at the end of December 27 New York time. The pack is then off sale. Do not promise another date or price. All buyers including early access keep all six bonuses in their account. Sign in with the checkout email. No need to buy again.
 - The two new MIDI packs are separate downloads next to the BIBLE in the account. PSALMS has 100 sets matched to specific beats, six eight-bar MIDI parts each. Verse, hook and bridge chords, hook melody, hook 808 and bridge 808. Start with Trap 01 at 154 BPM. The original chord parts differ from the 320 hit transcriptions in the optional TOP HITS Vol. 2 add-on.
 - Drunk Swing Grooves II has 500 four-bar grooves in ten styles, in GM and separate-track layouts, plus 100 two-bar timing templates. Try Neo Soul 05 at 80 BPM with import quantization off. These packs contain MIDI. Load your own sounds. The original Drunk Swing Grooves and Famous Beats Bundle are separate products.

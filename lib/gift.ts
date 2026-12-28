@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { LAUNCH, launchNow } from "@/app/free/bible/launch";
+import { egMode, egRowOf, personalOf } from "@/lib/bibleEvergreen";
 import { BIBLE_FUNNEL } from "@/lib/bibleCounts";
 import { GIFT_ALPHABET, GIFT_CENTS, GIFT_WORDS, cleanGiftCode } from "@/lib/giftMath";
 import type { Order } from "@/lib/orders";
@@ -51,6 +52,17 @@ function newCode(): string {
 const ISSUE_GRACE_MS = 60 * 60_000;
 const issuing = () => launchNow() < Date.parse(LAUNCH.close) + ISSUE_GRACE_MS;
 
+/** The evergreen launch (lib/bibleEvergreen.ts): a buyer inside their own launch week earns the card too. */
+async function issuingFor(email: string): Promise<boolean> {
+  if (issuing()) return true;
+  if (egMode() === "off") return false;
+  const r = await egRowOf(email).catch(() => null);
+  if (!r) return false;
+  const p = personalOf(r);
+  const now = Date.now();
+  return now >= p.opens && now < p.closes + ISSUE_GRACE_MS;
+}
+
 /**
  * The card a MIDI DRUMS BIBLE order earns as its launch bonus: made the first time, the same one every time
  * after (source_order is unique). Only for the pack's own paid order (not an upsell), with an email, bought in
@@ -60,7 +72,7 @@ export async function issueGift(order: Pick<Order, "id" | "status" | "email" | "
   if (funnel !== BIBLE_FUNNEL || order.offer || order.parent || order.status !== "succeeded") return null;
   const email = order.email?.trim().toLowerCase();
   if (!email) return null;
-  if (!issuing()) return giftOf(order.id);
+  if (!(await issuingFor(email))) return giftOf(order.id);
   const db = supabase();
   for (let tries = 0; ; tries++) {
     const { error } = await db

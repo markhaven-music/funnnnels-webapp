@@ -1,13 +1,16 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
 import { timeLeft } from "./EndsIn";
+import { useEvergreen, useEvergreenDates } from "./useEvergreen";
 import s from "./bible.module.css";
 
 // What sits where the Buy button goes, by the launch clock (the server checks the same rules: lib/bibleGate.ts):
 //   before 11 AM New York (Dec 21)  the countdown and "Get early access"
 //   11 AM to 12 PM                  the list types its email once, then the button
 //   from 12 PM                      the button, with the countdown to the close where `clock` is set
-//   after the launch week           "The launch week is over": the pack is off sale (owner 2026-12-15)
+//   after the launch week           "The launch week is over": the pack is off sale (owner 2026-12-15), except for a
+//                                   visitor in their own evergreen launch (./evergreen.ts, the ?eg= of its emails):
+//                                   their countdown to their opening, then the button and their own close
 // ?preview=open shows the button at any time (the owner's preview; tracking is off, see the page's inline script).
 // The page is prebuilt, so the state is picked in the browser and moves on by itself when the clock gets there.
 
@@ -27,6 +30,7 @@ export function BuyGate({
   clock = false,
   notifyHref,
   w,
+  evergreen = false,
 }: {
   early: string;
   open: string;
@@ -39,6 +43,8 @@ export function BuyGate({
   /** the countdown to the close above the button while the pack is on sale (owner 2026-12-24) */
   clock?: boolean;
   notifyHref: string;
+  /** the evergreen launch is switched on (lib/bibleEvergreen.ts egMode) */
+  evergreen?: boolean;
   w: { countdown: string; ends: string; early: string; earlyNote: string; listTitle: string; listField: string; listButton: string; listNote: string; closedTitle: string; closedNote: string };
 }) {
   const [now, setNow] = useState<number | null>(null);
@@ -72,10 +78,15 @@ export function BuyGate({
     };
   }, [testNow]);
 
-  const e = Date.parse(early);
-  const o = Date.parse(open);
+  const personal = useEvergreen(evergreen);
+  const launchOver = now !== null && now >= Date.parse(close);
+  // After the December launch week, a visitor with their own launch follows their own two times.
+  const own = launchOver && personal ? personal : null;
+  const e = own ? own.opens : Date.parse(early);
+  const o = own ? own.opens : Date.parse(open);
+  const c = own ? own.closes : Date.parse(close);
   // Until the browser knows the time, the server-free default is the teaser (never a button too early).
-  const state: State = preview ? "open" : now === null || now < e ? "before" : now < o ? "early" : now < Date.parse(close) ? "open" : "closed";
+  const state: State = preview ? "open" : now === null || now < e ? "before" : now < o ? "early" : now < c ? "open" : "closed";
 
   async function join(ev: React.FormEvent<HTMLFormElement>) {
     ev.preventDefault();
@@ -92,7 +103,7 @@ export function BuyGate({
   if (state === "open" || (state === "early" && listed)) {
     return (
       <>
-        {clock && now !== null && <Clock label={w.ends} left={Date.parse(close) - now} />}
+        {clock && now !== null && <Clock label={w.ends} left={c - now} />}
         {cta}
       </>
     );
@@ -123,6 +134,15 @@ export function BuyGate({
     );
   }
 
+  if (own) {
+    // Their own launch, before their opening: the countdown only (their link comes by email, no list to join).
+    return (
+      <div className={s.gate}>
+        <Clock label={w.countdown} left={o - now} />
+      </div>
+    );
+  }
+
   return (
     <div className={s.gate}>
       {/* to 12 PM New York, the public opening */}
@@ -133,6 +153,12 @@ export function BuyGate({
       <p className={s.gateNote}>{w.earlyNote}</p>
     </div>
   );
+}
+
+/** The page's "December 27" as the evergreen visitor's own last day (mounted once on the sales page). */
+export function EvergreenDates({ evergreen }: { evergreen: boolean }) {
+  useEvergreenDates(evergreen);
+  return null;
 }
 
 /** Days, hours, minutes and seconds left. */

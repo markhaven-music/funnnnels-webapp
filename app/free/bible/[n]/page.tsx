@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { egMode, readEg } from "@/lib/bibleEvergreen";
+import { EG_COOKIE, egPhase, nyShort, videoOpens } from "@/app/(funnels)/midi-drums-bible/evergreen";
 import { poppins } from "@/app/shop/fonts";
 import { supabase } from "@/lib/supabase";
 import { LAUNCH, launchLink, launchNow, testNow } from "../launch";
 import Comments, { type Comment } from "./Comments";
 import RefreshAt from "../RefreshAt";
 import Countdown from "./Countdown";
-import { VIDEOS, videos } from "./videos";
+import { VIDEOS, videos, type Video } from "./videos";
 import s from "./bible.module.css";
 import { FREE_TRACKING_JS } from "../../tracking";
 
@@ -25,20 +28,40 @@ export async function generateMetadata({ params }: { params: Promise<{ n: string
 export default async function Page({ params, searchParams }: { params: Promise<{ n: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const { n } = await params;
   const now = launchNow();
-  const list = videos(now);
-  const waiting = now < Date.parse(LAUNCH.early);
-  const closed = now >= Date.parse(LAUNCH.close);
-  const sales = !waiting && !closed;
   const search = await searchParams;
-  const nextChange = [LAUNCH.early, LAUNCH.open, LAUNCH.close].map(Date.parse).find((t) => t > now);
+  // The evergreen launch (lib/bibleEvergreen.ts): after the December launch week, a visitor from its emails
+  // (?eg=, or the cookie the sales page keeps) sees their own launch: their video dates, their opening, their close.
+  const egToken = typeof search.eg === "string" ? search.eg : (await cookies()).get(EG_COOKIE)?.value;
+  const mine = egMode() !== "off" && now >= Date.parse(LAUNCH.close) ? readEg(egToken) : null;
+  const carry = (path: string) => {
+    const href = launchLink(path, search);
+    return mine && egToken ? `${href}${href.includes("?") ? "&" : "?"}eg=${encodeURIComponent(egToken)}` : href;
+  };
+  const list: Video[] = mine
+    ? VIDEOS.map((x) => {
+        const at = videoOpens(x.n, mine.opens);
+        const out = nyShort(at ?? mine.opens);
+        // Video 4's voice says December 27: in the evergreen launch that step is the sales page itself.
+        if (at === null) return { ...x, wistiaId: null, out };
+        return { ...x, out, wistiaId: now >= at ? (x.wistiaId ?? x.media ?? null) : null };
+      })
+    : videos(now);
+  const phase = mine ? egPhase(mine, now) : null;
+  const waiting = mine ? phase === "before" : now < Date.parse(LAUNCH.early);
+  const closed = mine ? phase === "closed" : now >= Date.parse(LAUNCH.close);
+  const sales = !waiting && !closed;
+  const nextChange = (mine ? [mine.opens, mine.closes, ...VIDEOS.map((x) => videoOpens(x.n, mine.opens) ?? 0)] : [LAUNCH.early, LAUNCH.open, LAUNCH.close].map(Date.parse))
+    .filter((t) => t > now)
+    .sort((a, b) => a - b)[0];
   const buy = (
-    <a className={s.early} href={launchLink("/midi-drums-bible", search)}>
-      <span>{now < Date.parse(LAUNCH.open) ? "On the list? Enter your email to get in now." : "48 drum styles. Full songs in MIDI."}</span>
+    <a className={s.early} href={carry("/midi-drums-bible")}>
+      <span>{!mine && now < Date.parse(LAUNCH.open) ? "On the list? Enter your email to get in now." : "48 drum styles. Full songs in MIDI."}</span>
       <b>Get the MIDI DRUMS BIBLE</b>
     </a>
   );
   const v = list.find((x) => String(x.n) === n);
   if (!v) notFound();
+  if (mine && v.n === 4) redirect(carry("/midi-drums-bible"));
   const next = list.find((x) => x.n === v.n + 1);
   const { data: comments } = v.wistiaId
     ? await supabase().from("bible_comments").select("id, name, body, created_at").eq("video", v.n).eq("hidden", false).order("created_at", { ascending: false }).limit(200)
@@ -61,13 +84,21 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           );
           return (
             <li key={x.n} className={state}>
-              {x.wistiaId && x.n !== v.n ? <a href={launchLink(`/free/bible/${x.n}`, search)}>{inner}</a> : <div>{inner}</div>}
+              {x.wistiaId && x.n !== v.n ? (
+                <a href={carry(`/free/bible/${x.n}`)}>{inner}</a>
+              ) : mine && x.n === 4 && sales ? (
+                <a href={carry("/midi-drums-bible")}>{inner}</a>
+              ) : (
+                <div>{inner}</div>
+              )}
             </li>
           );
         })}
       </ol>
 
-      {waiting ? (
+      {waiting && mine ? (
+        <Countdown to={new Date(mine.opens).toISOString()} label="The pack comes out in" />
+      ) : waiting ? (
         <>
           <a className={s.early} href={launchLink("/free/bible/notify", search)}>
             <span>December 21. Get the link by email an hour before everyone else.</span>
