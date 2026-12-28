@@ -287,17 +287,32 @@ function KitButtonLabel({ text, sub }: { text: string; sub?: string }) {
 function InfoStep({ info, slug, previewOnly, onDone }: { info: Info; slug: string; previewOnly: boolean; onDone: (info: Info) => void }) {
   const s = useContext(Skin);
   const w = useContext(Words);
-  function submit(e: React.FormEvent<HTMLFormElement>) {
+  const [checking, setChecking] = useState(false);
+  const [error, setError] = useState("");
+  async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const data = Object.fromEntries(new FormData(e.currentTarget)) as Info;
-    // The lead is saved in the background: step 2 opens at once either way.
-    if (!previewOnly) fetch("/api/checkout/lead", {
+    if (checking) return;
+    const lead = !previewOnly && fetch("/api/checkout/lead", {
       method: "POST",
       headers: { "content-type": "application/json" },
       // own: an owner or test device (lib/beacon.ts isPreview): not counted as a real checkout start.
       body: JSON.stringify({ ...data, funnel: slug, own: isPreview() }),
       keepalive: true,
-    }).catch(() => {});
+    }).catch(() => null);
+    // Never reveal the recipient of a forwarded invitation. Check the email
+    // they typed before showing payment fields. Other funnels still move on immediately.
+    if (slug === "midi-drums-bible" && lead) {
+      setChecking(true);
+      setError("");
+      const res = await lead;
+      setChecking(false);
+      if (!res?.ok) {
+        const response = await res?.json().catch(() => null);
+        setError(response?.error ?? "We couldn’t verify your invitation. Please try again.");
+        return;
+      }
+    }
     onDone(data);
   }
   if (slug === "midi-drums-bible") return (
@@ -308,9 +323,10 @@ function InfoStep({ info, slug, previewOnly, onDone }: { info: Info; slug: strin
         <input className={s.contactInput} name="lastName" aria-label={`${w.lastName} (optional)`} placeholder={w.lastName}
           autoComplete="family-name" defaultValue={info.lastName} />
       </div>
-      <input className={s.contactInput} name="email" aria-label={w.email} placeholder={w.email} type="email"
+      <input className={s.contactInput} name="email" aria-label={w.email} placeholder="Your GRIND STUDIO email" type="email"
         inputMode="email" autoComplete="email" autoCapitalize="none" spellCheck={false} defaultValue={info.email} required />
-      <button className={s.cta}><KitButtonLabel text={w.toStep2} /></button>
+      {error && <p className={s.error} role="alert">{error}</p>}
+      <button disabled={checking} className={s.cta}><KitButtonLabel text={checking ? "Checking…" : w.toStep2} /></button>
       <p className={s.fine}>{w.respect}</p>
       <OwnerSkip onSkip={() => onDone(info)} />
     </form>

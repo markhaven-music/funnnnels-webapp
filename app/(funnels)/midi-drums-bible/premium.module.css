@@ -1891,8 +1891,7 @@ main.page > section:nth-of-type(even) {
   }
 }
 /* Keep the price legible over the moving button halo. */
-main.page a[data-cta] + p,
-.firstAction a[data-notify] + p {
+main.page a[data-cta] + p {
   position: relative;
   z-index: 1;
   width: fit-content;
@@ -2242,57 +2241,91 @@ main.page .bar .barOrder a.barBtn[data-cta]:active { box-shadow:inset 0 1px #ffe
  .page .offerLayout .get .val{font-size:17px}
 }
 
-/* Only the video page. The player and checkout span both columns.
-   The benefit list and product artwork share the next row on desktop. */
-.hero[data-video="center"] {
-  padding-top: 16px;
+/* A single return path for owners and invited buyers. Keep the product lit by
+   the same shaft of light as the private sales page. */
+main.invitation {
+  display: grid;
+  justify-content: center;
+  align-content: center;
+  align-items: center;
+  min-height: 100svh;
+  padding: 28px 20px 52px;
+  background: #000;
+  text-align: center;
+  isolation: isolate;
 }
-.hero[data-video="center"] .lockup {
-  width: 110px;
-  margin-bottom: 10px;
+.inviteArt {
+  position: relative;
+  isolation: isolate;
+  width: min(94vw, 44svh, 420px);
+  aspect-ratio: 1;
+  margin: -28px auto 0;
+  display: grid;
+  place-items: center;
 }
-.hero[data-video="center"] .big,
-.hero[data-video="center"] .pre {
-  margin-bottom: 10px;
+.inviteArt .light {
+  height: 134%;
+  top: -20%;
+  object-fit: fill;
+  opacity: .8;
+  mask-image: radial-gradient(ellipse, #000 48%, transparent 72%);
 }
-.hero[data-video="center"] .introCopy > h1 + p {
-  margin-bottom: 0;
+.inviteBox {
+  display: block;
+  width: 52%;
+  height: auto;
+  transform: translateY(3%);
+  filter: drop-shadow(0 16px 18px #000b) drop-shadow(0 0 22px #df921b40);
+}
+.inviteCopy {
+  width: min(100%, 440px);
+  margin: auto;
+  position: relative;
+}
+.inviteCopy > img {
+  display: block;
+  width: 150px;
+  height: auto;
+  margin: 0 auto 24px;
+}
+.inviteCopy .pre {
+  margin-bottom: 12px;
+  filter: none;
+  color: var(--y);
+  letter-spacing: .24em;
+}
+.inviteCopy .big {
+  font-size: clamp(29px, 8.6vw, 54px);
+  margin-bottom: 14px;
+  line-height: 1;
+}
+.inviteCopy .big span {
+  display: block;
+  font-size: 1.4em;
+  letter-spacing: .04em;
+}
+.inviteCopy .lede {
+  max-width: 37ch;
+  margin-bottom: 26px;
+  color: #decfb9;
+  font-size: clamp(17px, 1.6vw, 20px);
+  line-height: 1.5;
   text-wrap: balance;
 }
-.hero[data-video="center"] .firstAction {
-  width: 100%;
+main.invitation .inviteCopy a[data-cta] {
+  width: min(100%, 365px);
+  min-height: 76px;
+  padding-inline: 12px;
+  font-size: clamp(17px, 4.7vw, 22px);
 }
-@media (min-width: 950px) {
-  .hero[data-video="center"] {
-    grid-template-columns: repeat(2, minmax(0, 530px));
-    row-gap: 0;
-    column-gap: 4%;
+@media (min-width: 760px) {
+  main.invitation {
+    grid-template-columns: minmax(0, 620px) minmax(350px, 465px);
+    padding: 55px 6vw 65px 0;
   }
-  .hero[data-video="center"] .introCopy {
-    display: contents;
-  }
-  .hero[data-video="center"] .introCopy > :not(ul) {
-    grid-column: 1 / -1;
-    justify-self: center;
-  }
-  .hero[data-video="center"] .introCopy > div:not(.firstAction) {
-    max-width: min(840px, 85svh);
-  }
-  .page .hero[data-video="center"] .big {
-    font-size: clamp(32px, 3vw, 42px);
-  }
-  .hero[data-video="center"] .big br {
-    display: none;
-  }
-  .hero[data-video="center"] .big span {
-    margin-left: .25em;
-  }
-  .hero[data-video="center"] .introCopy > ul {
-    align-self: center;
-    margin: 0;
-  }
-  .hero[data-video="center"] .stage {
-    max-width: 420px;
-    margin: 12px auto 0;
-  }
+  .inviteArt { width: 100%; margin-top: 0; }
+  .inviteBox { width: 59%; }
+  .inviteCopy > img { margin-bottom: 44px; }
+  .inviteCopy .big { margin-bottom: 20px; font-size: clamp(42px, 4.25vw, 54px); }
+  .inviteCopy .lede { margin-bottom: 36px; }
 }

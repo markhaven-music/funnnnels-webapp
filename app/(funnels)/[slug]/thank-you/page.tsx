@@ -105,7 +105,7 @@ export default async function KitThankYou({
           )}
         </div>
       </section>
-      <BibleInvite from={f.slug} />
+      <BibleInvite order={order} from={f.slug} />
     </main>
   );
 }

@@ -10,7 +10,7 @@ import { withBlackFriday } from "@/lib/blackFriday";
 import { withPersonalDeal } from "@/lib/personalDealCheck";
 import { cleanVisitorId } from "@/lib/neoIds";
 import { buyerDevice } from "@/lib/buyerDevice";
-import { EARLY_COOKIE, bibleCheckoutError } from "@/lib/bibleGate";
+import { bibleCheckoutError } from "@/lib/bibleGate";
 import { funnel as bible } from "@/app/(funnels)/midi-drums-bible/funnel";
 import { alreadyOwnedError } from "@/lib/alreadyOwned";
 import { bonusCookieFor, orderBonus, readStart } from "@/lib/bonusClock";
@@ -44,12 +44,12 @@ export async function POST(req: Request) {
   const deal = withPersonalDeal(f, cleanVariant(body.variant), email, now);
   if (deal.error) return NextResponse.json({ error: deal.error }, { status: 403 });
   const bumps = pickedBumps(f, body);
-  // MIDI DRUMS BIBLE: the launch hours, the list's head start and the 10 Collector Boxes (lib/bibleGate.ts).
+  // The retired add-ons stay in the catalog for past orders only.
   if (f.slug === bible.slug) {
-    if (Array.isArray(body.bumps) && body.bumps.some((id: unknown) => !bumps.some(b => b.id === id))) {
-      return NextResponse.json({ error: "The extras have changed. Reload the page and check your order before paying." }, { status: 409 });
+    if (body.bump || (Array.isArray(body.bumps) && body.bumps.length)) {
+      return NextResponse.json({ error: "The extras have changed. Reload the page before paying." }, { status: 409 });
     }
-    const no = await bibleCheckoutError({ now, early: (await cookies()).get(EARLY_COOKIE)?.value, bumps: bumps.map((b) => b.id) });
+    const no = await bibleCheckoutError(email);
     if (no) return NextResponse.json(no, { status: 403 });
   }
   // Already theirs (lib/alreadyOwned.ts): their files, not a second charge.

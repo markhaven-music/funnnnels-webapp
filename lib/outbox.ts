@@ -1,3 +1,6 @@
+import { bibleDeliveries } from "@/lib/bibleDelivery";
+import { invitationFor, invitePath } from "@/lib/bibleInvites";
+import { canBuy } from "@/lib/bibleSeries";
 import { priceIn, isCurrency, listOf } from "@/lib/geo";
 import { ABANDON_SERIES_FUNNELS, abandonSeries, statedPrice } from "@/lib/abandonCopy";
 import { receiptFiles } from "@/app/(funnels)/midi-drums-bible/receipt";
@@ -99,7 +102,7 @@ export async function runOutbox({ budgetMs = 50_000, dryRun = false } = {}): Pro
     run.report.stopped = "SES is not set up (SES_* and EMAIL_FROM)";
     return run.report;
   }
-  for (const step of [receipts, backups, reminders, sequences, broadcasts, launchEmails]) {
+  for (const step of [receipts, backups, reminders, sequences, bibleLaunch, broadcasts, launchEmails]) {
     if (run.over) break;
     try {
       await step(run);
@@ -355,7 +358,9 @@ async function reminders(run: Run) {
     // page's button for their download and never meant to order (11-05: "Yes, stop
     // them"); the Drum Kit follow-up of db/free-packs-kit.sql writes to them instead.
     const freePack = Array.isArray(contact?.tags) && contact.tags.includes("free-pack");
-    if (!f || bought || freePack || (contact && contact.status !== "subscribed")) {
+    const invitation = row.funnel === BIBLE_FUNNEL ? await invitationFor(row.email) : null;
+    const closed = row.funnel === BIBLE_FUNNEL && (!invitation || !canBuy(invitation.series, now) || contact?.status !== "subscribed");
+    if (!f || bought || closed || freePack || (contact && contact.status !== "subscribed")) {
       await done();
       continue;
     }
@@ -372,7 +377,8 @@ async function reminders(run: Run) {
     const first = (row.name ?? "").trim().split(/\s+/)[0]?.slice(0, 40) ?? "";
     // The series says "I've saved your cart": its link opens the order page on step 2
     // with their name and email filled (lib/mail.ts resumeToken, read by OrderForm.tsx).
-    const order = `${f.home ?? BRAND_ORIGIN}${checkoutPages(f, row.lang).orderPage}`;
+    const path = checkoutPages(f, row.lang).orderPage;
+    const order = (f.home ?? BRAND_ORIGIN) + (invitation ? invitePath(invitation.id, path, "reminder") : path);
     const url = series ? `${order}?c=${resumeToken({ funnel: row.funnel, email: row.email, name: row.name })}` : order;
     // The series' emails count apart in Insights (<funnel>/1, /2, /3); the single reminder is <funnel>.
     const ref = series ? `${row.funnel}/${sent + 1}` : row.funnel;
@@ -407,6 +413,18 @@ async function reminders(run: Run) {
       run.report.notes.push(`reminder ${ref}/${row.email}: ${errorText(err)}`);
       if (run.over) return;
     }
+  }
+}
+
+async function bibleLaunch(run: Run) {
+  const now = Date.now();
+  // Same five-minute cadence as the order sweep. Never send from preview.
+  if (!run.dryRun && (process.env.VERCEL_ENV !== "production" || new Date(now).getUTCMinutes() % 5)) return;
+  for await (const { to, subject, body, ref } of bibleDeliveries(now)) {
+    if (run.over || run.sandbox) return;
+    const sent = await sendOnce(run, "launch", ref, to, () =>
+      letter({ to, subject, body, lang: to.lang, track: { kind: "launch", ref } }));
+    if (sent === "sent") run.report.launch++;
   }
 }
 

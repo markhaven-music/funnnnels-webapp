@@ -1,4 +1,4 @@
-import { CLOCKS } from "@/lib/emailClock";
+import { emailClock } from "@/lib/emailClock";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { SUPPORT, type Email } from "@/lib/ses";
 
@@ -233,10 +233,12 @@ export function render(text: string, href: Href = plainHref): { html: string; te
   for (const block of blocks) {
     const lines = block.split("\n").map((l) => l.trimEnd());
     const button = lines.length === 1 && lines[0].trim().match(BUTTON);
-    const clock = lines.length === 1 ? CLOCKS[lines[0].trim().match(COUNTDOWN)?.[1].toLowerCase() ?? ""] : undefined;
+    const clockId = lines.length === 1 ? lines[0].trim().match(COUNTDOWN)?.[1].toLowerCase() : undefined;
+    const clock = clockId && emailClock(clockId);
     if (clock) {
-      const src = `${CLICK_ORIGIN}/api/checkout/countdown?c=${lines[0].trim().match(COUNTDOWN)![1].toLowerCase()}`;
-      html.push(`<img src="${esc(src)}" width="480" alt="${esc(clock.words)}" style="display:block;width:100%;max-width:480px;height:auto;margin:6px 0 24px;border:0;border-radius:4px;background:#0d0b08;color:#efe6d3;font-size:15px;line-height:1.6">`);
+      const src = `${CLICK_ORIGIN}/api/checkout/countdown?c=${clockId}`;
+      html.push(`<img src="${esc(src)}" width="480" alt="${clock.cohort ? "" : esc(clock.words)}" style="display:block;width:100%;max-width:480px;height:auto;margin:6px 0 ${clock.cohort ? 0 : "24px"};border:0;border-radius:4px;background:#0d0b08;color:#efe6d3;font-size:15px;line-height:1.6">`);
+      if (clock.cohort) html.push(`<p style="margin:6px 0 24px;font-size:15px">${esc(clock.words)}</p>`);
       plain.push(clock.words);
     } else if (button) {
       html.push(

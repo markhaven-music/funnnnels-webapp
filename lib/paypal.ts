@@ -45,6 +45,7 @@ export function paypalValue(cents: number): string {
 
 export type PayPalOrder = {
   id: string;
+  create_time?: string;
   status: string; // "CREATED" | "APPROVED" | "COMPLETED" | …
   payer?: { email_address?: string; name?: { given_name?: string; surname?: string } };
   // With a vault request (vaultAttributes): the saved PayPal, once the buyer approved and paid.
@@ -58,6 +59,7 @@ export type PayPalOrder = {
     payments?: {
       captures?: {
         id: string;
+        create_time?: string;
         status: string;
         amount: { currency_code: string; value: string };
         // What PayPal kept and what reached us (the fee in the sale's currency).

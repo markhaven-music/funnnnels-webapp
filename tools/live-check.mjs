@@ -6,14 +6,19 @@
 // Add what a page must never lose; change its line in the same commit that takes something off on purpose.
 // The price has no currency sign: GitHub's machines are in the US and see dollars.
 // `until` / `from`: the line only counts before / after that moment. The visits are never counted: no JavaScript runs.
-const BIBLE_CLOSE = "2026-12-28T05:00:00Z"; // app/free/bible/launch.ts LAUNCH.close
+const inviteOnly = {
+  has: ["By invitation", "MIDI DRUMS BIBLE", 'href="/account"', "box-glass"],
+  absent: ["/midi-drums-bible/order", "Your invitation ends in", "PSALMS", "Sales close in"],
+};
 const SITE = process.env.SITE || "https://m.thegrind.studio";
 
 export const CHECKS = [
-  { path: "/midi-drums-bible", until: BIBLE_CLOSE, has: ["297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "share-six.jpg", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] }, // the buy button is drawn in the browser (BuyGate.tsx)
-  { path: "/midi-drums-bible/video", until: BIBLE_CLOSE, has: ["x8a674qu8h", "297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "share-six.jpg", "Six bonuses", "Sales close in", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"'] },
-  { path: "/midi-drums-bible/order", until: BIBLE_CLOSE, has: ["297", "Sales close in", "PSALMS", "Drunk Swing Grooves II", 'name="firstName"', 'name="email"', "Go to step 2", "No longer available"], absent: ["top-hits-2", "YES! Ship me the Collector Box!"] },
-  { path: "/api/checkout/countdown?c=bible", until: BIBLE_CLOSE, type: "image/gif" },
+  { path: "/midi-drums-bible", ...inviteOnly },
+  { path: "/midi-drums-bible/video", ...inviteOnly },
+  { path: "/midi-drums-bible/order", ...inviteOnly },
+  { path: "/midi-drums-bible?preview=open", has: ["297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "Six bonuses", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"', "/midi-drums-bible/order?preview=open"], absent: ["Sales close in", "December 27", "x8a674qu8h"] },
+  { path: "/midi-drums-bible/order?preview=open", has: ["297", "PSALMS", "Drunk Swing Grooves II", 'name="firstName"', 'name="email"', "Go to step 2", "No longer available"], absent: ["top-hits-2", "YES! Ship me the Collector Box!", "Sales close in"] },
+  { path: "/api/checkout/countdown?c=bible-" + new Date(Date.now() + 86400000).toISOString().slice(0, 10), type: "image/gif" },
   { path: "/midi-drums-bible/oracle", has: ["ORACLE"] },
   { path: "/en/midi-drum-kit", has: ["MIDI Drum Kit", 'href="/midi-drum-kit/order"'] },
   { path: "/midi-drum-kit/order", has: ["MIDI Drum Kit"] },

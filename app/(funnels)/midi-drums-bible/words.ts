@@ -1,7 +1,7 @@
 import { ORDER as TOP_HITS_ORDER, THANKS as TOP_HITS_THANKS } from "../top-hits-midi-bundle/words";
 
 // Every word of the MIDI DRUMS BIBLE pages. Marks: **bold**, ==highlight== (the yellow), "|" breaks a
-// heading's line. Every claim is in ./BRIEF.md. The pack COMES OUT on December 21 (owner 2026-11-27).
+// heading's line. Every claim is in ./BRIEF.md.
 
 export const STYLES = [
   ["Hip-hop and trap", ["Trap", "Atlanta Trap", "Dark Trap", "Melodic Trap", "Psychedelic Trap", "Pain Trap", "Memphis Trap", "Florida Trap", "Drill", "Rage and Plugg", "Detroit", "West Coast", "Boom Bap", "Slow Bounce", "New Orleans Bounce", "Phonk", "Lo-Fi", "Hyperpop"]],
@@ -12,10 +12,10 @@ export const STYLES = [
 
 // Launch order is by use. The original four keep their existing entitlements.
 export const BONUSES = [
-  { id: "psalms", name: "PSALMS", kind: "New · Chord MIDI", headline: "Give the hook its own chords.",
+  { id: "psalms", name: "PSALMS", kind: "Chord MIDI", headline: "Give the hook its own chords.",
     text: "Try Trap 01. Put the verse on a piano track, then drop the hook right after it. Add the melody and bass on their own tracks. Each of the 100 sets matches a specific BIBLE beat.",
     summary: "100 sets of verse, hook and bridge chords with separate melody and 808 MIDI." },
-  { id: "swing", name: "Drunk Swing Grooves II", kind: "New · Drum MIDI", headline: "Move the hats. Leave the snare.",
+  { id: "swing", name: "Drunk Swing Grooves II", kind: "Drum MIDI", headline: "Move the hats. Leave the snare.",
     text: "Try the same drums with straight hats and with the timing from Neo Soul 05. Choose from 500 grooves in 10 styles. Each comes as one GM clip and as separate tracks.",
     summary: "500 four-bar grooves in two layouts, plus 100 timing templates." },
   { id: "oracle", name: "ORACLE", kind: "Beat finder", headline: "Find drums for your loop.",
@@ -36,7 +36,7 @@ export const LANDING = {
   // The bar on top (Cymatics' launch pages): three jumps and the way to the price.
   nav: { links: [["Hear it", "#hear"], ["Find a beat", "#oracle"], ["Bonuses", "#bonuses"], ["FAQ", "#faq"]] as [string, string][], cta: "Get the Bible" },
   hero: {
-    pre: "Six bonuses · Through December 27",
+    pre: "Six bonuses included",
     title: "Every beat you need.|==As a full song.",
     sub: "Drag a full drum track into your DAW. Get the intro, verse, hook and outro as editable MIDI in 48 styles.",
   },
@@ -45,22 +45,11 @@ export const LANDING = {
     "**48 drum styles**, from trap and drill to house, Afrobeats and drum and bass",
     "**Every beat is a full song**: intro, verse, pre-hook, hook, switch-up, breakdown, build, outro",
     "**Every part on its own** too, so you build the song your way",
-    "**Six launch bonuses** including PSALMS and Drunk Swing Grooves II",
+    "**Six bonuses** including PSALMS and Drunk Swing Grooves II",
     "Any DAW · Royalty-free · 60-day quality guarantee",
   ],
   gate: {
-    countdown: "The pack comes out in",
-    // while it is on sale: to the close, the end of December 27 in New York (owner 2026-12-24: "devi mettere il countdown sulla pagina e sulle email")
-    ends: "Sales close in",
-    early: "Get early access",
-    earlyNote: "The list gets in at 11 AM New York, 1 hour before everyone.",
-    listTitle: "On the early-access list? You get in now.",
-    listField: "The email you joined the list with",
-    listButton: "Let me in",
-    listNote: "Everyone else gets in at 12 PM New York.",
-    // After the launch week (LAUNCH.close): no button, the pack is off sale (owner 2026-12-15).
-    closedTitle: "The launch week is over.",
-    closedNote: "The MIDI DRUMS BIBLE is off sale. Already bought it? Your files are in your account.",
+    ends: "Your invitation ends in",
     cta: "Get the MIDI DRUMS BIBLE",
     note: "{price} one time · instant download",
     // In dollars Affirm and Klarna show at checkout (funnel.ts payLater), so the buttons say it.
@@ -123,7 +112,7 @@ export const LANDING = {
     title: "Inside the MIDI DRUMS BIBLE.",
     items: [
       ["GENESIS", "The main drum arrangements in 48 styles. Each section also comes as its own MIDI file."],
-      ["ORACLE", "Use this launch bonus to find a drum track by BPM and feel."],
+      ["ORACLE", "Find a drum track by BPM and feel."],
       ["MYSTERY", "240 two-bar transitions. Open the MYSTERY folder in the main download."],
     ],
   },
@@ -138,8 +127,8 @@ export const LANDING = {
     close: "Close",
   },
   bonuses: {
-    title: "Six bonuses|==for launch week.",
-    sub: "PSALMS and Drunk Swing Grooves II just joined the pack. Already bought the BIBLE? All six are in your account.",
+    title: "Six bonuses|==in your account.",
+    sub: "Start with the chords for your beat. Then try a different groove on the hats.",
   },
   offer: {
     title: "Everything you get.",
@@ -155,8 +144,8 @@ export const LANDING = {
     free: "Free",
     included: "Included",
     total: "Total value",
-    today: "Launch week price",
-    save: "You save {save}. Sales close at the end of December 27, New York time. Your files stay in your account.",
+    today: "Your price",
+    save: "You save {save}. Your files stay in your account.",
   },
   guarantee: {
     title: "60-day quality guarantee",
@@ -171,8 +160,8 @@ export const LANDING = {
     items: [
       ["I have MIDI Drum Kit Vol. 2. What changes?", "Vol. 2 covers 12 styles. These are different beats in 48 styles. ORACLE finds tracks by tempo and feel."],
       ["Do I have to download everything?", "Start with ORACLE in your browser. You can grab one beat or just its hook. The full pack, MIDI bonuses, Vault and MP3 previews have separate downloads."],
-      ["I already bought the BIBLE. Do I get both new packs?", "Yes. Sign in with the email you used at checkout. Look for PSALMS and Drunk Swing Grooves II next to your BIBLE download. Early access counts too."],
-      ["Can I buy it later?", "Sales close at the end of December 27, New York time. You keep access to your files and ORACLE in your account."],
+      ["Do PSALMS and Drunk Swing Grooves II come with the BIBLE?", "Yes. Sign in with the email you used at checkout. Look for PSALMS and Drunk Swing Grooves II next to your BIBLE download."],
+      ["When does my invitation end?", "{deadline} Your downloads and ORACLE stay in your account after you buy."],
       ["Do I need a plug-in?", "Use any DAW that imports MIDI. Assign your own sounds to the notes. ORACLE runs in your browser."],
       ["Do the sounds in the demo come with the MIDI?", "You get editable MIDI and MP3 previews. The drum sounds and piano in the examples are there so you can hear the notes."],
       ["How do I use PSALMS with Trap 01?", "At 154 BPM, load the verse and hook of Trap 01 on a drum rack. Put the matching PSALMS verse and hook on a piano track, eight bars each. Add Hook melody on a separate track when the hook starts."],
@@ -187,7 +176,7 @@ export type LandingWords = typeof LANDING;
 // The order page: TOP HITS' template (as Drunk Swing Grooves'), this pack's list and the box.
 export const ORDER = {
   ...TOP_HITS_ORDER,
-  ends: "Sales close in",
+  ends: "Your invitation ends in",
   redbar: "**{price} one time**", // then the countdown to the close (EndsIn.tsx)
   summaryTitle: "MIDI DRUMS BIBLE",
   completeTitle: "Complete your order",

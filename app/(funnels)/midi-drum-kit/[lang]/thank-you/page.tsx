@@ -151,7 +151,7 @@ export default async function ThankYou({
         © 2026 {funnel.brand} - <a href={funnel.legal.terms}>{copy.footer.terms}</a> - <a href={funnel.legal.privacy}>{copy.footer.privacy}</a> -{" "}
         <a href={funnel.legal.refund}>{copy.footer.refund}</a> - <b>{copy.footer.contact}</b> {funnel.support}
       </footer>
-      <BibleInvite from={funnel.slug} />
+      <BibleInvite order={order} from={funnel.slug} />
     </main>
   );
 }

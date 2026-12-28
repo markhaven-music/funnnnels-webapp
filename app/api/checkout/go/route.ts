@@ -35,7 +35,9 @@ export async function GET(req: Request) {
   if (!c) return invalid();
   if (c.ok && !botReason(req)) {
     after(async () => {
-      const { error } = await supabase().from("email_clicks").insert({ kind: c.kind, ref: c.ref, email: c.email, url: c.url.slice(0, 2000) });
+      const logged = new URL(c.url);
+      if (logged.pathname === "/midi-drums-bible/invite") logged.searchParams.delete("i");
+      const { error } = await supabase().from("email_clicks").insert({ kind: c.kind, ref: c.ref, email: c.email, url: logged.href.slice(0, 2000) });
       if (error) console.error("email click not saved", error);
     });
   }

@@ -122,7 +122,7 @@ export default async function ThankYou({
           </a>
         )}
       </section>
-      <BibleInvite from={funnel.slug} />
+      <BibleInvite order={order} from={funnel.slug} />
     </main>
   );
 }

@@ -169,3 +169,15 @@
   .notify .logo, .notify .date { margin-bottom: 14px; }
   .notify .form button { min-height: 74px; }
 }
+
+.video video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.schedule { font-size: 17px; text-align: center; margin: 0 auto 18px; }
+.now .dot, .chipOn, .open a:hover .dot, .cavatar { background: #d53905; color: white; }
+.early b, .form button { background: linear-gradient(#e33d08, #ba3002); color: white; }
+.countCell small, .nextWhen, .foot a, .soon a { color: #ff916a; }
+.timeline .when { letter-spacing: 0; }
+@media (max-width: 430px) {
+  .timeline .when { font-size: clamp(8px,2.4vw,10px); }
+  .early { padding: 14px; }
+  .early b { padding-inline: 8px; }
+}

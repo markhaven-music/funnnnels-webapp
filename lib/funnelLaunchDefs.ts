@@ -26,14 +26,14 @@ export type FunnelLaunchDef = {
 };
 
 export const FUNNEL_LAUNCHES: FunnelLaunchDef[] = [
-  // The dates are the checkout's own (app/free/bible/launch.ts): the list gets in at `early`, everyone an hour later.
+  // Keep the original public launch window. Private orders belong in the later sales total.
   {
     id: "midi-drums-bible",
     name: "MIDI DRUMS BIBLE",
     funnel: APART.slug,
     start: LAUNCH.early,
     ends: LAUNCH.close,
-    priceNote: "€297 / $297, then off sale",
+    priceNote: "€297 / $297, then by invitation",
     emailMatch: "bible",
     warmup: "2026-12-01T00:00:00Z",
     adCampaign: APART.campaign,

@@ -3,6 +3,14 @@
 Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funnel-page`. Launch model: Cymatics
 ("we're modeling it after them", owner 2026-11-29; playbook https://claude.ai/artifact/JtzmqQ1m3biANGeKvBz1N3).
 
+## Private launch after purchase · 2026-12-28
+
+The original public launch has ended. The owner confirmed personal invitations for new GRIND STUDIO purchases only and a single payment of 297 with the same six bonuses, including the gift card. The dates and public availability below describe the December event.
+
+- The first eligible paid main order after the public close starts a single invitation per buyer. No import of the December list. Find it on the confirmation page and in the buyer’s account. Email follows the existing subscription status.
+- Each New York purchase date has its own schedule. Videos 1 to 3 open on days 0, 7 and 14. Video 4 opens with checkout on day 20 at noon, or at 11 AM for those who joined the new early list. Sales close at the end of day 26. The link never restarts the clock. See `lib/bibleSeries.ts` and `docs/email.md`.
+- Existing owners retain downloads and ORACLE. The Collector Box and TOP HITS add-on remain retired. The 60-day quality guarantee and shop gift card stay in place.
+
 ## Six-bonus launch update · 2026-12-23, live from 2026-12-24
 
 Owner, 2026-12-23, “6 bonus ora, THE ARK e ARSENAL dopo la revisione audio”. This decision supersedes the older four-bonus offer and its video below. Publishing approved by the owner on 2026-12-24 ("Sì, procedi").

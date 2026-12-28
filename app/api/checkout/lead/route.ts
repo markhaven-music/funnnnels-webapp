@@ -1,3 +1,5 @@
+import { bibleCheckoutError } from "@/lib/bibleGate";
+import { BIBLE_FUNNEL } from "@/lib/bibleCounts";
 import { NextResponse } from "next/server";
 import { botReason } from "@/lib/bots";
 import { isEmail, upsertContact } from "@/lib/contacts";
@@ -19,6 +21,10 @@ export async function POST(req: Request) {
   const email = String(body.email ?? "").trim();
   if (!isEmail(email)) {
     return NextResponse.json({ error: "Please enter a valid email." }, { status: 400 });
+  }
+  if (f.slug === BIBLE_FUNNEL) {
+    const no = await bibleCheckoutError(email);
+    if (no) return NextResponse.json(no, { status: 403 });
   }
   const name = [body.firstName, body.lastName]
     .map((v) => String(v ?? "").trim())
