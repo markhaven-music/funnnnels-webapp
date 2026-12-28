@@ -14,6 +14,9 @@ const SITE = process.env.SITE || "https://m.thegrind.studio";
 
 export const CHECKS = [
   { path: "/midi-drums-bible", ...inviteOnly },
+  // Check the actual cached URLs. A query string added by this check would hide an edge 404.
+  ...[1, 2, 3, 4].flatMap(n => [["mp4", "video/mp4"], ["webp", "image/webp"], ["vtt", "text/vtt"]].map(([ext, type]) =>
+    ({ path: `/funnels/midi-drums-bible/series/${n}.${ext}?v=1`, type, media: true }))),
   { path: "/midi-drums-bible/video", ...inviteOnly },
   { path: "/midi-drums-bible/order", ...inviteOnly },
   { path: "/midi-drums-bible?preview=open", has: ["297", "Every beat you need.", "As a full song.", "1M+ MIDI files", "Six bonuses", "EXODUS", "REVELATION", "ORACLE", "PSALMS", "Drunk Swing Grooves II", 'id="swing"', "/midi-drums-bible/order?preview=open"], absent: ["Sales close in", "December 27", "x8a674qu8h"] },
@@ -36,10 +39,13 @@ export const CHECKS = [
 
 /** What is wrong with one page, or null. */
 async function problem(c) {
-  const url = SITE + c.path + (c.path.includes("?") ? "&" : "?") + "live-check=1";
+  const url = SITE + c.path + (c.media ? "" : (c.path.includes("?") ? "&" : "?") + "live-check=1");
   try {
     // A crawler's name: a landing with an A/B test then always answers with the same page (proxy.ts CRAWLER).
-    const res = await fetch(url, { headers: { "user-agent": "GrindLiveCheck bot" }, signal: AbortSignal.timeout(15_000) });
+    const headers = { "user-agent": "GrindLiveCheck bot" };
+    if (c.type === "video/mp4") headers.range = "bytes=0-63";
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(15_000) });
+    if (c.media) await res.body?.cancel();
     if (!res.ok) return `${c.path}: answers ${res.status}`;
     if (c.type) return (res.headers.get("content-type") ?? "").startsWith(c.type) ? null : `${c.path}: not a ${c.type}`;
     const html = (await res.text()).replaceAll("<!-- -->", "");

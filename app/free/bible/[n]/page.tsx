@@ -14,7 +14,9 @@ import { FREE_TRACKING_JS } from "../../tracking";
 
 export const dynamic = "force-dynamic";
 const titles = ["Why your beats stay loops", "The whole song, in the drums", "Find drums for your loop", "Inside the MIDI DRUMS BIBLE"];
-const media = "/funnels/midi-drums-bible/series";
+// The brand CDN caches even a missing file for a week. Pin the version
+// checked in tools/live-check.mjs when the media changes.
+const media = (n: string, ext: string) => `/funnels/midi-drums-bible/series/${n}.${ext}?v=1`;
 
 export async function generateMetadata({ params }: { params: Promise<{ n: string }> }): Promise<Metadata> {
   const { n } = await params;
@@ -66,8 +68,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
       {available ? (
         <div className={s.frame}>
           <div className={s.video}>
-            <video controls playsInline preload="none" poster={media + "/" + n + ".webp"} src={media + "/" + n + ".mp4"} aria-label={titles[v.n - 1]}>
-              <track kind="captions" srcLang="en" label="English" src={media + "/" + n + ".vtt"} />
+            <video controls playsInline preload="none" poster={media(n, "webp")} src={media(n, "mp4")} aria-label={titles[v.n - 1]}>
+              <track kind="captions" srcLang="en" label="English" src={media(n, "vtt")} />
             </video>
           </div>
         </div>
