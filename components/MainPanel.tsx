@@ -25,8 +25,8 @@ type Props = {
   onScope: (x: Scope) => void;
 };
 
-const eur2 = (n: number) =>
-  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
+const eur = (n: number) =>
+  new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 }).format(n);
 
 // The whole Meta bill over the cards' ad days, and the part no card carries:
 // free packs (their own card under Lead magnets) and ads nobody visited from.
@@ -34,13 +34,14 @@ function SpendLine({ spend }: { spend: FunnelSpend }) {
   if (!spend.connected) return <p className="funnels-spend-note">Ad spend isn&apos;t loading: {spend.reason}</p>;
   const onFunnels = Object.values(spend.byFunnel).reduce((s, f) => s + f.spend, 0);
   const total = onFunnels + spend.leadMagnets + spend.unplaced;
-  if (total === 0) return null;
+  if (total === 0) return <span />;
   const day = (d: string) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
   return (
     <p className="funnels-spend-note">
-      Meta ads since {day(spend.since)}: <b>{eur2(total)}</b> · {eur2(onFunnels)} on these funnels
-      {spend.leadMagnets > 0 && <> · {eur2(spend.leadMagnets)} on the free packs</>}
-      {spend.unplaced > 0 && <> · {eur2(spend.unplaced)} on ads with no recorded visit, so no funnel</>}
+      Meta ads since {day(spend.since)}: <b>{eur(total)}</b>
+      {total - onFunnels >= 1 && <>, {eur(onFunnels)} on these funnels</>}
+      {spend.leadMagnets >= 1 && <>, {eur(spend.leadMagnets)} on the free packs</>}
+      {spend.unplaced >= 1 && <>, {eur(spend.unplaced)} on ads with no recorded visit</>}
     </p>
   );
 }
@@ -52,10 +53,11 @@ export function MainPanel({ funnels: all, spend, stale, scope, onScope }: Props)
   const magnets = useMemo(() => all.filter(isLeadMagnet), [all]);
   // The Black Friday copies at 9.99 (lib/blackFriday.ts) too.
   const blackFriday = useMemo(() => all.filter(isBlackFriday), [all]);
-  const filtered = useMemo(() => {
-    if (tab === "all") return funnels;
-    return funnels.filter((f) => f.status === tab);
-  }, [tab, funnels]);
+  // The one that earns the most first.
+  const filtered = useMemo(
+    () => (tab === "all" ? funnels : funnels.filter((f) => f.status === tab)).toSorted((x, y) => (y.profitValue ?? 0) - (x.profitValue ?? 0)),
+    [tab, funnels],
+  );
   const shownMagnets = tab === "all" ? magnets : magnets.filter((f) => f.status === tab);
 
   const counts = useMemo(() => {
@@ -81,14 +83,7 @@ export function MainPanel({ funnels: all, spend, stale, scope, onScope }: Props)
                 <span className="mono">
                   {funnels.length} funnel{funnels.length === 1 ? "" : "s"}
                 </span>
-                {counts.live > 0 && (
-                  <>
-                    {" · "}
-                    <span className="mono" style={{ color: "var(--mint)" }}>
-                      {counts.live} live
-                    </span>
-                  </>
-                )}
+                {", the numbers are the last 28 days"}
                 {counts.draft > 0 && (
                   <>
                     {" · "}
@@ -116,12 +111,7 @@ export function MainPanel({ funnels: all, spend, stale, scope, onScope }: Props)
 
       {!empty && (
         <div className="section-head">
-          <div className="section-title">
-            All funnels
-            <span className="count">
-              {filtered.length} of {funnels.length}
-            </span>
-          </div>
+          {spend ? <SpendLine spend={spend} /> : <span />}
           <div className={s.headTools}>
             <ScopeSwitch value={scope} onChange={onScope} />
             <div className="tabs">
@@ -140,12 +130,11 @@ export function MainPanel({ funnels: all, spend, stale, scope, onScope }: Props)
         </div>
       )}
 
-      {spend && !empty && <SpendLine spend={spend} />}
       <div className={`${empty ? "funnels funnels--empty" : "funnels"} ${stale ? s.stale : ""}`}>
-        <NewFunnelTile prominent={empty} />
         {filtered.map((f) => (
           <FunnelCard key={f.id} f={f} />
         ))}
+        <NewFunnelTile prominent={empty} />
       </div>
       <FunnelSection title="Launches · not in the totals" funnels={all.filter((f) => isLaunch(f) && (tab === "all" || f.status === tab))} />
       <FunnelSection title="Black Friday" funnels={tab === "all" ? blackFriday : blackFriday.filter((f) => f.status === tab)} />

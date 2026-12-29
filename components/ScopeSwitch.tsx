@@ -31,7 +31,8 @@ export function useScope(): [Scope | null, (x: Scope) => void] {
   return [scope, pick];
 }
 
-export function ScopeSwitch({ value, onChange }: { value: Scope; onChange: (x: Scope) => void }) {
+/** leftOut: how much the switch leaves out while it's off, "€556". */
+export function ScopeSwitch({ value, onChange, leftOut }: { value: Scope; onChange: (x: Scope) => void; leftOut?: string }) {
   const on = value === "everything";
   return (
     <button type="button" role="switch" aria-checked={on} className={`${s.switch} ${on ? s.on : ""}`} onClick={() => onChange(on ? "everyday" : "everything")}>
@@ -39,7 +40,7 @@ export function ScopeSwitch({ value, onChange }: { value: Scope; onChange: (x: S
         <span className={s.thumb} />
       </span>
       Launches + Black Friday
-      <b className={s.state}>{on ? "included" : "left out"}</b>
+      <b className={s.state}>{on ? "included" : leftOut ? `${leftOut} left out` : "left out"}</b>
     </button>
   );
 }

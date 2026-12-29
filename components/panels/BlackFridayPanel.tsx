@@ -84,7 +84,7 @@ export function BlackFridayPanel() {
           <div className={s.bfFactValue} style={{ color: state === "Running" ? "var(--mint)" : undefined }}>{state}</div>
         </div>
         <div className={s.bfFact}>
-          <div className={s.bfFactLabel}>Tiles compared with</div>
+          <div className={s.bfFactLabel}>Compared with</div>
           <div className={s.bfFactValue}>{days ? `the ${days === 1 ? "day" : `${days} days`} before, at full price` : "…"}</div>
         </div>
       </div>
@@ -105,7 +105,7 @@ export function BlackFridayPanel() {
         {a && !a.sources.stripe && <span className={s.warn}>Stripe isn&apos;t connected on this server: card sales are missing.</span>}
       </div>
 
-      <Performance a={a} cur={cur} periodName={periodName} onRefresh={load} refreshing={refreshing} updatedAt={loadedAt} />
+      <Performance as="h2" a={a} cur={cur} periodName={periodName} phrase="from the Black Friday ads" onRefresh={load} refreshing={refreshing} updatedAt={loadedAt} />
 
       {a && (
         <div className={s.below}>
@@ -136,7 +136,7 @@ export function BlackFridayPanel() {
   );
 }
 
-/** Each funnel's Meta spend in the window (lib/funnelSpend.ts), its revenue and ROAS (revenue ÷ spend). */
+/** Each funnel's Meta spend in the window (lib/funnelSpend.ts), its revenue and ROAS (revenue after fees ÷ spend). */
 function AdsByFunnel({ a, spend, cur }: { a: Analytics; spend: FunnelSpend | null; cur: Currency }) {
   if (!spend) return <div className={s.empty}>Loading the ad spend…</div>;
   if (!spend.connected) return <div className={s.empty}>Ad spend isn&apos;t loading: {spend.reason}</div>;
@@ -145,7 +145,7 @@ function AdsByFunnel({ a, spend, cur }: { a: Analytics; spend: FunnelSpend | nul
   // Meta bills in the account's currency (EUR); revenue is in euros already.
   const k = spend.currency === "USD" ? a.usdToEur : 1;
   const rows = Object.entries(spend.byFunnel)
-    .map(([slug, f]) => ({ slug, name: names.get(slug) ?? slug, spend: f.spend * k, revenue: f.revenue, orders: f.orders }))
+    .map(([slug, f]) => ({ slug, name: names.get(slug) ?? slug, spend: f.spend * k, revenue: f.revenue, net: f.net, orders: f.orders }))
     .filter((r) => r.spend > 0 || r.orders > 0)
     .sort((x, y) => y.spend - x.spend);
   const other = (spend.leadMagnets + spend.unplaced) * k;
@@ -159,7 +159,7 @@ function AdsByFunnel({ a, spend, cur }: { a: Analytics; spend: FunnelSpend | nul
             <span>{r.name}</span>
             <span className={s.hmeta}>
               {r.orders} order{r.orders === 1 ? "" : "s"} · {c(r.revenue)} revenue
-              {r.spend > 0 && ` · ROAS ${(r.revenue / r.spend).toFixed(2)}×`}
+              {r.spend > 0 && ` · ROAS ${(r.net / r.spend).toFixed(2)}×`}
               {r.orders > 0 && r.spend > 0 && ` · ${c(r.spend / r.orders)} per order`}
             </span>
           </div>

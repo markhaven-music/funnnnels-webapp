@@ -105,7 +105,7 @@
   align-items: flex-end;
 }
 .barSlot:hover {
-  background: color-mix(in oklch, var(--fg-0) 5%, transparent);
+  background: color-mix(in srgb, var(--fg-0) 5%, transparent);
 }
 .bar {
   width: 100%;
@@ -216,7 +216,7 @@
 .sourceBar {
   height: 8px;
   border-radius: var(--radius-xs);
-  background: color-mix(in oklch, var(--fg-0) 6%, transparent);
+  background: color-mix(in srgb, var(--fg-0) 6%, transparent);
   overflow: hidden;
 }
 .sourceBar i {

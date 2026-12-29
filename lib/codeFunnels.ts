@@ -96,10 +96,6 @@ const eur = (n: number) =>
 const eur2 = (n: number) =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
 
-// "2026-11-02" → "2 Nov"
-const shortDay = (d: string) =>
-  new Date(`${d}T12:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-
 /** The card's ad numbers, when Meta is connected and the funnel had ad spend or sales in those days. */
 function adsOf(slug: string, spend: FunnelSpend | null): StoredFunnel["ads"] {
   if (!spend?.connected) return undefined;
@@ -107,14 +103,13 @@ function adsOf(slug: string, spend: FunnelSpend | null): StoredFunnel["ads"] {
   if (!a || (a.spend === 0 && a.revenue === 0)) return undefined;
   const profit = a.net - a.spend;
   return {
-    spend: eur2(a.spend),
+    spend: eur(a.spend),
     // Cost per visitor: the spend over every landing visitor, ads or not.
     cpc: a.visitors > 0 && a.spend > 0 ? eur2(a.spend / a.visitors) : "—",
-    roas: a.spend > 0 ? `${(a.revenue / a.spend).toFixed(2)}x` : "—",
-    profit: `${profit < 0 ? "−" : ""}${eur2(Math.abs(profit))}`,
-    profitTone: profit > 0.005 ? "up" : profit < -0.005 ? "down" : "flat",
-    visitors: a.visitors.toLocaleString("en-US"),
-    since: shortDay(spend.since),
+    // What was left after the payment fees over the ads, like the home's.
+    roas: a.spend > 0 ? `${(a.net / a.spend).toFixed(2)}×` : "—",
+    profit: `${profit <= -0.5 ? "−" : ""}${eur(Math.abs(profit))}`,
+    profitTone: profit >= 0.5 ? "up" : profit <= -0.5 ? "down" : "flat",
   };
 }
 

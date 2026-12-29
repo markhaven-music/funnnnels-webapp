@@ -1,19 +1,22 @@
 "use client";
 
-import { useEffect, useId, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useId, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import type { Analytics, Day } from "@/lib/analytics";
 import { I } from "@/components/icons";
 import { SPEND_SINCE, type MetaDaily } from "@/lib/metaSpend";
+import { dayIn } from "@/lib/tz";
 import s from "./home.module.css";
 
-// The home's one chart, WooCommerce style (docs/design.md: real numbers
-// only, nearly square corners, borders the colour of the card, readable).
+// The home's answer and its one chart (docs/design.md: real numbers only,
+// nearly square corners, borders the colour of the card, readable).
 //
-// Tiles on top sum up the range, each against the period before; the one
+// First the answer in a sentence: what was made or lost in the range. Under it
+// one card: every number of the range in a list, each against the period
+// before, and beside it the chart, so both are on the first screen. The number
 // picked is what the chart draws. Profit (the default) draws net revenue and
 // what the Meta ads cost as two lines with the gap between them filled:
 // green where the revenue beat the ads (profit), red where it didn't (loss).
-// Every other tile draws its metric against the period before. By day, by
+// Every other number draws itself against the period before. By day, by
 // week or as a running total; the same numbers as a table.
 //
 // Ad spend, profit and ROAS count from SPEND_SINCE: before it the ads sent
@@ -23,7 +26,7 @@ import s from "./home.module.css";
 // The SVG is drawn in pixels from the measured plot, so lines stay 2.5 px
 // and dots round at any size. Hover, or focus and ← →, pick a day; one
 // tooltip lists every number of it. Nothing lives only in the tooltip: the
-// tiles, the legend's totals, the axis and the table carry the values.
+// list, the axis and the table carry the values.
 //
 // "By funnel" splits the picked metric into one line per funnel (Day.byFunnel).
 // Meta's spend isn't split by day per funnel, so profit, ad spend and ROAS
@@ -77,10 +80,13 @@ const MARKS: { day: string; label: string }[] = [
 // again; kept 2 minutes, so a page left open doesn't show this morning's spend.
 const spendCache = new Map<string, { at: number; data: MetaDaily }>();
 const SPEND_TTL = 2 * 60_000;
+/** The last answer per "since..until": it stays while a newer one loads, so the profit doesn't drop out and come back. */
+const spendLast = new Map<string, MetaDaily>();
 const FAILED: MetaDaily = { connected: false, reason: "Couldn't load the ad spend." };
 
 function useAdSpend(since: string | undefined, until: string | undefined, reload: number, era = "all", noLaunch = false): MetaDaily | null {
-  const key = `${since}..${until}@${era}${noLaunch ? "-launch" : ""}#${reload}`;
+  const days = `${since}..${until}@${era}${noLaunch ? "-launch" : ""}`;
+  const key = `${days}#${reload}`;
   const [got, setGot] = useState<{ key: string; data: MetaDaily } | null>(null);
   useEffect(() => {
     if (!since || !until) return;
@@ -93,14 +99,15 @@ function useAdSpend(since: string | undefined, until: string | undefined, reload
         if (gone) return;
         const data = m ?? FAILED;
         spendCache.set(key, { at: Date.now(), data });
+        if (data.connected) spendLast.set(days, data);
         setGot({ key, data });
       })
       .catch(() => !gone && setGot({ key, data: FAILED }));
     return () => {
       gone = true;
     };
-  }, [key, since, until, reload, era, noLaunch]);
-  return got?.key === key ? got.data : (spendCache.get(key)?.data ?? null);
+  }, [key, days, since, until, reload, era, noLaunch]);
+  return got?.key === key ? got.data : (spendCache.get(key)?.data ?? spendLast.get(days) ?? null);
 }
 
 // ─── rows: a day, a week, or the running total up to a day ───────────────────
@@ -214,8 +221,8 @@ function merge(rows: Row[]): Row {
 
 type Interval = "day" | "week" | "total";
 const INTERVALS: { id: Interval; label: string }[] = [
-  { id: "day", label: "By day" },
-  { id: "week", label: "By week" },
+  { id: "day", label: "Day" },
+  { id: "week", label: "Week" },
   { id: "total", label: "Running total" },
 ];
 /** Weeks need two of them to say anything. */
@@ -230,7 +237,7 @@ function bucket(rows: Row[], interval: Interval): Row[] {
   return out;
 }
 
-// ─── the metrics: one tile each ──────────────────────────────────────────────
+// ─── the metrics: one row of the list each ──────────────────────────────────────────────
 
 type Kind = "money" | "count" | "pct" | "ratio";
 type MetricId = "profit" | "net" | "spend" | "roas" | "revenue" | "sales" | "aov" | "visitors" | "cvr";
@@ -281,11 +288,11 @@ const METRICS: Metric[] = [
     kind: "money",
     upGood: true,
     of: (r) => r.net,
-    note: (r, cur) => (r.revenue > r.net ? `${money(r.revenue - r.net, cur)} Stripe + PayPal fees` : "less the processors' fees"),
+    note: (r, cur) => (r.revenue > r.net ? `${money(r.revenue - r.net, cur)} kept by Stripe and PayPal` : "Less the payment fees"),
   },
-  { id: "spend", label: "Ad spend", color: SPEND, kind: "money", ads: true, upGood: null, of: (r) => r.spend, note: (r) => `${count(r.clicks)} link clicks` },
+  { id: "spend", label: "Ad spend", color: SPEND, kind: "money", ads: true, upGood: null, of: (r) => r.spend, note: (r) => `Meta ads, ${count(r.clicks)} link clicks` },
   { id: "roas", label: "ROAS", color: "oklch(0.86 0.15 95)", kind: "ratio", ads: true, upGood: true, of: roasOf, note: (r, cur) => `${money(r.adNet, cur)} net ÷ ${money(r.spend ?? 0, cur)} ad spend` },
-  { id: "revenue", label: "Revenue", color: "oklch(0.86 0.1 305)", kind: "money", upGood: true, of: (r) => r.revenue, note: () => "upsells included" },
+  { id: "revenue", label: "Revenue", color: "oklch(0.86 0.1 305)", kind: "money", upGood: true, of: (r) => r.revenue, note: () => "Upsells included, before fees" },
   {
     id: "sales",
     label: "Sales",
@@ -293,11 +300,11 @@ const METRICS: Metric[] = [
     kind: "count",
     upGood: true,
     of: (r) => r.orders,
-    note: (r) => (r.upsells ? `+ ${r.upsells} upsell${r.upsells === 1 ? "" : "s"}` : "orders, upsells apart"),
+    note: (r) => (r.upsells ? `${count(r.orders)} orders, and ${r.upsells} upsell${r.upsells === 1 ? "" : "s"} on top` : "Orders, upsells apart"),
   },
-  { id: "aov", label: "AOV", color: "oklch(0.82 0.12 140)", kind: "money", upGood: true, of: aovOf, note: () => "revenue ÷ orders, upsells included" },
-  { id: "visitors", label: "Visitors", color: "oklch(0.8 0.14 235)", kind: "count", upGood: true, of: (r) => r.visitors, note: () => "unique, on the landings" },
-  { id: "cvr", label: "Conversion", color: "oklch(0.84 0.13 195)", kind: "pct", upGood: true, of: cvrOf, note: () => "orders ÷ visitors" },
+  { id: "aov", label: "AOV", color: "oklch(0.82 0.12 140)", kind: "money", upGood: true, of: aovOf, note: () => "What one order is worth, upsells included" },
+  { id: "visitors", label: "Visitors", color: "oklch(0.8 0.14 235)", kind: "count", upGood: true, of: (r) => r.visitors, note: () => "Different people on the landing pages" },
+  { id: "cvr", label: "Conversion", color: "oklch(0.84 0.13 195)", kind: "pct", upGood: true, of: cvrOf, note: () => "Orders per 100 visitors" },
 ];
 
 function fmt(v: number | null, kind: Kind, cur: Currency, exact = false) {
@@ -463,8 +470,16 @@ type Props = {
   /** null while it loads. */
   a: Analytics | null;
   cur: Currency;
-  /** "7 days" / "28 days" / "period". */
+  /** "7 days" / "28 days" / "day" / "period". */
   periodName: string;
+  /** The range at the end of the sentence: "today", "this month", "in the last 28 days". */
+  phrase: string;
+  /** The numbers didn't load: said by the page, so nothing here says "loading". */
+  failed?: boolean;
+  /** The sentence's heading level: h2 under a page title of its own. */
+  as?: "h1" | "h2";
+  /** Between the sentence and the card: the filters. */
+  children?: ReactNode;
   /** Asks the server again for the range's numbers (and Meta for the spend). */
   onRefresh?: () => void;
   refreshing?: boolean;
@@ -472,7 +487,7 @@ type Props = {
   updatedAt?: number | null;
 };
 
-export function Performance({ a, cur, periodName, onRefresh, refreshing, updatedAt }: Props) {
+export function Performance({ a, cur, periodName, phrase, failed, as: Heading = "h1", children, onRefresh, refreshing, updatedAt }: Props) {
   const [picked, setPicked] = useState<MetricId>("profit");
   const [interval, setIv] = useState<Interval>("day");
   const [view, setView] = useState<"chart" | "table">("chart");
@@ -486,22 +501,45 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
   const before = a?.previous ?? [];
   const spend = useAdSpend((before[0] ?? days[0])?.day, days[days.length - 1]?.day, reload, a?.era ?? "all", !!a?.apart);
 
+  const refreshKey = onRefresh && (
+    <button
+      type="button"
+      className={s.refreshKey}
+      disabled={refreshing}
+      onClick={() => {
+        setReload((n) => n + 1);
+        onRefresh();
+      }}
+    >
+      <span className={refreshing ? s.spin : undefined} aria-hidden>
+        <I.refresh size={14} />
+      </span>
+      {refreshing ? "Refreshing…" : updatedAt ? `Refresh · ${new Date(updatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "Refresh"}
+    </button>
+  );
+
   if (!a) {
     return (
-      <div className={`${s.card} ${s.perf}`}>
-        <div className={s.tiles}>
-          {METRICS.map((m) => (
-            <div key={m.id} className={s.tile}>
-              <div className={s.tileLabel}>
-                <span className={s.tileKey} style={{ background: m.color }} />
-                {m.label}
-              </div>
-              <div className={s.tileValue}>—</div>
-              <div className={s.tileDelta}>loading…</div>
-            </div>
-          ))}
+      <>
+        <div className={s.answer}>
+          <Heading className={s.answerLine}>{failed ? "The numbers didn't load." : `Adding up what you made ${phrase}…`}</Heading>
         </div>
-      </div>
+        {children}
+        <div className={`${s.card} ${s.split}`}>
+          <div className={s.metrics}>
+            <div className={s.metricsHead}>{failed ? "Not loaded" : "Loading"}</div>
+            {METRICS.map((m) => (
+              <div key={m.id} className={s.metric}>
+                <span className={s.tileKey} style={{ background: m.color }} />
+                <span className={s.metricName}>{m.label}</span>
+                <b className={s.metricValue}>—</b>
+                <span className={s.metricDelta} />
+              </div>
+            ))}
+          </div>
+          <div className={s.chartCol} />
+        </div>
+      </>
     );
   }
 
@@ -654,26 +692,88 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
   const domainTotal = domain.length ? merge(domain) : null;
   const prevDomainTotal = prevDomain ? merge(prevDomain) : null;
 
-  const title = split ? `${m.label} by funnel` : profitView ? "Profit: net revenue against ad spend" : m.label;
+  const title = split ? `${m.label} by funnel` : profitView ? "What came in against what the ads cost" : m.label;
   const what = split
     ? picked0.ads
       ? `The ad spend isn't split by day per funnel, so ${picked0.id === "spend" ? "this" : picked0.label === "ROAS" ? "ROAS" : picked0.label.toLowerCase()} shows each funnel's net revenue. Click a funnel to hide its line.`
       : "One line per funnel. Click a funnel to hide its line."
     : profitView
-    ? "Green where the net revenue beat the ad spend, red where it didn't."
-    : hasPrev
-      ? "Against the days just before."
-      : m.note(total, cur);
+    ? "Green: the day made money. Red: the ads cost more than it brought in."
+    : `${m.note(total, cur)}${hasPrev ? `. Grey: the ${periodName} before` : ""}.`;
+
+  const profit = profitOf(total);
+  const profitBefore = prevTotal ? profitOf(prevTotal) : null;
+  const roas = roasOf(total);
+  const adsFrom = dayLabel(SPEND_SINCE, { day: "numeric", month: "long" });
+  // A range that started before the ads moved here counts from that day; one that's over says where it ends too.
+  const when = !rangeStartsEarly ? phrase : a.until === dayIn(Date.now()) ? `since ${adsFrom}` : `${phrase}, counted from ${adsFrom}`;
+  /** The whole range is from before the ads moved here. */
+  const beforeAds = !rangeRows.length || rangeRows[rangeRows.length - 1].to < SPEND_SINCE;
 
   return (
-    <div className={`${s.card} ${s.perf}`}>
-      {/* The tiles: the range at a glance; click one to chart it. */}
-      {rangeStartsEarly && rangeRows.length > 0 && (
-        <div className={s.since}>
-          {span(rangeRows[0].from, rangeRows[rangeRows.length - 1].to)} · counted from {SINCE_LABEL}, when the ads moved here from ClickFunnels
+    <>
+      {/* The answer, before anything else (docs/design.md rule 6). */}
+      <div className={s.answer}>
+        <div>
+          {beforeAds ? (
+            <>
+              <Heading className={s.answerLine}>{total.net > 0 ? `${money(total.net, cur)} after fees ${phrase}.` : `Nothing is counted here ${phrase}.`}</Heading>
+              <p className={s.answerWhy}>
+                The ads moved here from ClickFunnels on {adsFrom}: {total.net > 0 ? "before that day there is no ad spend, so no profit." : "what sold before that day isn't here."}
+              </p>
+            </>
+          ) : spendState === "loading" ? (
+            // No number that would change in a second: the sentence waits for the ads.
+            <>
+              <Heading className={s.answerLine}>Adding up what you made {phrase}…</Heading>
+              <p className={s.answerWhy}>{money(total.net, cur)} after fees. Asking Meta what the ads cost…</p>
+            </>
+          ) : spendState === "off" || profit === null ? (
+            <>
+              <Heading className={s.answerLine}>
+                {money(total.net, cur)} after fees {when}.
+              </Heading>
+              <p className={s.answerWhy}>There is no profit here because the ad spend isn&apos;t loading: {spend && !spend.connected ? spend.reason : "Meta didn't answer"}</p>
+            </>
+          ) : (
+            <>
+              <Heading className={s.answerLine}>
+                You {profit >= 0 ? "made" : "lost"} <b className={profit >= 0 ? s.good : s.bad}>{money(Math.abs(profit), cur)}</b> {when}.
+              </Heading>
+              <p className={s.answerWhy}>
+                {money(total.adNet, cur)} after fees, {total.spend ? <>minus {money(total.spend, cur)} of ads.</> : "with no ads running."}
+                {roas !== null && (
+                  <>
+                    {" "}
+                    Every {SYMBOL[cur]}1 of ads brought back {SYMBOL[cur]}
+                    {roas.toFixed(2)}.
+                  </>
+                )}
+                {profitBefore !== null && Math.abs(profit - profitBefore) >= 1 && (
+                  <>
+                    {" "}
+                    <b className={profit > profitBefore ? s.good : s.bad}>
+                      {money(Math.abs(profit - profitBefore), cur)} {profit > profitBefore ? "more" : "less"}
+                    </b>{" "}
+                    than the {periodName} before.
+                  </>
+                )}
+              </p>
+            </>
+          )}
         </div>
-      )}
-      <div className={s.tiles} role="group" aria-label="Pick what the chart shows">
+        {refreshKey}
+      </div>
+
+      {children}
+
+      <div className={`${s.card} ${s.split}`}>
+      {/* Every number of the range; click one to chart it. */}
+      <div className={s.metrics} role="group" aria-label="Pick what the chart shows">
+        <div className={s.metricsHead}>
+          <span>{rangeRows.length ? span(rangeRows[0].from, rangeRows[rangeRows.length - 1].to) : ""}</span>
+          <span>{prevTotal ? `vs the ${periodName} before` : ""}</span>
+        </div>
         {METRICS.map((x) => {
           const now = x.of(total);
           const d = prevTotal ? delta(x, now, x.of(prevTotal), cur) : null;
@@ -683,47 +783,30 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
             <button
               key={x.id}
               type="button"
-              className={`${s.tile} ${on ? s.tileOn : ""}`}
+              className={`${s.metric} ${on ? s.metricOn : ""}`}
               style={{ ["--k" as string]: x.color }}
               aria-pressed={on}
+              title={waiting ? undefined : x.note(total, cur)}
               onClick={() => {
                 setPicked(x.id);
                 setHover(null);
               }}
             >
-              <div className={s.tileLabel}>
-                <span className={s.tileKey} style={{ background: x.color }} />
-                {x.label}
-              </div>
-              <div className={s.tileValue}>
-                {waiting ? "—" : fmt(now, x.kind, cur)}
-                {x.id === "profit" && !waiting && now !== null && (
-                  <span className={`${s.badge} ${now >= 0 ? s.badgeProfit : s.badgeLoss}`}>{now >= 0 ? "profit" : "loss"}</span>
-                )}
-              </div>
-              {waiting ? (
-                <div className={s.tileDelta}>{spendState === "loading" ? "loading from Meta…" : "Meta isn't connected"}</div>
-              ) : d ? (
-                <div className={`${s.tileDelta} ${s[d.tone]}`}>
-                  {d.up ? "▲" : "▼"} {d.text} <span className={s.vs}>vs previous {periodName}</span>
-                </div>
-              ) : (
-                <div className={s.tileDelta}>{a.range === "all" ? "all time" : "nothing to compare yet"}</div>
-              )}
-              <div className={s.tileNote}>{waiting ? (spend && !spend.connected ? spend.reason : " ") : x.note(total, cur)}</div>
+              <span className={s.tileKey} style={{ background: x.color }} />
+              <span className={s.metricName}>{x.label}</span>
+              <b className={s.metricValue}>{waiting ? "—" : fmt(now, x.kind, cur)}</b>
+              <span className={`${s.metricDelta} ${d && !waiting ? s[d.tone] : ""}`}>{d && !waiting ? `${d.up ? "▲" : "▼"} ${d.text}` : ""}</span>
             </button>
           );
         })}
       </div>
 
+      <div className={s.chartCol}>
       {/* The chart's head: what it shows, by day / week / running total, chart or table. */}
       <div className={s.chartHead}>
         <div>
           <div className={s.chartTitle}>{title}</div>
-          <div className={s.chartSub}>
-            {what}
-
-          </div>
+          <div className={s.chartSub}>{what}</div>
         </div>
         <div className={s.controls}>
           <div className="tabs" role="group" aria-label="Interval">
@@ -760,7 +843,7 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
                     setHover(null);
                   }}
                 >
-                  {v ? "By funnel" : "All funnels"}
+                  {v ? "By funnel" : "Together"}
                 </button>
               ))}
             </div>
@@ -772,25 +855,6 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
               </button>
             ))}
           </div>
-          {onRefresh && (
-            <div className="tabs">
-              <button
-                type="button"
-                className={`tab ${s.refresh}`}
-                disabled={refreshing}
-                title={updatedAt ? `Loaded at ${new Date(updatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : undefined}
-                onClick={() => {
-                  setReload((n) => n + 1);
-                  onRefresh();
-                }}
-              >
-                <span className={refreshing ? s.spin : undefined} aria-hidden>
-                  <I.refresh size={12} />
-                </span>
-                {refreshing ? "Refreshing…" : updatedAt ? `Refresh · ${new Date(updatedAt).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}` : "Refresh"}
-              </button>
-            </div>
-          )}
         </div>
       </div>
 
@@ -817,11 +881,11 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
               )
             ) : profitView ? (
               <>
-                <LegendKey color={NET} name="Net revenue" total={domainTotal ? money(domainTotal.net, cur) : "—"} off={!show.net} onClick={() => toggle("net")} />
+                <LegendKey color={NET} name="Net revenue" off={!show.net} onClick={() => toggle("net")} />
                 <LegendKey
                   color={SPEND}
                   name="Ad spend"
-                  total={spendState === "ok" && domainTotal ? money(domainTotal.spend ?? 0, cur) : spendState === "loading" ? "loading…" : "not connected"}
+                  total={spendState === "ok" ? undefined : spendState === "loading" ? "loading…" : "not connected"}
                   off={!show.spend}
                   onClick={spendState === "ok" ? () => toggle("spend") : undefined}
                 />
@@ -854,10 +918,9 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
                 )}
               </>
             )}
-            <span className={s.hint}>hover or ← → for a day&apos;s numbers</span>
           </div>
 
-          <div className={s.chart}>
+          <div className={`${s.chart} ${s.chartFill}`}>
             <div className={s.yAxis} aria-hidden>
               {H > 0 &&
                 tks.map((t) => (
@@ -868,7 +931,7 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
             </div>
             <div
               ref={plotRef}
-              className={s.plot}
+              className={`${s.plot} ${s.plotFill}`}
               tabIndex={0}
               role="group"
               aria-label={`${title}, ${iv === "total" ? "running total" : `by ${iv}`}. Use the arrow keys for each ${iv === "week" ? "week" : "day"}.`}
@@ -993,16 +1056,18 @@ export function Performance({ a, cur, periodName, onRefresh, refreshing, updated
           </div>
         </>
       )}
-    </div>
+      </div>
+      </div>
+    </>
   );
 }
 
-function LegendKey({ color, name, total, off, onClick }: { color: string; name: string; total: string; off?: boolean; onClick?: () => void }) {
+function LegendKey({ color, name, total, off, onClick }: { color: string; name: string; total?: string; off?: boolean; onClick?: () => void }) {
   const inner = (
     <>
       <i className={s.lgSwatch} style={{ background: off ? "transparent" : color, borderColor: color }} />
       <span className={s.lgName}>{name}</span>
-      <b className={s.lgTotal}>{total}</b>
+      {total && <b className={s.lgTotal}>{total}</b>}
     </>
   );
   return onClick ? (
