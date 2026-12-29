@@ -6,17 +6,17 @@ import { FunnelCard } from "@/components/FunnelCard";
 import { CURRENCIES, dayLabel, fromEur, money, moneyExact, Performance, SYMBOL, type Currency } from "@/components/HomeCharts";
 import { FunnelSection, isApart, isBlackFriday, isLaunch, isLeadMagnet, LeadMagnets } from "@/components/LeadMagnets";
 import { NewFunnelTile } from "@/components/NewFunnelTile";
+import { ScopeSwitch } from "@/components/ScopeSwitch";
 import { I } from "@/components/icons";
 import type { Analytics, Metrics } from "@/lib/analytics";
 import { RangePicker, useRange } from "@/components/RangePicker";
 import { previousName, rangePhrase, type Range } from "@/lib/range";
 import type { FunnelStatus, StoredFunnel } from "@/lib/blocks";
 import { insights, type Insight } from "@/lib/insights";
-import { BF_FIRST_DAY, BF_FROM_MS, BF_LAST_DAY, BF_UNTIL_MS, italyTime } from "@/lib/bfEra";
-import { APART } from "@/lib/launchApart";
+import { APART, type Scope } from "@/lib/launchApart";
 import s from "./home.module.css";
 
-// The dashboard's first screen. One filter row (the range and the currency)
+// The dashboard's first screen. One filter row (the range, the currency, launches and Black Friday in or out)
 // scopes everything under it: the performance card (tiles that sum up the
 // range and pick what its one chart draws, components/HomeCharts.tsx), what
 // stands out, where the revenue comes from, visit → sale, then the funnels.
@@ -42,7 +42,7 @@ export function FunnelRevenue({ a, cur }: { a: Analytics; cur: Currency }) {
             <span className={s.hmeta}>
               {f.total.orders} order{f.total.orders === 1 ? "" : "s"} · {f.total.visitors.toLocaleString("en-US")} visitors
               {f.total.revenue > 0 && ` · ${c(f.total.net)} net`}
-              {(f.core ?? f.total).orders > 0 && ` · AOV ${cx((f.core ?? f.total).revenue / (f.core ?? f.total).orders)}${f.core ? " w/o Black Friday" : ""}`}
+              {f.total.orders > 0 && ` · AOV ${cx(f.total.revenue / f.total.orders)}`}
             </span>
           </div>
           <div className={s.htrack}>
@@ -56,15 +56,10 @@ export function FunnelRevenue({ a, cur }: { a: Analytics; cur: Currency }) {
 }
 
 export function Steps({ a }: { a: Analytics }) {
-  const sumOf = (pick: (f: Analytics["funnels"][number]) => Metrics) =>
-    a.funnels.reduce(
-      (n, f) => ({ v: n.v + pick(f).visitors, o: n.o + pick(f).orderViews, c: n.c + pick(f).checkouts, p: n.p + pick(f).ratedOrders }),
-      { v: 0, o: 0, c: 0, p: 0 },
-    );
-  // Counts with Black Friday, the step-to-step rates without (lib/analytics.ts Analytics.core).
-  const t = sumOf((f) => f.total);
-  const r = sumOf((f) => f.core ?? f.total);
-  const rates = [r.v, r.o, r.c, r.p];
+  const t = a.funnels.reduce(
+    (n, { total: m }) => ({ v: n.v + m.visitors, o: n.o + m.orderViews, c: n.c + m.checkouts, p: n.p + m.ratedOrders }),
+    { v: 0, o: 0, c: 0, p: 0 },
+  );
   if (!t.v) return <div className={s.empty}>No visitors counted in this range yet.</div>;
   const steps = [
     { label: "Landing visitors", n: t.v },
@@ -80,7 +75,7 @@ export function Steps({ a }: { a: Analytics }) {
             <span>{step.label}</span>
             {i > 0 && (
               <span className={s.hmeta}>
-                {rates[i - 1] ? `${((rates[i] / rates[i - 1]) * 100).toFixed(0)}% of the step before${a.core ? " (w/o Black Friday)" : ""}` : "—"}
+                {steps[i - 1].n ? `${((step.n / steps[i - 1].n) * 100).toFixed(0)}% of the step before` : "—"}
               </span>
             )}
           </div>
@@ -131,15 +126,21 @@ const TABS: TabKey[] = ["all", "live", "test", "draft"];
 
 type Props = {
   funnels: StoredFunnel[];
-  /** The last 28 days, loaded by Dashboard (null while it loads). */
+  /** The funnel cards still show the other side of the switch. */
+  stale?: boolean;
+  /** The last 28 days for this side of the switch, loaded by Dashboard (null while it loads), and when (ms). */
   analytics: Analytics | null;
-  /** Opens dashboard → Black Friday, whose numbers this page leaves out. */
+  analyticsAt: number | null;
+  /** With or without the launches and Black Friday (lib/launchApart.ts). */
+  scope: Scope;
+  onScope: (x: Scope) => void;
+  /** Opens dashboard → Black Friday, where it has its own numbers. */
   onBlackFriday?: () => void;
   /** Opens dashboard → Launches, where the BIBLE launch has its own numbers. */
   onLaunches?: () => void;
 };
 
-export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunches }: Props) {
+export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, scope, onScope, onBlackFriday, onLaunches }: Props) {
   const [tab, setTab] = useState<TabKey>("all");
   // The lead magnets (free packs) have their own section under the funnels that sell.
   const funnels = useMemo(() => all.filter((f) => !isApart(f)), [all]);
@@ -147,23 +148,24 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunch
   // The Black Friday copies at 9.99 (lib/blackFriday.ts) too.
   const blackFriday = useMemo(() => all.filter(isBlackFriday), [all]);
   const [range, setRange] = useRange();
-  const [loaded, setLoaded] = useState<Partial<Record<Range, Analytics>>>({});
-  const current = loaded[range] ?? (range === "28d" ? analytics : null);
+  // What was loaded, per range and side of the switch.
+  const key = `${scope}:${range}` as const;
+  const [loaded, setLoaded] = useState<Partial<Record<`${Scope}:${Range}`, Analytics>>>({});
+  const current = loaded[key] ?? (range === "28d" ? analytics : null);
   // When what's on screen was loaded, for the chart's Refresh.
-  const [loadedAt, setLoadedAt] = useState<Partial<Record<Range, number>>>({});
+  const [loadedAt, setLoadedAt] = useState<Partial<Record<`${Scope}:${Range}`, number>>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [refreshed, setRefreshed] = useState(false);
-  const [firstAt] = useState(() => Date.now());
   const refresh = () => {
     setRefreshing(true);
-    fetch(`/api/analytics?range=${range}&era=all&core=1`, { cache: "no-store" })
+    fetch(`/api/analytics?range=${range}&scope=${scope}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<Analytics>) : null))
       .then((a) => {
         if (!a) return;
-        // The other ranges are as old: they load again when picked.
-        setLoaded({ [range]: a });
+        // The other ranges (and the switch's other side) are as old: they load again when picked.
+        setLoaded({ [key]: a });
         setRefreshed(true);
-        setLoadedAt({ [range]: Date.now() });
+        setLoadedAt({ [key]: Date.now() });
       })
       .catch(() => {})
       .finally(() => setRefreshing(false));
@@ -175,16 +177,16 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunch
   }, [current]);
   useEffect(() => {
     // 28 days comes with the page (Dashboard), until a refresh makes it as old as the rest.
-    if (loaded[range] || (range === "28d" && !refreshed)) return;
-    fetch(`/api/analytics?range=${range}&era=all&core=1`, { cache: "no-store" })
+    if (loaded[key] || (range === "28d" && !refreshed)) return;
+    fetch(`/api/analytics?range=${range}&scope=${scope}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<Analytics>) : null))
       .then((a) => {
         if (!a) return;
-        setLoaded((l) => ({ ...l, [range]: a }));
-        setLoadedAt((l) => ({ ...l, [range]: Date.now() }));
+        setLoaded((l) => ({ ...l, [key]: a }));
+        setLoadedAt((l) => ({ ...l, [key]: Date.now() }));
       })
       .catch(() => {});
-  }, [range, loaded, refreshed]);
+  }, [key, range, scope, loaded, refreshed]);
   const data = current ?? shown;
 
   // Euros or dollars for every number on the page; remembered in this browser.
@@ -253,7 +255,7 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunch
         </div>
       </div>
 
-      {/* The range and the currency: they scope every number below */}
+      {/* The range, the currency, launches and Black Friday in or out: they scope every number below */}
       <div className={s.filters}>
         <RangePicker value={range} onChange={setRange} />
         <div className="tabs" role="group" aria-label="Currency">
@@ -263,6 +265,7 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunch
             </button>
           ))}
         </div>
+        <ScopeSwitch value={scope} onChange={onScope} />
         {data && (
           <span className={s.note}>
             {cur === "USD" ? `€1 = $${(1 / data.usdToEur).toFixed(2)}` : `$1 = €${data.usdToEur.toFixed(2)}`} · ECB rate
@@ -271,15 +274,12 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunch
         {data?.trackingSince && data.since && data.since < data.trackingSince && (
           <span className={s.note}>Visitors counted since {dayLabel(data.trackingSince, { day: "numeric", month: "short" })}</span>
         )}
-        {/* The Black Friday window has its own dashboard (lib/bfEra.ts): said where the range is picked. */}
-        {Date.now() >= BF_FROM_MS && data && (data.since ?? "") <= BF_LAST_DAY && data.until >= BF_FIRST_DAY && (
+        {/* The switch off: what the numbers below leave out, each with its own dashboard. */}
+        {data?.blackFriday && data.blackFriday.orders > 0 && (
           <button type="button" className={s.bfNote} onClick={onBlackFriday}>
-            {data.core
-              ? "Black Friday counted in the totals, left out of AOV, conversion and ROAS · see Black Friday →"
-              : <>Full price only: Black Friday ({italyTime(BF_FROM_MS)} → {italyTime(BF_UNTIL_MS)}) left out · see Black Friday →</>}
+            Black Friday left out: {data.blackFriday.orders} order{data.blackFriday.orders === 1 ? "" : "s"}, {money(fromEur(data.blackFriday.revenue, cur, data.usdToEur), cur)} · see Black Friday →
           </button>
         )}
-        {/* The BIBLE launch is in none of these numbers (lib/launchApart.ts): said with what was left out. */}
         {data?.apart && data.apart.total.orders > 0 && (
           <button type="button" className={s.bfNote} onClick={onLaunches}>
             {APART.name} launch left out: {data.apart.total.orders} order{data.apart.total.orders === 1 ? "" : "s"}, {money(fromEur(data.apart.total.revenue, cur, data.usdToEur), cur)} · see Launches →
@@ -295,7 +295,7 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunch
           periodName={data ? previousName(data.range) : "period"}
           onRefresh={refresh}
           refreshing={refreshing}
-          updatedAt={current ? (loadedAt[range] ?? (range === "28d" ? firstAt : null)) : null}
+          updatedAt={current ? (loadedAt[key] ?? (range === "28d" ? analyticsAt : null)) : null}
         />
 
         {data && (
@@ -341,7 +341,7 @@ export function DashboardHome({ funnels: all, analytics, onBlackFriday, onLaunch
         )}
       </div>
 
-      <div className={funnels.length === 0 ? "funnels funnels--empty" : "funnels"}>
+      <div className={`${funnels.length === 0 ? "funnels funnels--empty" : "funnels"} ${stale ? s.stale : ""}`}>
         {/* "New with AI" is at the top; the tile only when there's no funnel yet. */}
         {funnels.length === 0 && <NewFunnelTile prominent />}
         {filtered.map((f) => (

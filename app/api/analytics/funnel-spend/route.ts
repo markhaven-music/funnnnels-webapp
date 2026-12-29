@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { isEra } from "@/lib/bfEra";
 import { getFunnelSpend } from "@/lib/funnelSpend";
+import { isScope } from "@/lib/launchApart";
 import { rangeParam } from "@/lib/range";
 
 export const runtime = "nodejs";
@@ -10,7 +11,7 @@ export const runtime = "nodejs";
 // (lib/bfEra.ts; left out: all). Behind ADMIN_PASSWORD like every non-public route (proxy.ts).
 export async function GET(req: Request) {
   const era = new URL(req.url).searchParams.get("era");
-  // &core=1: totals with Black Friday, averages without (lib/analytics.ts Analytics.core).
-  const core = new URL(req.url).searchParams.get("core") === "1";
-  return NextResponse.json(await getFunnelSpend(rangeParam(req.url), isEra(era) ? era : "all", core), { headers: { "cache-control": "no-store" } });
+  // &scope= everyday | everything, in place of the era: without or with the launches and Black Friday (lib/launchApart.ts).
+  const scope = new URL(req.url).searchParams.get("scope");
+  return NextResponse.json(await getFunnelSpend(rangeParam(req.url), isEra(era) ? era : "all", isScope(scope) ? scope : undefined), { headers: { "cache-control": "no-store" } });
 }

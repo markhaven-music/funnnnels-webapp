@@ -18,6 +18,13 @@
 .warn {
   color: var(--amber);
 }
+/* Funnels: the switch and the status tabs, at the right of the heading. */
+.headTools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
 /* While another range loads, the last one stays, dimmed. */
 .stale {
   opacity: 0.5;

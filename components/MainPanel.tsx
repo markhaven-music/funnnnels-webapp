@@ -6,13 +6,24 @@ import { I } from "@/components/icons";
 import { FunnelCard } from "@/components/FunnelCard";
 import { FunnelSection, isApart, isBlackFriday, isLaunch, isLeadMagnet, LeadMagnets } from "@/components/LeadMagnets";
 import { NewFunnelTile } from "@/components/NewFunnelTile";
+import { ScopeSwitch } from "@/components/ScopeSwitch";
 import type { FunnelStatus, StoredFunnel } from "@/lib/blocks";
 import type { FunnelSpend } from "@/lib/funnelSpend";
+import type { Scope } from "@/lib/launchApart";
+import s from "./home.module.css";
 
 type TabKey = "all" | FunnelStatus;
 const TABS: TabKey[] = ["all", "live", "test", "draft"];
 
-type Props = { funnels: StoredFunnel[]; spend?: FunnelSpend | null };
+type Props = {
+  funnels: StoredFunnel[];
+  spend?: FunnelSpend | null;
+  /** The cards still show the other side of the switch. */
+  stale?: boolean;
+  /** With or without the launches and Black Friday (lib/launchApart.ts). */
+  scope: Scope;
+  onScope: (x: Scope) => void;
+};
 
 const eur2 = (n: number) =>
   new Intl.NumberFormat("en-IE", { style: "currency", currency: "EUR", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n);
@@ -34,7 +45,7 @@ function SpendLine({ spend }: { spend: FunnelSpend }) {
   );
 }
 
-export function MainPanel({ funnels: all, spend }: Props) {
+export function MainPanel({ funnels: all, spend, stale, scope, onScope }: Props) {
   const [tab, setTab] = useState<TabKey>("all");
   // The lead magnets (free packs) have their own section under the funnels that sell.
   const funnels = useMemo(() => all.filter((f) => !isApart(f)), [all]);
@@ -111,23 +122,26 @@ export function MainPanel({ funnels: all, spend }: Props) {
               {filtered.length} of {funnels.length}
             </span>
           </div>
-          <div className="tabs">
-            {TABS.map((t) => (
-              <button
-                key={t}
-                type="button"
-                className={`tab ${tab === t ? "active" : ""}`}
-                onClick={() => setTab(t)}
-              >
-                {t}
-              </button>
-            ))}
+          <div className={s.headTools}>
+            <ScopeSwitch value={scope} onChange={onScope} />
+            <div className="tabs">
+              {TABS.map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={`tab ${tab === t ? "active" : ""}`}
+                  onClick={() => setTab(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       )}
 
       {spend && !empty && <SpendLine spend={spend} />}
-      <div className={empty ? "funnels funnels--empty" : "funnels"}>
+      <div className={`${empty ? "funnels funnels--empty" : "funnels"} ${stale ? s.stale : ""}`}>
         <NewFunnelTile prominent={empty} />
         {filtered.map((f) => (
           <FunnelCard key={f.id} f={f} />

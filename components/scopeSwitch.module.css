@@ -1,0 +1,60 @@
+/* The "Launches + Black Friday" switch (docs/design.md: nearly square, told by its fill, readable at a glance). */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 7px 11px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: var(--fg-1);
+  white-space: nowrap;
+  background: var(--bg-1);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.switch:hover {
+  background: var(--bg-3);
+}
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.track {
+  flex: none;
+  width: 30px;
+  height: 16px;
+  padding: 2px;
+  background: color-mix(in oklch, var(--fg-0) 26%, transparent);
+  border-radius: var(--radius-sm);
+  transition: background 0.15s;
+}
+.thumb {
+  display: block;
+  width: 12px;
+  height: 12px;
+  background: var(--fg-0);
+  border-radius: var(--radius-xs);
+  transition: transform 0.15s;
+}
+.on .track {
+  background: var(--mint);
+}
+.on .thumb {
+  background: oklch(0.2 0.05 162);
+  transform: translateX(14px);
+}
+.state {
+  font-weight: 600;
+  color: var(--fg-0);
+}
+.on .state {
+  color: var(--mint);
+}
+@media (prefers-reduced-motion: reduce) {
+  .track,
+  .thumb {
+    transition: none;
+  }
+}
