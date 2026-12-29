@@ -9,14 +9,9 @@
   letter-spacing: 0.04em;
 }
 
-/* The buy area by the launch clock (BuyGate.tsx). */
-.gate {
-  margin: 8px auto 0;
-  max-width: 560px;
-  text-align: center;
-}
-.countLabel,
-.gateTitle {
+/* Countdown for the signed-in buyer. */
+.clock { margin: 0 auto 6px; text-align: center; }
+.countLabel {
   margin: 0 0 12px;
   color: rgba(255, 255, 255, 0.88);
   font-weight: 700;
@@ -39,117 +34,17 @@
 }
 .countCell b {
   color: var(--y, #f5b800) !important;
-  font: 800 34px/1 var(--font-black, var(--font-display)), system-ui, sans-serif;
+  font: 700 34px/1 var(--font-display), system-ui, sans-serif;
   font-variant-numeric: tabular-nums;
 }
 .countCell small {
   margin-top: 6px;
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.78);
   font-size: 12px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-/* The early-access button is the page's juicy key too (owner 2026-12-15: "juicy e dopamine inducing"): hot gold,
-   a thick lip, a glow that pulses, a light that sweeps across, and it sinks when pressed. */
-.earlyBtn {
-  position: relative;
-  display: inline-block;
-  overflow: hidden;
-  padding: 24px 38px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #fff7c9 0%, #ffd042 46%, #f09d00 100%);
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.85),
-    inset 0 -5px 0 rgb(160 80 0 / 0.35),
-    0 8px 0 #8a4b00,
-    0 11px 0 #3d2100,
-    0 24px 56px -8px rgb(255 184 40 / 0.7),
-    0 0 64px -6px rgb(255 184 40 / 0.7);
-  color: #1c0f00;
-  font: 800 clamp(20px, 5.6vw, 24px) / 1 var(--font-display), system-ui, sans-serif;
-  text-decoration: none;
-  text-transform: uppercase;
-  letter-spacing: 0.02em;
-  animation: earlyBreathe 2.2s ease-in-out infinite;
-  transition: translate 90ms ease-out, box-shadow 90ms ease-out, filter 160ms ease;
-  -webkit-tap-highlight-color: transparent;
-}
-.earlyBtn::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 45%;
-  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.75), transparent);
-  transform: translateX(-130%) skewX(-12deg);
-  animation: earlySweep 2.6s ease-in-out infinite;
-  pointer-events: none;
-}
-.earlyBtn:hover {
-  filter: brightness(1.08) saturate(1.15);
-}
-.earlyBtn:active {
-  translate: 0 8px;
-  animation-play-state: paused;
-  box-shadow:
-    inset 0 2px 0 rgb(255 255 255 / 0.6),
-    0 1px 0 #8a4b00,
-    0 3px 0 #3d2100,
-    0 10px 24px -10px rgb(255 184 40 / 0.7);
-}
-@keyframes earlyBreathe {
-  0%, 100% { scale: 1; }
-  50% { scale: 1.035; }
-}
-@keyframes earlySweep {
-  0%, 45% { transform: translateX(-130%) skewX(-12deg); }
-  80%, 100% { transform: translateX(280%) skewX(-12deg); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .earlyBtn, .earlyBtn::before { animation: none; }
-}
-.gateNote {
-  margin: 14px 0 0;
-  color: rgba(255, 255, 255, 0.62);
-  font-size: 15px;
-}
-.gateRow {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 10px;
-}
-.gateRow input {
-  min-width: 0;
-  padding: 16px 18px;
-  border: 0;
-  border-radius: 4px;
-  background: #fff;
-  color: #111;
-  font: inherit;
-  font-size: 17px;
-}
-.gateRow button {
-  padding: 0 24px;
-  border: 0;
-  border-radius: 4px;
-  background: #d9b56c;
-  color: #000;
-  font: 800 17px/1 var(--font-display), system-ui, sans-serif;
-  cursor: pointer;
-}
-.gateErr {
-  margin: 10px 0 0;
-  color: #ff8a7a;
-  font-size: 15px;
-}
 @media (max-width: 480px) {
-  .gateRow {
-    grid-template-columns: 1fr;
-  }
-  .gateRow button {
-    padding: 16px;
-  }
   .countCell {
     min-width: 62px;
   }
@@ -403,25 +298,3 @@
   font-style: normal;
   font-weight: 700;
 }
-
-/* glass, like the page's button (owner 2026-12-15: "effetto glass e magari più rettangolare e grande") */
-.earlyBtn {
-  border: 1.5px solid rgb(255 228 160 / 0.92);
-  border-radius: 8px;
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.5) 0%, rgb(255 255 255 / 0.1) 20%, rgb(255 255 255 / 0) 48%),
-    radial-gradient(130% 150% at 50% 115%, rgb(255 186 40 / 0.98) 0%, rgb(226 128 0 / 0.86) 42%, rgb(96 44 0 / 0.8) 100%);
-  color: #fff6d6;
-  text-shadow: 0 2px 0 rgb(70 30 0 / 0.85), 0 0 22px rgb(255 214 110 / 0.7);
-  box-shadow:
-    inset 0 1.5px 0 rgb(255 255 255 / 0.95),
-    inset 0 22px 30px -22px rgb(255 244 200 / 0.75),
-    inset 0 -26px 34px -14px rgb(60 24 0 / 0.75),
-    0 7px 0 rgb(128 66 0 / 0.95),
-    0 10px 0 #2a1500,
-    0 30px 64px -8px rgb(255 170 30 / 0.7);
-}
-.pendingGate{min-height:182px}
-/* The countdown to the close above the button (2026-12-24); .pendingClock holds its place until the browser knows the time. */
-.clock{margin:0 auto 6px;text-align:center}
-.pendingGate.pendingClock{min-height:322px}

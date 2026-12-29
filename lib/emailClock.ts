@@ -1,4 +1,5 @@
 import { inflateSync } from "node:zlib";
+import { addDays, dayIn, startOfDay } from "@/lib/tz";
 import { ART } from "./emailClockArt";
 
 // The countdown in the launch emails: a GIF drawn when the email is opened, so it shows the time left at that
@@ -7,10 +8,30 @@ import { ART } from "./emailClockArt";
 // copied into frames, so an open costs a few milliseconds and no image library.
 // In an email's text: [countdown: bible] on its own line (lib/mail.ts).
 
-export const CLOCKS: Record<string, { close: string; words: string }> = {
+type Clock = { close: string; words: string; cohort?: boolean };
+export const CLOCKS: Record<string, Clock> = {
   // app/free/bible/launch.ts LAUNCH.close
   bible: { close: "2026-12-28T05:00:00Z", words: "Sales close December 27 at midnight, New York time." },
 };
+
+const NY = "America/New_York";
+
+// Shared by everyone with the same last day. The image carries no invite or buyer data.
+export const bibleClockId = (close: number) => `bible-${dayIn(close - 1, NY)}`;
+
+export function emailClock(id: string): Clock | undefined {
+  if (Object.hasOwn(CLOCKS, id)) return CLOCKS[id];
+  const lastDay = /^bible-(20\d{2}-\d{2}-\d{2})$/.exec(id)?.[1];
+  if (!lastDay) return;
+  const day = Date.parse(lastDay);
+  if (!Number.isFinite(day) || new Date(day).toISOString().slice(0, 10) !== lastDay) return;
+  const date = new Date(day).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+  return {
+    close: new Date(startOfDay(addDays(lastDay, 1), NY)).toISOString(),
+    words: `Your invitation closes at the end of ${date}, New York time.`,
+    cohort: true,
+  };
+}
 
 const { width: W, height: H, palette, digitW: DW, digitH: DH, digitY: Y, digitX: X } = ART;
 const FRAMES = 90;
@@ -78,7 +99,10 @@ function lzw(px: Uint8Array): Buffer {
 const u16 = (n: number) => [n & 255, n >> 8];
 
 /** The GIF for `ms` milliseconds left: one frame a second, played once. */
-export function clockGif(ms: number): Buffer {
+export function clockGif(ms: number, cohort = false): Buffer {
+  // The original 158px artwork has “DECEMBER 27” in its bottom 28px (tools/email_clock.mjs).
+  // Crop that footer for each new cohort and put its actual date in live text below the GIF.
+  const height = cohort ? Math.round(H * 130 / 158) : H;
   art ??= { base: inflateSync(Buffer.from(ART.base, "base64")), digits: inflateSync(Buffer.from(ART.digits, "base64")) };
   const { base, digits } = art;
   const draw = (into: Uint8Array, stride: number, x0: number, y0: number, d: number) => {
@@ -88,11 +112,11 @@ export function clockGif(ms: number): Buffer {
     Buffer.concat([Buffer.from([0x21, 0xf9, 4, 4, ...u16(delay), 0, 0, 0x2c, ...u16(x), ...u16(y), ...u16(w), ...u16(h), 0]), lzw(px)]);
 
   let now = clockDigits(ms);
-  const screen = new Uint8Array(base);
+  const screen = new Uint8Array(base.subarray(0, W * height));
   now.forEach((d, i) => draw(screen, W, X[i], Y, d));
   // Screen: W x H, a global table of 32 colours.
-  const out: Buffer[] = [Buffer.from("GIF89a"), Buffer.from([...u16(W), ...u16(H), 0b11110100, 0, 0]), Buffer.from(palette.flat()), image(0, 0, W, H, screen, 100)];
-  for (let f = 1; f < FRAMES && ms - f * 1000 > -1000; f++) {
+  const out: Buffer[] = [Buffer.from("GIF89a"), Buffer.from([...u16(W), ...u16(height), 0b11110100, 0, 0]), Buffer.from(palette.flat()), image(0, 0, W, height, screen, 100)];
+  for (let f = 1; f < FRAMES && ms - f * 1000 >= 0; f++) {
     const then = clockDigits(ms - f * 1000);
     // Only the part that changes is drawn again: one box around the digits that are different.
     const changed = then.flatMap((d, i) => (d === now[i] ? [] : [i]));

@@ -165,8 +165,7 @@ const DRUNK_GROOVES: Product = {
   offers: drunkGrooves.offers,
 };
 
-// MIDI DRUMS BIBLE (2026-12-21 launch): €297, the Collector Box add-on (first 10), no upsells.
-// Its launch hours and the box cap are enforced in the checkout APIs (lib/bibleGate.ts).
+// MIDI DRUMS BIBLE is invitation-only. Preserve the historical bump keys for paid downloads.
 const BIBLE: Product = {
   kind: "code",
   slug: bible.slug,
@@ -309,6 +308,7 @@ export function offeredBumps(f: Product): readonly Bump[] {
  * doesn't offer are dropped, so nothing unpriced can ride along.
  */
 export function pickedBumps(f: Product, body: { bump?: unknown; bumps?: unknown }): Bump[] {
+  if (f.slug === bible.slug) return [];
   const ids = body.bumps;
   if (Array.isArray(ids)) return offeredBumps(f).filter((b) => ids.includes(b.id));
   return body.bump === true && f.bump ? [f.bump] : [];

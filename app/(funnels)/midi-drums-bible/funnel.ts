@@ -3,7 +3,7 @@ import { LAUNCH, launchNow } from "@/app/free/bible/launch";
 // MIDI DRUMS BIBLE: the €297 flagship launched on December 21, 2026 (owner 2026-11-22: "proviamo 297
 // come prezzo", name "Ci sta"), sold on the Cymatics model (owner 2026-11-29: "we're modeling it after
 // them"): the list gets in 1 hour early, 10 optional Collector Boxes, launch week to Dec 27.
-// Everything that isn't layout lives here; the launch times in app/free/bible/launch.ts. Claims: ./BRIEF.md.
+// From Dec 28, new paid orders unlock a private series (lib/bibleSeries.ts). No physical box. Claims: ./BRIEF.md.
 
 import { BIBLE_RELEASE, PACK_PARTS, PART_FILES, PART_NAMES } from "./parts";
 

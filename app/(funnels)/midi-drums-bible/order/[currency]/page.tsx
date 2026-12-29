@@ -1,9 +1,6 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { EARLY_COOKIE, EG_COOKIE, biblePhase, boxOpen, verifyEarly } from "@/lib/bibleGate";
-import { egMode, readEg } from "@/lib/bibleEvergreen";
-import { EVERGREEN } from "../../evergreen";
+import { bibleAccess } from "@/lib/bibleGate";
 import { getFunnel, nextStep, resolveFunnel } from "@/lib/funnels";
 import { money } from "@/lib/launch";
 import { CURRENCIES, type Currency, listOf } from "@/lib/geo";
@@ -21,7 +18,8 @@ import { withSkin } from "../../../skin";
 import { fill, wordsFor } from "@/lib/words";
 import { ORDER } from "../../words";
 import { EndsIn } from "../../EndsIn";
-import { LAUNCH, testNow } from "@/app/free/bible/launch";
+import { canBuy } from "@/lib/bibleSeries";
+import { launchNow, testNow } from "@/app/free/bible/launch";
 import { badgeSet, glassSet } from "../../artwork";
 import { B } from "../../../top-hits-midi-bundle/Lines";
 import { funnel } from "../../funnel";
@@ -31,13 +29,7 @@ import skin from "../../../famous-beats-bundle/order.module.css";
 import opt from "../options.module.css";
 import green from "../green.module.css";
 
-// The MIDI DRUMS BIBLE order page: Drunk Swing Grooves' (TOP HITS' template with the MIDI Drum Kit's
-// form), with this pack's picture, words and the Collector Box. Rendered on every visit, because it
-// follows the launch (lib/bibleGate.ts): before 11 AM New York on Dec 21 it sends you back to the sales
-// page, from 11 AM only the early-access list (its signed cookie) gets in, from 12 PM everyone, and when the launch week is over (Dec 28 05:00 UTC) it sends you back again: the pack is off sale; the box
-// is closed for new orders. ?preview=open: the owner's look at any time
-// (the checkout APIs still refuse a payment before the hour).
-
+// A personal invitation is checked here, again on the lead and before payment.
 export const dynamic = "force-dynamic";
 
 const FALLBACK_COUNTRY: Record<Currency, string> = { eur: "IT", usd: "US", gbp: "GB", chf: "CH" };
@@ -77,22 +69,14 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function OrderPage({ params, searchParams }: { params: Promise<{ currency: string }>; searchParams: Promise<{ preview?: string; eg?: string }> }) {
+export default async function OrderPage({ params, searchParams }: { params: Promise<{ currency: string }>; searchParams: Promise<{ preview?: string }> }) {
   const { currency } = (await params) as { currency: Currency };
   if (!CURRENCIES.includes(currency)) notFound();
   const shop = listOf(currency);
   const gift = money(GIFT_CENTS / 100, shop);
-  const query = await searchParams;
-  const preview = query.preview === "open";
-  const phase = biblePhase();
-  const jar = await cookies();
-  const early = verifyEarly(jar.get(EARLY_COOKIE)?.value);
-  // After the December launch week: open only inside this person's own evergreen launch week (lib/bibleEvergreen.ts).
-  const eg = phase === "closed" && egMode() !== "off" ? readEg(query.eg ?? jar.get(EG_COOKIE)?.value) : null;
-  const egOpen = Boolean(eg && Date.now() >= eg.opens && Date.now() < eg.closes + EVERGREEN.graceMs);
-  if (!preview && (phase === "before" || (phase === "closed" && !egOpen) || (phase === "early" && !early))) redirect(`/${funnel.slug}`);
-  const closeAt = egOpen && eg ? new Date(eg.closes).toISOString() : LAUNCH.close;
-  const withBox = funnel.boxCap > 0 && (preview || (await boxOpen()));
+  const preview = (await searchParams).preview === "open";
+  const access = preview ? null : await bibleAccess();
+  if (!preview && (!access || !canBuy(access.series, launchNow()))) redirect(`/${funnel.slug}`);
   // What it sells, as dashboard → Products has it (../../offer.ts); saving there revalidates the page.
   const product = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   // Its words, with the dashboard's edits (funnel map → Edit).
@@ -102,7 +86,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
     payLater: ORDER.payLater, payments: ORDER.payments,
     form: { ...edited.form, pay: ORDER.form.pay, paypalNote: ORDER.form.paypalNote },
   };
-  const offer = await orderOffer(currency, product, ORDER.bumps, withBox);
+  const offer = await orderOffer(currency, product);
 
   return (
     <main className={`${s.page} ${green.green} ${opt.checkout} ${fontVars} ${inter.variable} ${poppins.variable}`}>
@@ -112,7 +96,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </>}
       <div className={`${base.redbar} ${skin.dk} ${opt.strip}`}>
         <B text={fill(w.redbar, { price: money(offer.price, currency) })} />
-        <EndsIn close={closeAt} label={ORDER.ends} testNow={testNow()} />
+        {access && <EndsIn remaining={access.series.close - launchNow()} label={ORDER.ends} frozen={testNow() !== null} />}
       </div>
       <header className={opt.heading}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -243,7 +227,7 @@ export default async function OrderPage({ params, searchParams }: { params: Prom
       </section>
 
       <footer className={s.footer}>
-        © 2026 {funnel.brand} - <a href={funnel.legal.terms}>Terms and Conditions</a> -{" "}
+        © {new Date(launchNow()).getUTCFullYear()} {funnel.brand} - <a href={funnel.legal.terms}>Terms and Conditions</a> -{" "}
         <a href={funnel.legal.privacy}>Privacy Policy</a> - <a href={funnel.legal.refund}>Refund Policy</a> -{" "}
         <b>Contact:</b> <a href={`mailto:${funnel.support}`}>{funnel.support}</a>
       </footer>

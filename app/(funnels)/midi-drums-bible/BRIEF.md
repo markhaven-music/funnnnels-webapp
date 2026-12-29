@@ -3,16 +3,13 @@
 Every claim on the pages must be in this file. Rules: `.claude/skills/grind-funnel-page`. Launch model: Cymatics
 ("we're modeling it after them", owner 2026-11-29; playbook https://claude.ai/artifact/JtzmqQ1m3biANGeKvBz1N3).
 
-## Evergreen launch · built 2026-12-28, not live until the owner says yes
+## Private launch after purchase · 2026-12-28
 
-Owner, 2026-12-28: "voglio che questo lancio diventi evergreen e ogni vendita deve vedere lo stesso identico lancio, però ogni persona vede il suo lancio", and a last call 30 minutes before the close ("non si deve mandare un'altra email tipo urgente?").
+The original public launch has ended. The owner confirmed personal invitations for new GRIND STUDIO purchases only and a single payment of 297 with the same six bonuses, including the gift card. The dates and public availability below describe the December event.
 
-- Who: every contact who joins the list from `BIBLE_EVERGREEN_SINCE` on, subscribed, not a buyer of the pack. Nobody from before (the December launch) is added. Switch: `BIBLE_EVERGREEN` = on | dry | off (off by default), table `bible_evergreen` (db/bible-evergreen.sql).
-- One person's launch (`evergreen.ts`): video 1 at the first 11 AM New York at least 20 h after joining (day 0), the pack opens for them at 12 PM New York on day 7, their deadline is midnight New York at the end of day 13. Same offer as the launch: 297, the pack and the 6 bonuses, the gift card (issued for an order inside their window, lib/gift.ts).
-- Emails (`evergreen-emails.ts`, 17): the December emails in order, as one story: video 1, EXODUS sample, video 2, REVELATION sample, video 3, ORACLE + gift card + PSALMS + Drunk Swing Grooves II, tips, "dropping today", out now, then the launch-week emails, "bad news", "7 hours", "3 hours" and the new "30 minutes". Left out: the Famous Beats bonus and its fix, the Collector Box, the early-access hour and list, texts, any guarantee or refund. Every launch-week email carries the person's own countdown.
-- Deadline: every link of those emails carries a signed token (`?eg=`, lib/bibleEvergreen.ts) that the sales page keeps in a cookie: before their opening the page shows their countdown, then the button and the countdown to their close, then "off sale". The page's "December 27" becomes their last day. The order page and the checkout APIs accept the token, or the address the emails went to, and nothing else (lib/bibleGate.ts). The free videos show their own dates; video 4 (its voice names Dec 27) is never shown, its step is the sales page.
-- Visitors without a token see the page as it is now: off sale.
-- Test: `POST /api/bible-evergreen/test {to, step?, phase?: "open"}` (admin) sends the emails to one address; `node --test tools/bible-evergreen.test.mjs`.
+- The first eligible paid main order after the public close starts a single invitation per buyer. No import of the December list. Find it on the confirmation page and in the buyer’s account. Email follows the existing subscription status.
+- Each New York purchase date has its own schedule. Videos 1 to 3 open on days 0, 7 and 14. Video 4 opens with checkout on day 20 at noon, or at 11 AM for those who joined the new early list. Sales close at the end of day 26. The link never restarts the clock. See `lib/bibleSeries.ts` and `docs/email.md`.
+- Existing owners retain downloads and ORACLE. The Collector Box and TOP HITS add-on remain retired. The 60-day quality guarantee and shop gift card stay in place.
 
 ## Six-bonus launch update · 2026-12-23, live from 2026-12-24
 

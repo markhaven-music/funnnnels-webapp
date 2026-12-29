@@ -1,3 +1,4 @@
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 import type { Metadata } from "next";
 import poppins from "@/app/_fonts/poppins-400-500-600-700-800.module.css";
 import { cookies } from "next/headers";
@@ -111,6 +112,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
               );
             })}
           </ul>
+          {!purchases.some(p => p.funnel === BIBLE_FUNNEL) && <BibleInvite account={session.e} />}
         </section>
       ) : (
         <section className={a.card}>

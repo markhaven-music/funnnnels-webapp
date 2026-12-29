@@ -1,3 +1,4 @@
+import { INVITE_COOKIE } from "@/lib/bibleInvites";
 import { NextResponse } from "next/server";
 import { LANG_COOKIE, SESSION_COOKIE, isLang } from "@/lib/account";
 
@@ -14,6 +15,7 @@ export async function GET(req: Request) {
 
 export async function POST() {
   const res = new NextResponse(null, { status: 303, headers: { location: "/account" } });
+  res.cookies.set(INVITE_COOKIE, "", { path: "/", maxAge: 0 });
   res.cookies.set(SESSION_COOKIE, "", { path: "/", maxAge: 0 });
   return res;
 }

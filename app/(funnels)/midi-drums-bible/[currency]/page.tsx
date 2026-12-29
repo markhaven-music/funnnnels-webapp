@@ -1,8 +1,4 @@
-import Landing from "./Landing";
+export { default, metadata } from "./Landing";
 
-export { generateStaticParams, metadata } from "./Landing";
-export const revalidate = 60;
-
-export default function BiblePage({ params }: { params: Promise<{ currency: string }> }) {
-  return <Landing params={params} />;
-}
+// An invitation belongs to the signed-in buyer. Never share HTML between visitors.
+export const dynamic = "force-dynamic";

@@ -1,3 +1,4 @@
+import { BibleInvite } from "@/app/(funnels)/BibleInvite";
 import type { Metadata } from "next";
 import { after } from "next/server";
 import { BRAND } from "@/app/(funnels)/_kit/brand";
@@ -96,6 +97,7 @@ export default async function ShopThankYou({
           </div>
         )}
       </section>
+      <BibleInvite order={order} from={SHOP_SLUG} />
     </ShopFrame>
   );
 }

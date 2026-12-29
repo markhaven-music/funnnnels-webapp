@@ -1,3 +1,4 @@
+import { INVITE_COOKIE } from "@/lib/bibleInvites";
 import { NextResponse } from "next/server";
 import { SESSION_COOKIE, SESSION_DAYS, readLink, sessionToken } from "@/lib/account";
 
@@ -10,6 +11,7 @@ export async function GET(req: Request) {
   const claims = readLink(new URL(req.url).searchParams.get("t"));
   if (!claims) return new NextResponse(null, { status: 303, headers: { location: "/account?expired=1" } });
   const res = new NextResponse(null, { status: 303, headers: { location: "/account" } });
+  res.cookies.set(INVITE_COOKIE, "", { path: "/", maxAge: 0 });
   res.cookies.set(SESSION_COOKIE, sessionToken(claims.e, claims.l), {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",

@@ -19,10 +19,36 @@ Vercel), from one job:
 | Sequences | a contact gets the trigger tag → step 1, step 2 N hours later…; a sequence can be for one language | Dashboard → Automations |
 | Broadcasts | now or at a time, to a tag or everyone subscribed | Dashboard → Broadcasts |
 | Launch emails | their scheduled time | Dashboard → Launches |
-| MIDI DRUMS BIBLE evergreen launch | 17 emails on each new subscriber's own clock, from video 1 to "30 minutes" before their own deadline; stops when they buy. Off until `BIBLE_EVERGREEN=on` | `app/(funnels)/midi-drums-bible/evergreen-emails.ts`, `lib/bibleEvergreen.ts` |
+| MIDI DRUMS BIBLE invitations | After a qualifying paid GRIND STUDIO purchase, on the buyer's own schedule | `lib/bibleSeries.ts`, `lib/bibleEmails.ts` |
 
 Orders are recorded (`lib/sales.ts`) by the Stripe webhook, the PayPal return
 and every thank-you page; Stripe/PayPal stay the judge of what's paid.
+
+## MIDI DRUMS BIBLE invitations
+
+Day 0 is the first qualifying purchase. The schedule uses New York calendar
+days across daylight saving changes. Each email has a one-hour send window.
+The outbox claims each step once and skips missed windows, unsubscribed
+contacts and BIBLE buyers. Buying another pack does not restart the series.
+
+| Day | New York time | Message |
+| --- | --- | --- |
+| 0 | Two hours after purchase | Video 1 |
+| 7 and 14 | 10 AM | Videos 2 and 3 |
+| 12 and 16 | 10 AM | EXODUS and REVELATION free samplers |
+| 19 | 10 AM | Early access invitation for anyone who hasn't joined |
+| 20 | 11 AM for the list, noon otherwise | Video 4 and the offer. Each buyer gets one opening email. |
+| 21, 22, 23 and 25 | 11 AM | ORACLE, FAQ, PSALMS and Drunk Swing Grooves II |
+| 26 | 11 AM and 9 PM | Last day and evening reminder |
+
+Checkout closes when day 27 starts in New York. Each sales email uses
+`[countdown: bible-YYYY-MM-DD]` with the last day of the buyer's offer.
+The image URL contains only that date. The date also appears below the image
+and in the plain-text message. Old emails with `[countdown: bible]` keep
+their original deadline. The guarantee stays on the site.
+
+Run `tsx --test tools/bible-emails.test.mjs` to check the schedule, links
+and countdowns locally without sending mail.
 
 ## What they bring in
 
@@ -77,7 +103,8 @@ twice an hour from the email cron (the IAM user `funnnnels-ses` may call
   say what comes next, with no link.
 - **A launch email carries the countdown to the close** (owner 2026-12-24:
   "devi mettere il countdown sulla pagina e sulle email"): the line
-  `[countdown: bible]` on its own. It is a picture drawn at the moment the
+  `[countdown: bible]` on its own for the original launch, or the dated
+  version above for buyer invitations. It is a picture drawn at the moment the
   email is opened (`/api/checkout/countdown`, `lib/emailClock.ts`: add a launch
   to `CLOCKS`), not a link; mail apps that hide pictures show the closing time
   in words. Its look: `tools/email_clock.mjs`.

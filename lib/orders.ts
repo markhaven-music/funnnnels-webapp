@@ -1,3 +1,4 @@
+import { BIBLE_FUNNEL } from "@/lib/bibleCounts";
 import { isCurrency, priceIn } from "@/lib/geo";
 import type Stripe from "stripe";
 import { stripe, stripeConfigured } from "@/lib/stripe";
@@ -8,6 +9,7 @@ import { SHOP_SLUG, shopItems } from "@/lib/shop";
 import { supabase } from "@/lib/supabase";
 
 export type Order = {
+  created?: number; // Provider timestamp in milliseconds, independent of receipt visits.
   id: string;
   // "gift": an order a gift card paid in full (lib/gift.ts): no payment, its id is gf_… and it lives in `orders`.
   provider: "stripe" | "paypal" | "gift";
@@ -120,6 +122,7 @@ export function orderFromIntent(intent: Stripe.PaymentIntent): Order {
   if (!offer && intent.metadata.bump) items.push(...intent.metadata.bump.split(","));
   return {
     id: intent.id,
+    created: intent.created * 1000,
     provider: "stripe",
     status: intent.status,
     email: intent.receipt_email,
@@ -222,8 +225,10 @@ async function getPayPalOrder(id: string, funnelSlug: string): Promise<Order | n
     return {
       id,
       provider: "paypal",
+      created: Date.parse(capture?.create_time ?? order.create_time ?? "") || undefined,
       status,
-      email: order.payer?.email_address ?? meta.e ?? null,
+      email: made && funnelSlug === BIBLE_FUNNEL && meta.i === 1 && typeof meta.e === "string"
+        ? meta.e : order.payer?.email_address ?? meta.e ?? null,
       amount: Number(unit.amount.value),
       currency,
       items,

@@ -1,38 +1,40 @@
-import { LAUNCH } from "@/app/free/bible/launch";
+import { launchNow } from "@/app/free/bible/launch";
+import { invitationFor, invitePath, qualifies } from "@/lib/bibleInvites";
+import { canBuy, episodeAt, formatDay, opensAt } from "@/lib/bibleSeries";
+import type { Order } from "@/lib/orders";
+import { noteSale } from "@/lib/sales";
+import s from "./BibleInvite.module.css";
 
-// Bottom of every funnel's thank-you page until the MIDI DRUMS BIBLE list gets in
-// (LAUNCH.early): a buyer who just paid is the warmest person we have, so we invite
-// them to the early-access list (owner 2026-12-13, "push the list"). Inline styles so
-// it looks the same on every funnel's thank-you page; below the downloads, never above.
-export function BibleInvite({ from }: { from: string }) {
-  if (Date.now() >= Date.parse(LAUNCH.early)) return null;
-  const href = `/free/bible/notify?utm_source=thankyou&utm_medium=funnel&utm_campaign=${encodeURIComponent(from)}`;
+type Props = { from: string; order: Order | null } | { account: string };
+
+// Always below the downloads. Some thank-you pages persist their orders with
+// after(), so the first render may beat the webhook. noteSale is idempotent.
+export async function BibleInvite(props: Props) {
+  const account = "account" in props;
+  if (!account && (!props.order || !qualifies(props.order, props.from))) return null;
+  const email = account ? props.account : props.order!.email!;
+  let access = await invitationFor(email).catch(() => null);
+  if (!account && !access) {
+    await noteSale(props.order, props.from);
+    access = await invitationFor(email).catch(() => null);
+  }
+  if (!access) return null;
+  const { series, id } = access;
+  const now = launchNow();
+  const open = canBuy(series, now);
+  const lesson = episodeAt(series, now);
+  const href = invitePath(id, open ? "/midi-drums-bible" : "/free/bible/" + lesson, account ? "account" : "thankyou");
   return (
-    <section
-      style={{
-        background: "#0b0b0b", color: "#fff", padding: "40px 22px", margin: "48px auto 0",
-        maxWidth: 640, textAlign: "center", borderRadius: 6,
-      }}
-    >
-      <p style={{ fontSize: 13, letterSpacing: 2, textTransform: "uppercase", opacity: 0.7, margin: 0 }}>December 21</p>
-      <h2 style={{ fontSize: 28, lineHeight: 1.15, margin: "10px 0 12px", fontWeight: 800 }}>
-        Your drums will never sound
-        <br />
-        like a beginner&apos;s again.
-      </h2>
-      <p style={{ fontSize: 17, lineHeight: 1.5, margin: "0 auto 22px", maxWidth: 460, opacity: 0.9 }}>
-        On December 21 we drop the MIDI DRUMS BIBLE: the drums of 48 styles, built the way hits are built.
-        The list gets in one hour before everyone else.
-      </p>
-      <a
-        href={href}
-        style={{
-          display: "inline-block", background: "#fff", color: "#000", fontWeight: 800, fontSize: 18,
-          padding: "16px 30px", borderRadius: 6, textDecoration: "none",
-        }}
-      >
-        Get early access →
-      </a>
+    <section className={s.card} data-clarity-mask="True">
+      <img src="/funnels/midi-drums-bible/v3/box-glass-640.webp?v=2" alt="" width={148} height={191} loading="lazy" />
+      <div>
+        <span>MIDI DRUMS BIBLE · Your invitation</span>
+        <h2>{open ? "Your launch week is here." : ["", "Why your beats stay loops", "From intro to outro", "Find drums for your loop"][lesson]}</h2>
+        <p>{open
+          ? "Get 1,920 full drum tracks in 48 styles and six bonuses. Your invite closes at the end of " + formatDay(series.close - 1) + ", New York time."
+          : (lesson === 1 ? "You’re just in time for the launch. " : "") + "Watch the series before the pack opens on " + formatDay(opensAt(series)) + " at " + (series.listed ? "11 AM" : "noon") + " New York time."}</p>
+        <a href={href} rel="noreferrer">{open ? "Get the MIDI DRUMS BIBLE" : "Watch video " + lesson}</a>
+      </div>
     </section>
   );
 }

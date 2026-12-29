@@ -1,3 +1,6 @@
+import { bibleDeliveries } from "@/lib/bibleDelivery";
+import { invitationFor, invitePath } from "@/lib/bibleInvites";
+import { canBuy } from "@/lib/bibleSeries";
 import { priceIn, isCurrency, listOf } from "@/lib/geo";
 import { ABANDON_SERIES_FUNNELS, abandonSeries, statedPrice } from "@/lib/abandonCopy";
 import { receiptFiles } from "@/app/(funnels)/midi-drums-bible/receipt";
@@ -9,9 +12,7 @@ import { SIGN, type Currency } from "@/lib/geo";
 import { noteGift, type GiftCard } from "@/lib/gift";
 import { KIT_HOME, SHOP_HOME } from "@/lib/liveUrl";
 import { money } from "@/lib/launch";
-import { CLICK_ORIGIN, card, letter, resumeToken, type CardButton } from "@/lib/mail";
-import { EG_EMAILS } from "@/app/(funnels)/midi-drums-bible/evergreen-emails";
-import { egMode, egVars, enrollNew, personalOf, signEg, stepTime, withToken, type EgRow } from "@/lib/bibleEvergreen";
+import { card, letter, resumeToken, type CardButton } from "@/lib/mail";
 import { mailCopy } from "@/lib/mailCopy";
 import { getLaunch } from "@/lib/products";
 import { orderTitle, shopLabels, type ShopLabel } from "@/lib/shop";
@@ -26,8 +27,7 @@ import { supabase } from "@/lib/supabase";
 //      "💾 Backup Link" 10 minutes later (ClickFunnels' habit, for buried emails);
 //   2. abandoned checkouts: the MIDI Drum Kit's three emails (15 min, 6 h, 18 h
 //      apart), the others' one reminder an hour after step 1, never to a buyer;
-//   3. sequences: the next step of every contact whose time has come, then the
-//      MIDI DRUMS BIBLE evergreen launch (lib/bibleEvergreen.ts) on each person's own clock;
+//   3. sequences: the next step of every contact whose time has come;
 //   4. broadcasts and launch emails: the next batch of their audience.
 // Sends are paced to SES's per-second rate (EMAIL_RATE, 1 in the sandbox, 14
 // once production access is granted) and stop before the function's time runs out.
@@ -102,7 +102,7 @@ export async function runOutbox({ budgetMs = 50_000, dryRun = false } = {}): Pro
     run.report.stopped = "SES is not set up (SES_* and EMAIL_FROM)";
     return run.report;
   }
-  for (const step of [receipts, backups, reminders, sequences, bibleEvergreen, broadcasts, launchEmails]) {
+  for (const step of [receipts, backups, reminders, sequences, bibleLaunch, broadcasts, launchEmails]) {
     if (run.over) break;
     try {
       await step(run);
@@ -358,7 +358,9 @@ async function reminders(run: Run) {
     // page's button for their download and never meant to order (11-05: "Yes, stop
     // them"); the Drum Kit follow-up of db/free-packs-kit.sql writes to them instead.
     const freePack = Array.isArray(contact?.tags) && contact.tags.includes("free-pack");
-    if (!f || bought || freePack || (contact && contact.status !== "subscribed")) {
+    const invitation = row.funnel === BIBLE_FUNNEL ? await invitationFor(row.email) : null;
+    const closed = row.funnel === BIBLE_FUNNEL && (!invitation || !canBuy(invitation.series, now) || contact?.status !== "subscribed");
+    if (!f || bought || closed || freePack || (contact && contact.status !== "subscribed")) {
       await done();
       continue;
     }
@@ -375,7 +377,8 @@ async function reminders(run: Run) {
     const first = (row.name ?? "").trim().split(/\s+/)[0]?.slice(0, 40) ?? "";
     // The series says "I've saved your cart": its link opens the order page on step 2
     // with their name and email filled (lib/mail.ts resumeToken, read by OrderForm.tsx).
-    const order = `${f.home ?? BRAND_ORIGIN}${checkoutPages(f, row.lang).orderPage}`;
+    const path = checkoutPages(f, row.lang).orderPage;
+    const order = (f.home ?? BRAND_ORIGIN) + (invitation ? invitePath(invitation.id, path, "reminder") : path);
     const url = series ? `${order}?c=${resumeToken({ funnel: row.funnel, email: row.email, name: row.name })}` : order;
     // The series' emails count apart in Insights (<funnel>/1, /2, /3); the single reminder is <funnel>.
     const ref = series ? `${row.funnel}/${sent + 1}` : row.funnel;
@@ -410,6 +413,18 @@ async function reminders(run: Run) {
       run.report.notes.push(`reminder ${ref}/${row.email}: ${errorText(err)}`);
       if (run.over) return;
     }
+  }
+}
+
+async function bibleLaunch(run: Run) {
+  const now = Date.now();
+  // Same five-minute cadence as the order sweep. Never send from preview.
+  if (!run.dryRun && (process.env.VERCEL_ENV !== "production" || new Date(now).getUTCMinutes() % 5)) return;
+  for await (const { to, subject, body, ref } of bibleDeliveries(now)) {
+    if (run.over || run.sandbox) return;
+    const sent = await sendOnce(run, "launch", ref, to, () =>
+      letter({ to, subject, body, lang: to.lang, track: { kind: "launch", ref } }));
+    if (sent === "sent") run.report.launch++;
   }
 }
 
@@ -475,79 +490,6 @@ async function sequences(run: Run) {
           : { next_position: r.next_position + 1, status: "done" },
       );
     }
-    if (sent === "sent") run.report.sequence++;
-  }
-}
-
-// ─── 3b. the MIDI DRUMS BIBLE evergreen launch ─────────────────────
-// Every new subscriber gets the December launch on their own clock (app/(funnels)/midi-drums-bible/evergreen.ts):
-// enrolled here the minute after they join, then each email at its own time. A buyer gets no more. An email that
-// is hours late (an outage) is skipped, never sent at the wrong moment ("3 hours left" after the deadline).
-
-const EG_STALE_MS = 6 * 3_600_000;
-const EG_BUYER_TAGS = ["buyer-midi-drums-bible", "owns-midi-drums-bible"];
-
-async function bibleEvergreen(run: Run) {
-  const mode = egMode();
-  if (mode === "off") return;
-  const dry = run.dryRun || mode === "dry";
-  const added = await enrollNew(200, dry);
-  if (added) run.report.notes.push(`bible evergreen: ${dry ? "would enroll" : "enrolled"} ${added}`);
-  const db = supabase();
-  const { data, error } = await db
-    .from("bible_evergreen")
-    .select("*")
-    .eq("status", "active")
-    .lte("next_at", new Date().toISOString())
-    .order("next_at")
-    .limit(100);
-  if (error) throw error;
-  let counts: Record<string, number> | null = null;
-  for (const r of (data ?? []) as EgRow[]) {
-    if (run.over) return;
-    const set = (patch: Partial<EgRow>) => db.from("bible_evergreen").update(patch).eq("email", r.email);
-    const p = personalOf(r);
-    const step = EG_EMAILS[r.next_step];
-    if (!step) {
-      if (!dry) await set({ status: "done" });
-      continue;
-    }
-    const following = EG_EMAILS[r.next_step + 1];
-    const advance = (): Partial<EgRow> =>
-      following ? { next_step: r.next_step + 1, next_at: new Date(stepTime(following, p.day0)).toISOString() } : { next_step: r.next_step + 1, status: "done" };
-    const { data: contact } = await db.from("contacts").select("email, name, lang, status, tags").eq("email", r.email).maybeSingle();
-    if (!contact || contact.status !== "subscribed") {
-      if (!dry) await set({ status: "left" });
-      continue;
-    }
-    if (((contact.tags ?? []) as string[]).some((t) => EG_BUYER_TAGS.includes(t)) || (await hasPaidOrder(BIBLE_FUNNEL, r.email))) {
-      if (!dry) await set({ status: "bought" });
-      continue;
-    }
-    const at = stepTime(step, p.day0);
-    if (Date.now() > at + EG_STALE_MS || (step.day >= 7 && Date.now() >= p.closes)) {
-      run.report.notes.push(`bible evergreen: skipped ${step.id} for ${r.email}, too late`);
-      if (!dry) await set(advance());
-      continue;
-    }
-    if (dry) {
-      run.report.notes.push(`bible evergreen: would send ${step.id} to ${r.email}`);
-      continue;
-    }
-    counts ??= await bibleCounts();
-    const token = signEg(r.email, p);
-    const filled = applyBibleCounts(withToken(step.body, token), counts);
-    const vars = { ...filled.vars, ...egVars(r) };
-    const ref = `bible-eg:${step.id}`;
-    const clock = { src: `${CLICK_ORIGIN}/api/checkout/countdown?c=eg&t=${encodeURIComponent(token)}`, words: `Sales close ${vars.close_date} at midnight, New York time.` };
-    const sent = await sendOnce(run, "sequence", ref, contact, () =>
-      letter({ to: contact, subject: step.subject, preheader: step.preheader, body: filled.body, vars, lang: contact.lang, track: { kind: "sequence", ref }, clock }),
-    );
-    if (sent === "retry") {
-      if (run.over || run.sandbox) return;
-      continue;
-    }
-    await set(advance());
     if (sent === "sent") run.report.sequence++;
   }
 }

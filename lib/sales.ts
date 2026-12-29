@@ -1,3 +1,4 @@
+import { inviteBuyer } from "@/lib/bibleInvites";
 import type { Currency } from "@/lib/geo";
 import { BIBLE_FUNNEL } from "@/lib/bibleCounts";
 import { productsOfOrders, ownsTags } from "@/lib/catalog";
@@ -63,6 +64,11 @@ export async function recordSale(order: Order, funnel: string, lang?: string | n
     console.error(`order ${order.id}: its gift card's hold was not settled`, err);
   }
   if (funnel === BIBLE_FUNNEL) await noteGift(order, funnel);
+
+  // Private BIBLE series. This cannot block a receipt or change marketing consent.
+  if (f.brand === "GRIND STUDIO") {
+    await inviteBuyer(order, funnel).catch(() => console.error("BIBLE invitation registration failed"));
+  }
 
   // A new buyer: tag them (which can start a sequence, db/email.sql).
   if (inserted?.length && email) {

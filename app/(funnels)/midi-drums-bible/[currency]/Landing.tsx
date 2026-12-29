@@ -1,20 +1,21 @@
 import type { Metadata } from "next";
-import type { ReactNode } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { bibleAccess } from "@/lib/bibleGate";
+import { type BibleSeries, canBuy, episodeAt, formatDay } from "@/lib/bibleSeries";
 import { getFunnel, resolveFunnel } from "@/lib/funnels";
 import { CURRENCIES, type Currency, type PriceList, listOf, priceIn } from "@/lib/geo";
 import { GIFT_CENTS } from "@/lib/giftMath";
 import { money } from "@/lib/launch";
 import { fill } from "@/lib/words";
-import { LAUNCH, testNow } from "@/app/free/bible/launch";
+import { launchLink, launchNow, testNow } from "@/app/free/bible/launch";
+import RefreshAt from "@/app/free/bible/RefreshAt";
 import { Beacon } from "../../Beacon";
 import { Cta } from "../../jazz-midi-pack/Cta";
 import { display } from "../../jazz-midi-pack/fonts";
 import { Tracking } from "../../top-hits-midi-bundle/Tracking";
 import { Rich } from "../../drunk-swing-grooves/Rich";
 import s from "../../drunk-swing-grooves/landing.module.css";
-import { BuyGate, EvergreenDates } from "../BuyGate";
-import { egMode } from "@/lib/bibleEvergreen";
+import { InvitationClock } from "../BuyGate";
 import { funnel } from "../funnel";
 import { LANDING as w, STYLES, BONUSES } from "../words";
 import b from "../bible.module.css";
@@ -28,42 +29,18 @@ import { StyleWall, type WallStyle } from "../StyleWall";
 import beats from "../oracle/beats.json";
 import { black, title } from "../fonts";
 
-// The MIDI DRUMS BIBLE sales page (the Cymatics "Launch Edition" page: the waiting-list body, the price
-// block, "Can I buy it later?"). One prebuilt page per currency, refreshed every
-// minute; what goes where the Buy button sits follows the launch clock in the browser (BuyGate.tsx), and the
-// order page and the checkout APIs check the same rules on the server (lib/bibleGate.ts). Claims: ../BRIEF.md.
-
-export function generateStaticParams() {
-  return CURRENCIES.map((currency) => ({ currency }));
-}
-
 export const metadata: Metadata = {
   title: "MIDI DRUMS BIBLE · GRIND STUDIO",
-  // One address for search, whatever tags a link carries.
-  alternates: { canonical: "https://m.thegrind.studio/midi-drums-bible" },
-  description: "MIDI DRUMS BIBLE · December 21–27. 48 drum styles, every beat a full song, part by part, in MIDI.",
+  robots: { index: false, follow: false },
+  description: "MIDI DRUMS BIBLE by GRIND STUDIO. Sign in for your invitation or downloads.",
   openGraph: {
-    title: "MIDI DRUMS BIBLE: every beat you need, as a full song.",
-    description: "48 drum styles, every beat a full song in MIDI. Launch week · December 21–27.",
+    title: "MIDI DRUMS BIBLE · GRIND STUDIO",
+    description: "By invitation",
     type: "website",
     url: "https://m.thegrind.studio/midi-drums-bible",
-    images: [{ url: "https://m.thegrind.studio/funnels/midi-drums-bible/share-six.jpg", width: 1200, height: 630 }],
+    images: [{ url: "https://m.thegrind.studio/funnels/midi-drums-bible/v3/box-glass-640.webp", width: 640, height: 826 }],
   },
 };
-
-// The ad's tags travel to the order page (as on Drunk Swing Grooves).
-// Availability tracks the dashboard tap. This capture listener only forwards attribution.
-const CARRY = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "campaign_id", "adset_id", "ad_id", "fbclid", "gclid"];
-const CARRY_SCRIPT = `(function(){try{document.addEventListener('click',function(e){try{
-var a=e.target&&e.target.closest&&e.target.closest('a[data-cta],a[data-notify]');if(!a)return;
-var u=new URL(a.getAttribute('href'),location.href);if(u.origin!==location.origin)return;
-var q=new URLSearchParams(location.search),k=${JSON.stringify(CARRY)};
-for(var i=0;i<k.length;i++){var x=q.get(k[i]);if(x)u.searchParams.set(k[i],x);}
-if(q.get('preview')==='open')u.searchParams.set('preview','open');
-a.setAttribute('href',u.pathname+u.search+u.hash);
-}catch(e){}},true);}catch(e){}})();`;
-// ?preview=open is the owner's look at the open page: a preview, so nothing is tracked (lib/beacon.ts fv:preview).
-const PREVIEW_SCRIPT = `try{if(/[?&]preview=open(?:&|$)/.test(location.search))sessionStorage.setItem('fv:preview','1')}catch(e){}`;
 
 // The pictures and sounds are the pack's own files (tools/bible_page_art.py → ../art.json, public/…/v2).
 const STYLE_TRACKS: Track[] = art.styles.map((x) => ({ slug: x.slug, name: x.name, bpm: x.bpm, audio: `style-${x.slug}.mp3`, roll: `style-${x.slug}.svg` }));
@@ -80,11 +57,59 @@ const BONUS_TRACKS = (key: "exodus" | "revelation"): Track[] =>
 const V3 = "/funnels/midi-drums-bible/v3";
 const BOXES = { swing: 1200, psalms: 1200, bible: 1131, exodus: 1130, revelation: 1133, oracle: 1132, genesis: 1189, mystery: 1175, glass: 1292 } as const; // glass: for its 1000px file
 type BoxName = keyof typeof BOXES;
-const NOTIFY = "/free/bible/notify?utm_source=site&utm_medium=sales-page&utm_campaign=bible";
 
-export default async function MidiDrumsBible({ params, video }: { params: Promise<{ currency: string }>; video?: ReactNode }) {
+function ByInvitation({ expired, account }: { expired: boolean; account: string }) {
+  return (
+    <main className={`${s.page} ${p.page} ${p.invitation} ${display.variable} ${title.variable}`}>
+      <div className={p.inviteArt}>
+        <Light eager />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className={p.inviteBox} src={`${V3}/box-glass-640.webp`} srcSet={glassSet}
+          sizes="(max-width: 759px) 46vw, (max-width: 1199px) 32vw, 368px"
+          width={1000} height={BOXES.glass} alt="" fetchPriority="high" />
+      </div>
+      <section className={p.inviteCopy}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/funnels/drunk-swing-grooves/logo.webp" alt="GRIND STUDIO" width={180} height={21} />
+        <p className={p.pre}>By invitation</p>
+        <h1 className={p.big}>MIDI DRUMS <span>BIBLE</span></h1>
+        <p className={p.lede}>{expired
+          ? "This invitation is no longer active. Already own the BIBLE? Sign in to open your downloads."
+          : "Sign in with your checkout email to check for an invitation or open your downloads."}</p>
+        <Cta href={account} label="Open my account" />
+      </section>
+    </main>
+  );
+}
+
+type PageProps = {
+  params: Promise<{ currency: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function Landing({ params, searchParams }: PageProps) {
   const { currency } = (await params) as { currency: Currency };
   if (!CURRENCIES.includes(currency)) notFound();
+  const search = await searchParams;
+  const preview = search.preview === "open";
+  const series: BibleSeries | undefined = preview ? undefined : (await bibleAccess())?.series;
+  const now = launchNow();
+  if (!preview) {
+    if (!series || now < series.start || now >= series.close) {
+      return <ByInvitation expired={search.ended === "1" || (!!series && now >= series.close)} account={launchLink("/account", search)} />;
+    }
+    if (!canBuy(series, now)) {
+      redirect(launchLink(`/free/bible/${episodeAt(series, now)}`, search));
+    }
+  }
+
+  // Forward only campaign fields. No personal data or invitation credentials in the links.
+  const order = preview ? `${funnel.checkout.orderPage}?preview=open` : launchLink(funnel.checkout.orderPage, search);
+  const deadline = series
+    ? `You have until 11:59 PM on ${formatDay(series.close - 1)}, New York time.`
+    : "Your invitation shows your personal deadline.";
+  const frozen = testNow() !== null;
+  const clock = series && <InvitationClock label={w.gate.ends} remaining={series.close - now} frozen={frozen} />;
   const f = (await resolveFunnel(funnel.slug)) ?? getFunnel(funnel.slug)!;
   const price = priceIn(f.price, currency);
   const shop = listOf(currency);
@@ -102,21 +127,15 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
   const total = Object.values(worth).reduce((n, x) => n + x, 0);
   // In dollars: "or pay monthly with Affirm" (Affirm and Klarna are tabs at checkout, USD only, funnel.ts payLater).
   const note = fill(currency === "usd" ? w.gate.noteUsd : w.gate.note, { price: money(price, currency) });
-  const cta = <Cta label={w.gate.cta} note={note} href={funnel.checkout.orderPage} className={s.cta} />;
-  // The evergreen launch (lib/bibleEvergreen.ts): visitors from its emails get their own clock in the browser.
-  const evergreen = egMode() !== "off";
-  const timing = { early: LAUNCH.early, open: LAUNCH.open, close: LAUNCH.close, testNow: testNow(), notifyHref: NOTIFY, w: w.gate, evergreen };
-  const gate = <BuyGate {...timing} cta={cta} />;
-  // With the countdown to the close: the first button, the offer's and the last one.
-  const gateClock = <BuyGate {...timing} clock cta={cta} />;
+  const cta = <Cta label={w.gate.cta} note={note} href={order} className={s.cta} />;
 
   return (
     <main className={`${s.page} ${p.page} ${display.variable} ${title.variable} ${black.variable}`}>
-      <script dangerouslySetInnerHTML={{ __html: PREVIEW_SCRIPT }} />
-      <Tracking value={price} currency={currency} product={funnel.product} />
-      <Beacon funnel={funnel.slug} page="landing" />
-      <script dangerouslySetInnerHTML={{ __html: CARRY_SCRIPT }} />
-      <EvergreenDates evergreen={evergreen} />
+      {!preview && <>
+        <Tracking value={price} currency={currency} product={funnel.product} />
+        <Beacon funnel={funnel.slug} page="landing" />
+      </>}
+      {series && !frozen && <RefreshAt delay={series.close - now} />}
 
       <header className={p.bar}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -128,17 +147,13 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
             </a>
           ))}
         </nav>
-        <BuyGate compact {...timing}
-          cta={
-            <div className={p.barOrder}>
-              <span className={p.barPrice}>{money(price, currency)}</span>
-              <a className={p.barBtn} href={funnel.checkout.orderPage} data-cta>{w.gate.cta}</a>
-            </div>
-          }
-        />
+        <div className={p.barOrder}>
+          <span className={p.barPrice}>{money(price, currency)}</span>
+          <a className={p.barBtn} href={order} data-cta>{w.gate.cta}</a>
+        </div>
       </header>
 
-      <section className={p.hero} data-video={video ? "center" : undefined}>
+      <section className={p.hero}>
         <Light eager />
         <div className={`${s.narrow} ${p.introCopy}`}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -152,14 +167,14 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
             height={438}
             fetchPriority="high"
           />
-          <p className={p.pre}>{w.hero.pre}</p>
+          <p className={p.pre}>{preview && "Preview · "}{w.hero.pre}</p>
           <h1 className={p.big}>
             <Rich text={w.hero.title} />
           </h1>
           <p className={s.sub}>{w.hero.sub}</p>
-          {video}
           <div className={p.firstAction} id="buy">
-            {gateClock}
+            {clock}
+            {cta}
           </div>
 
           <ul className={s.bullets}>
@@ -191,7 +206,7 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
           <h2 className={p.title}><Rich text={w.session.finder} /></h2>
           <p className={p.lede}>{w.session.try}</p>
           <OraclePreview />
-          <div className={p.finderAction}>{gate}</div>
+          <div className={p.finderAction}>{cta}</div>
         </div>
       </section>
 
@@ -276,9 +291,6 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
         </div>
       </section>
 
-      {/* The Collector Box is not on this page: it is sold on the order page only, as its add-on (owner 2026-12-15:
-          "the collector box is only on the order bump page"). */}
-
       <section id="bonuses" className={`${p.block} ${p.bonusBand}`}>
         <div className={p.wide}>
           <h2 className={p.title}>
@@ -320,7 +332,7 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
               </article>
             ))}
           </div>
-          {gate}
+          {cta}
         </div>
       </section>
 
@@ -361,20 +373,17 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
             ))}
           </ul>
           <div className={p.offerAction}>
-            <BuyGate {...timing} clock cta={
-              <>
-                <p className={p.total}>
-                  <span>{w.offer.total}</span>
-                  <s>{money(total, currency)}</s>
-                </p>
-                <p className={p.price}>
-                  <small>{w.offer.today}</small>
-                  <b>{money(price, currency)}</b>
-                </p>
-                <p className={p.save}>{fill(w.offer.save, { save: money(total - price, currency) })}</p>
-                {cta}
-              </>
-            } />
+            {clock}
+            <p className={p.total}>
+              <span>{w.offer.total}</span>
+              <s>{money(total, currency)}</s>
+            </p>
+            <p className={p.price}>
+              <small>{w.offer.today}</small>
+              <b>{money(price, currency)}</b>
+            </p>
+            <p className={p.save}>{fill(w.offer.save, { save: money(total - price, currency) })}{series && ` ${deadline}`}</p>
+            {cta}
           </div>
         </div>
       </section>
@@ -405,7 +414,7 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
             {w.faq.items.map(([q, a]) => (
               <details key={q}>
                 <summary>{q}</summary>
-                <p>{a}</p>
+                <p>{fill(a, { deadline })}</p>
               </details>
             ))}
           </div>
@@ -420,12 +429,13 @@ export default async function MidiDrumsBible({ params, video }: { params: Promis
           <h2 className={p.big}>
             <Rich text={w.final.title} />
           </h2>
-          {gateClock}
+          {clock}
+          {cta}
         </div>
       </section>
 
       <footer className={s.footer}>
-        © 2026 {funnel.brand} · <a href={funnel.legal.terms}>Terms</a> · <a href={funnel.legal.privacy}>Privacy</a> ·{" "}
+        © {new Date(now).getUTCFullYear()} {funnel.brand} · <a href={funnel.legal.terms}>Terms</a> · <a href={funnel.legal.privacy}>Privacy</a> ·{" "}
         <a href={funnel.legal.refund}>Refund policy</a> · <a href={`mailto:${funnel.support}`}>{funnel.support}</a>
       </footer>
     </main>

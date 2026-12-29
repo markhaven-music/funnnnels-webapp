@@ -2,17 +2,16 @@
 import { useEffect, useState } from "react";
 import s from "./bible.module.css";
 
-// Time left until the pack comes out (LAUNCH.open), ticking each second.
-// Rendered empty on the server so the numbers never mismatch on hydration.
-export default function Countdown({ to, label }: { to: string; label: string }) {
-  const end = new Date(to).getTime();
-  const [now, setNow] = useState<number | null>(null);
+// Use the server's clock so a device in another time zone sees the same deadline.
+export default function Countdown({ remaining, frozen, label }: { remaining: number; frozen: boolean; label: string }) {
+  const [left, setLeft] = useState(remaining);
   useEffect(() => {
-    setNow(Date.now());
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    setLeft(remaining);
+    if (frozen) return;
+    const end = Date.now() + remaining;
+    const t = setInterval(() => setLeft(Math.max(0, end - Date.now())), 1000);
     return () => clearInterval(t);
-  }, []);
-  const left = now === null ? null : Math.max(0, end - now);
+  }, [remaining, frozen]);
   const parts: [string, number | null][] = [
     ["days", left === null ? null : Math.floor(left / 86_400_000)],
     ["hours", left === null ? null : Math.floor(left / 3_600_000) % 24],

@@ -154,12 +154,6 @@ export async function getEmailInsights(range: Range): Promise<EmailInsights> {
     if (!s.active && !c.sent && !c.clicked.orders && !c.received.orders) continue;
     automations.push({ kind: "sequence", id: s.id, name: s.name, detail: `when tagged ${s.trigger_tag}`, at: null, ...c });
   }
-  // The MIDI DRUMS BIBLE evergreen launch (lib/bibleEvergreen.ts): its emails together, as one automation.
-  const evergreen = counts();
-  for (const [key, c] of per) if (key.startsWith("sequence:bible-eg:")) merge(evergreen, c);
-  if (evergreen.sent || evergreen.clicked.orders || evergreen.received.orders) {
-    automations.push({ kind: "sequence", id: "bible-evergreen", name: "MIDI DRUMS BIBLE evergreen launch", detail: "Every new subscriber, on their own deadline", at: null, ...evergreen });
-  }
   const reminder = counts();
   for (const [key, c] of per) if (key.startsWith("reminder:")) merge(reminder, c);
   automations.push({ kind: "reminder", id: "reminder", name: "Abandoned-checkout reminder", detail: "After an unpaid checkout (MIDI Drum Kit: 3 emails)", at: null, ...reminder });

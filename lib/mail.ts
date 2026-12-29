@@ -1,4 +1,4 @@
-import { CLOCKS } from "@/lib/emailClock";
+import { emailClock } from "@/lib/emailClock";
 import { createCipheriv, createDecipheriv, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { SUPPORT, type Email } from "@/lib/ses";
 
@@ -226,21 +226,19 @@ export function ctaProblem(body: string): string | null {
 }
 
 /** The editor's text as the letter's HTML body and its plain-text twin (which keeps the plain addresses). */
-/** A countdown drawn for one reader (the evergreen launch's own deadline): replaces any [countdown: …] line. */
-export type OwnClock = { src: string; words: string };
-
-export function render(text: string, href: Href = plainHref, own?: OwnClock): { html: string; text: string } {
+export function render(text: string, href: Href = plainHref): { html: string; text: string } {
   const blocks = text.replace(/\r\n/g, "\n").trim().split(/\n{2,}/);
   const html: string[] = [];
   const plain: string[] = [];
   for (const block of blocks) {
     const lines = block.split("\n").map((l) => l.trimEnd());
     const button = lines.length === 1 && lines[0].trim().match(BUTTON);
-    const named = lines.length === 1 ? lines[0].trim().match(COUNTDOWN)?.[1].toLowerCase() : undefined;
-    const clock = named ? (own ?? CLOCKS[named]) : undefined;
-    if (clock && named) {
-      const src = own ? own.src : `${CLICK_ORIGIN}/api/checkout/countdown?c=${named}`;
-      html.push(`<img src="${esc(src)}" width="480" alt="${esc(clock.words)}" style="display:block;width:100%;max-width:480px;height:auto;margin:6px 0 24px;border:0;border-radius:4px;background:#0d0b08;color:#efe6d3;font-size:15px;line-height:1.6">`);
+    const clockId = lines.length === 1 ? lines[0].trim().match(COUNTDOWN)?.[1].toLowerCase() : undefined;
+    const clock = clockId && emailClock(clockId);
+    if (clock) {
+      const src = `${CLICK_ORIGIN}/api/checkout/countdown?c=${clockId}`;
+      html.push(`<img src="${esc(src)}" width="480" alt="${clock.cohort ? "" : esc(clock.words)}" style="display:block;width:100%;max-width:480px;height:auto;margin:6px 0 ${clock.cohort ? 0 : "24px"};border:0;border-radius:4px;background:#0d0b08;color:#efe6d3;font-size:15px;line-height:1.6">`);
+      if (clock.cohort) html.push(`<p style="margin:6px 0 24px;font-size:15px">${esc(clock.words)}</p>`);
       plain.push(clock.words);
     } else if (button) {
       html.push(
@@ -273,10 +271,10 @@ const UNSUB_WORDS: Record<string, [string, string]> = {
 const POSTAL = "FFUNK Media LLC · 30 N Gould St Suite R, Sheridan, WY 82801, United States";
 
 /** A newsletter-type email, ready for sendEmail: the letter, the unsubscribe link and headers. */
-export function letter(o: { to: Recipient; subject: string; preheader?: string; body: string; vars?: Record<string, string>; lang?: string | null; track?: Track; clock?: OwnClock }): Email {
+export function letter(o: { to: Recipient; subject: string; preheader?: string; body: string; vars?: Record<string, string>; lang?: string | null; track?: Track }): Email {
   const r = o.to;
   const t = o.track;
-  const { html, text } = render(fill(o.body, r, o.vars), t ? (u) => esc(clickUrl(t, r.email, u)) : plainHref, o.clock);
+  const { html, text } = render(fill(o.body, r, o.vars), t ? (u) => esc(clickUrl(t, r.email, u)) : plainHref);
   const unsub = unsubscribeUrl(r.email);
   const [ask, word] = UNSUB_WORDS[o.lang ?? "en"] ?? UNSUB_WORDS.en;
   const pre = o.preheader ? fill(o.preheader, r, o.vars) : "";

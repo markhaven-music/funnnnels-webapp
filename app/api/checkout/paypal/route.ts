@@ -11,7 +11,7 @@ import { withPersonalDeal } from "@/lib/personalDealCheck";
 import { cleanVisitorId } from "@/lib/neoIds";
 import { buyerDevice } from "@/lib/buyerDevice";
 import { notePayPalOrder } from "@/lib/orders";
-import { EARLY_COOKIE, EG_COOKIE, bibleCheckoutError } from "@/lib/bibleGate";
+import { bibleCheckoutError } from "@/lib/bibleGate";
 import { funnel as bible } from "@/app/(funnels)/midi-drums-bible/funnel";
 import { alreadyOwnedError } from "@/lib/alreadyOwned";
 import { bonusCookieFor, orderBonus } from "@/lib/bonusClock";
@@ -46,13 +46,12 @@ export async function POST(req: Request) {
   const deal = withPersonalDeal(f, cleanVariant(body.variant), email, now);
   if (deal.error) return NextResponse.json({ error: deal.error }, { status: 403 });
   const bumps = pickedBumps(f, body);
-  // MIDI DRUMS BIBLE: the launch hours, the list's head start and the 10 Collector Boxes (lib/bibleGate.ts).
+  // The retired add-ons stay in the catalog for past orders only.
   if (f.slug === bible.slug) {
-    if (Array.isArray(body.bumps) && body.bumps.some((id: unknown) => !bumps.some(b => b.id === id))) {
-      return NextResponse.json({ error: "The extras have changed. Reload the page and check your order before paying." }, { status: 409 });
+    if (body.bump || (Array.isArray(body.bumps) && body.bumps.length)) {
+      return NextResponse.json({ error: "The extras have changed. Reload the page before paying." }, { status: 409 });
     }
-    const jar = await cookies();
-    const no = await bibleCheckoutError({ now, early: jar.get(EARLY_COOKIE)?.value, eg: jar.get(EG_COOKIE)?.value, email, bumps: bumps.map((b) => b.id) });
+    const no = await bibleCheckoutError(email);
     if (no) return NextResponse.json(no, { status: 403 });
   }
   // Already theirs (lib/alreadyOwned.ts): their files, not a second charge.
@@ -86,8 +85,14 @@ export async function POST(req: Request) {
   // meta, then the visitor id, then the email.
   const vid = cleanVisitorId(body.ft_vid) || cleanVisitorId((await cookies()).get("ft_vid")?.value);
   const fits = (m: object) => (JSON.stringify(m).length <= 127 ? JSON.stringify(m) : null);
-  const customId =
+  // For this private series the invitation address is also the delivery address.
+  // Never substitute a different PayPal payer or drop it to fit analytics.
+  const invited = f.slug === bible.slug;
+  const privateMeta = { f: f.slug, w: meta.w, c: country, e: email.toLowerCase(), i: 1 };
+  const customId = invited ? (fits({ ...privateMeta, n: vid }) ?? fits(privateMeta)) :
     fits({ ...meta, ...(vid ? { n: vid } : {}), e: email }) ?? fits({ ...meta, ...(vid ? { n: vid } : {}) }) ?? fits({ ...meta, e: email }) ?? JSON.stringify(meta);
+
+  if (!customId) return NextResponse.json({ error: "This email is too long for PayPal. Please pay by card." }, { status: 400 });
 
   // The order, asking PayPal to save the buyer's PayPal so the upsells are one tap
   // (vaultAttributes); if PayPal refuses the vault part, the same order without it.
