@@ -28,7 +28,7 @@ export function BlackFridayPanel() {
       .then(([x, sp]) => {
         if (x) setA(x);
         if (sp) setSpend(sp);
-        setLoadedAt(Date.now());
+        if (x) setLoadedAt(Date.now());
       })
       .catch(() => {})
       .finally(() => setRefreshing(false));

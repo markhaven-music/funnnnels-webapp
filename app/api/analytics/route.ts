@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAnalytics } from "@/lib/analytics";
+import { getAnalytics, SalesUnavailable } from "@/lib/analytics";
 import { isEra } from "@/lib/bfEra";
 import { isScope } from "@/lib/launchApart";
 import { rangeParam } from "@/lib/range";
@@ -12,5 +12,11 @@ export async function GET(req: Request) {
   const era = new URL(req.url).searchParams.get("era");
   // &scope= everyday | everything, in place of the era: without or with the launches and Black Friday (lib/launchApart.ts).
   const scope = new URL(req.url).searchParams.get("scope");
-  return NextResponse.json(await getAnalytics(rangeParam(req.url), { era: isEra(era) ? era : "all", scope: isScope(scope) ? scope : undefined }), { headers: { "cache-control": "no-store" } });
+  try {
+    return NextResponse.json(await getAnalytics(rangeParam(req.url), { era: isEra(era) ? era : "all", scope: isScope(scope) ? scope : undefined }), { headers: { "cache-control": "no-store" } });
+  } catch (err) {
+    // Not every order loaded: no numbers rather than wrong ones.
+    if (err instanceof SalesUnavailable) return NextResponse.json({ error: err.message }, { status: 503, headers: { "cache-control": "no-store" } });
+    throw err;
+  }
 }

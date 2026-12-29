@@ -10,7 +10,7 @@ import { APART, type Scope } from "@/lib/launchApart";
 import { KIT_HOME, SHOP_URL } from "@/lib/liveUrl";
 import { SHOP_SLUG } from "@/lib/shop";
 import { paypal, paypalConfigured, type PayPalOrder } from "@/lib/paypal";
-import { stripe, stripeConfigured } from "@/lib/stripe";
+import { patiently, stripe, stripeConfigured } from "@/lib/stripe";
 import type Stripe from "stripe";
 import { rangeDays, rangeLength, type Range } from "@/lib/range";
 import { addDays, dayIn, startOfDay } from "@/lib/tz";
@@ -568,24 +568,45 @@ function daily(hasPrevious: boolean, since: string | null, last: string, rows: D
   return { days: days.map((d) => by.get(d)!), previous: hasPrevious ? before.map((d) => by.get(d)!) : null };
 }
 
-async function stripeSales(slug: string): Promise<Sale[]> {
+/**
+ * The orders didn't all load. Never a smaller total instead: a refused Stripe search used to count as no orders, so
+ * the same page said half the profit it said a refresh later (2026-12-29). The routes answer 503, and the dashboard
+ * keeps the last whole numbers and says so.
+ */
+export class SalesUnavailable extends Error {}
+
+/**
+ * Every paid card order of the funnels, in one search: one per funnel, all at once and for each of the page's
+ * requests, went over Stripe's 20 searches a second. Requests that come while it runs share it.
+ */
+let running: Promise<Sale[]> | null = null;
+async function stripeSales(): Promise<Sale[]> {
+  const rows = await (running ??= searchStripeSales().finally(() => (running = null)));
+  // Each request marks its own copies (rated, …).
+  return rows.map((s) => ({ ...s }));
+}
+
+async function searchStripeSales(): Promise<Sale[]> {
   const out: Sale[] = [];
   let page: string | undefined;
   for (let i = 0; i < 50; i++) {
-    const res = await stripe().paymentIntents.search({
-      query: `status:'succeeded' AND metadata['funnel']:'${slug}'`,
-      limit: 100,
-      // The fee is on the charge's balance transaction.
-      expand: ["data.latest_charge.balance_transaction"],
-      ...(page ? { page } : {}),
-    });
+    // The account is shared with ClickFunnels: only payments with our metadata.funnel.
+    const res = await patiently(() =>
+      stripe().paymentIntents.search({
+        query: "status:'succeeded' AND -metadata['funnel']:null",
+        limit: 100,
+        // The fee is on the charge's balance transaction.
+        expand: ["data.latest_charge.balance_transaction"],
+        ...(page ? { page } : {}),
+      }),
+    );
     for (const pi of res.data) {
       // A sale in pounds or francs: Stripe's own conversion, in euros (the account's currency), when it has made it.
       const bt = pi.latest_charge && typeof pi.latest_charge !== "string" ? pi.latest_charge.balance_transaction : null;
       const converted = (pi.currency === "gbp" || pi.currency === "chf") && bt && typeof bt !== "string" && bt.currency === "eur";
       out.push({
         id: pi.id,
-        funnel: slug,
+        funnel: pi.metadata.funnel,
         lang: pi.metadata.lang || "?",
         variant: pi.metadata.variant || "",
         offer: pi.metadata.offer || "",
@@ -722,6 +743,16 @@ export async function getAnalytics(range: Range, opts: { since?: string; era?: E
     }
   };
 
+  /** The orders: all of them, or no numbers at all. */
+  const whole = async <T,>(what: string, p: Promise<T>): Promise<T> => {
+    try {
+      return await p;
+    } catch (err) {
+      console.error(`analytics: ${what} failed`, err);
+      throw new SalesUnavailable(`${what}: ${(err as Error).message ?? err}`);
+    }
+  };
+
   const kits = await soft("products", kitFunnels(), []);
   const list = [
     ...[
@@ -743,7 +774,7 @@ export async function getAnalytics(range: Range, opts: { since?: string; era?: E
   // The day-by-day rows reach back one range more, for the comparison.
   const span = era === "bf" ? Math.round((Date.parse(last) - Date.parse(since!)) / DAY) + 1 : (rangeLength(range, now) ?? 0);
   const before = since ? addDays(since, -span) : null;
-  const [rangeViewsAll, bfRowsAll, allViews, dayRowsAll, rate, trackingSince, testStarts, paypal, ...stripeLists] = await Promise.all([
+  const [rangeViewsAll, bfRowsAll, allViews, dayRowsAll, rate, trackingSince, testStarts, paypal, cards] = await Promise.all([
     soft("visitors", viewTotals(since, after), []),
     era === "all" ? Promise.resolve([] as BfViewRow[]) : soft("Black Friday visitors", bfViewRows(), []),
     range === "all" ? Promise.resolve(null) : soft("visitors (all time)", viewTotals(null), []),
@@ -751,12 +782,13 @@ export async function getAnalytics(range: Range, opts: { since?: string; era?: E
     usdToEur(),
     soft("tracking start", firstDay(), null),
     Promise.all(TESTS.map((t) => soft(`test start (${t.funnel})`, firstDay(t.funnel, t.variants), null))),
-    soft("PayPal orders", paypalSales(), []),
-    ...list.map((f) => (hasStripe ? soft(`Stripe orders (${f.slug})`, stripeSales(f.slug), []) : Promise.resolve([] as Sale[]))),
+    whole("PayPal orders", paypalSales()),
+    hasStripe ? whole("Stripe orders", stripeSales()) : Promise.resolve([] as Sale[]),
   ]);
   // Pounds and francs (the funnels since 2026-11-16) are counted in the euro column, converted (inEuros).
   const fx = await eurPer();
-  const everySale = [...paypal, ...stripeLists.flat()].map((s) => inEuros(s, fx));
+  const known = new Set(list.map((f) => f.slug));
+  const everySale = [...paypal, ...cards.filter((s) => known.has(s.funnel))].map((s) => inEuros(s, fx));
   // The everyday numbers leave the BIBLE launch out of everything (lib/launchApart.ts).
   const kept = <T extends { funnel: string }>(rows: T[]) => (everyday ? rows.filter((r) => r.funnel !== APART.slug) : rows);
   const [allSales, rangeViews, bfRows, dayRows] = [kept(everySale), kept(rangeViewsAll), kept(bfRowsAll), kept(dayRowsAll)];

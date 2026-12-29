@@ -25,6 +25,34 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+/* Something didn't load: said above the numbers. */
+.notLoaded {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  color: var(--fg-0);
+  background: oklch(0.36 0.09 70);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+}
+.notLoaded button {
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 600;
+  color: oklch(0.2 0.04 70);
+  background: oklch(0.86 0.15 80);
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+.notLoaded button:hover {
+  background: oklch(0.92 0.13 85);
+}
 /* While another range loads, the last one stays, dimmed. */
 .stale {
   opacity: 0.5;

@@ -75,11 +75,18 @@ export function Dashboard({ funnels: rows }: Props) {
     if (nav && nav in NAV_LABELS) setActiveNav(nav);
   }, []);
   const asked = useRef(new Set<Scope>());
+  // The sides whose numbers didn't load (Stripe or PayPal didn't give every order), and "Try again".
+  const [failedBy, setFailedBy] = useState<Partial<Record<Scope, boolean>>>({});
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     if (!picked || asked.current.has(picked)) return;
     asked.current.add(picked);
+    setFailedBy((x) => ({ ...x, [picked]: false }));
     // A side that didn't load is asked again the next time it's picked.
-    const failed = () => void asked.current.delete(picked);
+    const failed = () => {
+      asked.current.delete(picked);
+      setFailedBy((x) => ({ ...x, [picked]: true }));
+    };
     fetch(`/api/analytics?range=${CARD_RANGE}&scope=${picked}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<Analytics>) : null))
       .then((a) => (a ? setByScope((x) => ({ ...x, [picked]: { a, at: Date.now() } })) : failed()))
@@ -89,7 +96,7 @@ export function Dashboard({ funnels: rows }: Props) {
       .then((r) => (r.ok ? (r.json() as Promise<FunnelSpend>) : null))
       .then((s) => (s ? setSpendBy((x) => ({ ...x, [picked]: s })) : failed()))
       .catch(failed);
-  }, [picked]);
+  }, [picked, attempt]);
   // While the side just picked loads, the other one's numbers stay on the cards, dimmed.
   const other: Scope = scope === "everyday" ? "everything" : "everyday";
   const ready = !!byScope[scope] && !!spendBy[scope];
@@ -121,7 +128,7 @@ export function Dashboard({ funnels: rows }: Props) {
       />
       {navOpen && <div className="nav-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <TopBar trail={trail} onMenu={() => setNavOpen((o) => !o)} menuOpen={navOpen} />
-      {activeNav === "home"         && <DashboardHome funnels={funnels} stale={from !== scope} analytics={byScope[scope]?.a ?? null} analyticsAt={byScope[scope]?.at ?? null} scope={scope} onScope={setScope} onBlackFriday={() => setActiveNav("black-friday")} onLaunches={() => setActiveNav("launches")} />}
+      {activeNav === "home"         && <DashboardHome funnels={funnels} stale={from !== scope} analytics={byScope[scope]?.a ?? null} analyticsAt={byScope[scope]?.at ?? null} failed={!!failedBy[scope]} onRetry={() => setAttempt((n) => n + 1)} scope={scope} onScope={setScope} onBlackFriday={() => setActiveNav("black-friday")} onLaunches={() => setActiveNav("launches")} />}
       {activeNav === "black-friday" && <BlackFridayPanel />}
       {activeNav === "funnels"      && <MainPanel funnels={funnels} spend={spend} stale={from !== scope} scope={scope} onScope={setScope} />}
       {activeNav === "products"     && <ProductsPanel />}

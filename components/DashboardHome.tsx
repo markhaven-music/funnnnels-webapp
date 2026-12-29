@@ -131,6 +131,9 @@ type Props = {
   /** The last 28 days for this side of the switch, loaded by Dashboard (null while it loads), and when (ms). */
   analytics: Analytics | null;
   analyticsAt: number | null;
+  /** Those 28 days didn't load whole: said, with "Try again". */
+  failed: boolean;
+  onRetry: () => void;
   /** With or without the launches and Black Friday (lib/launchApart.ts). */
   scope: Scope;
   onScope: (x: Scope) => void;
@@ -140,7 +143,7 @@ type Props = {
   onLaunches?: () => void;
 };
 
-export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, scope, onScope, onBlackFriday, onLaunches }: Props) {
+export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, failed, onRetry, scope, onScope, onBlackFriday, onLaunches }: Props) {
   const [tab, setTab] = useState<TabKey>("all");
   // The lead magnets (free packs) have their own section under the funnels that sell.
   const funnels = useMemo(() => all.filter((f) => !isApart(f)), [all]);
@@ -156,18 +159,21 @@ export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, sco
   const [loadedAt, setLoadedAt] = useState<Partial<Record<`${Scope}:${Range}`, number>>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [refreshed, setRefreshed] = useState(false);
+  // The range and side whose last load failed: the numbers on screen stay, and it's said.
+  const [failedKey, setFailedKey] = useState<string | null>(null);
   const refresh = () => {
     setRefreshing(true);
+    setFailedKey(null);
     fetch(`/api/analytics?range=${range}&scope=${scope}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<Analytics>) : null))
       .then((a) => {
-        if (!a) return;
+        if (!a) return setFailedKey(key);
         // The other ranges (and the switch's other side) are as old: they load again when picked.
         setLoaded({ [key]: a });
         setRefreshed(true);
         setLoadedAt({ [key]: Date.now() });
       })
-      .catch(() => {})
+      .catch(() => setFailedKey(key))
       .finally(() => setRefreshing(false));
   };
   // While another range loads, the last one stays on screen, dimmed.
@@ -181,13 +187,20 @@ export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, sco
     fetch(`/api/analytics?range=${range}&scope=${scope}`, { cache: "no-store" })
       .then((r) => (r.ok ? (r.json() as Promise<Analytics>) : null))
       .then((a) => {
-        if (!a) return;
+        if (!a) return setFailedKey(key);
+        setFailedKey(null);
         setLoaded((l) => ({ ...l, [key]: a }));
         setLoadedAt((l) => ({ ...l, [key]: Date.now() }));
       })
-      .catch(() => {});
+      .catch(() => setFailedKey(key));
   }, [key, range, scope, loaded, refreshed]);
   const data = current ?? shown;
+  const at = current ? (loadedAt[key] ?? (range === "28d" ? analyticsAt : null)) : null;
+  const notLoaded = !refreshing && (failedKey === key || (range === "28d" && failed));
+  const retry = () => {
+    if (failed) onRetry();
+    if (failedKey === key) refresh();
+  };
 
   // Euros or dollars for every number on the page; remembered in this browser.
   const [cur, setCur] = useState<Currency>("EUR");
@@ -288,6 +301,24 @@ export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, sco
         {data && !data.sources.stripe && <span className={s.warn}>Stripe isn&apos;t connected on this server: card sales are missing.</span>}
       </div>
 
+      {notLoaded && (
+        <div className={s.notLoaded} role="alert">
+          <span>
+            {current && at
+              ? `Not every order loaded just now, so these are still the numbers from ${new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`
+              : "Not every order loaded, so there are no totals here rather than wrong ones."}
+          </span>
+          <button type="button" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+      {current?.errors.map((e) => (
+        <div key={e} className={s.notLoaded}>
+          Couldn&apos;t read {e}
+        </div>
+      ))}
+
       <div className={!current && shown ? s.stale : undefined}>
         <Performance
           a={data}
@@ -295,7 +326,7 @@ export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, sco
           periodName={data ? previousName(data.range) : "period"}
           onRefresh={refresh}
           refreshing={refreshing}
-          updatedAt={current ? (loadedAt[key] ?? (range === "28d" ? analyticsAt : null)) : null}
+          updatedAt={at}
         />
 
         {data && (
