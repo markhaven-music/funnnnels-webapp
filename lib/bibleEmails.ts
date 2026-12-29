@@ -140,5 +140,16 @@ Your files and ORACLE stay in your account after the offer closes.
 
 Thanks for listening this week.`);
   }
+  // The last call (owner 2026-12-28: "non si deve mandare un'altra email tipo urgente?… tra 30 minuti finisce"):
+  // 30 minutes before the close. Its window ends at the close (nothing goes out after it, see the first line).
+  if (at(6, 23.5)) {
+    return step("last-call", "30 minutes", SALES + "#get", `This is a courtesy email.
+
+In 30 minutes your invitation closes and the MIDI DRUMS BIBLE comes off the site for you.
+
+[Get]({invite}) it now.
+
+After midnight New York there is no button anymore.`);
+  }
   return null;
 }

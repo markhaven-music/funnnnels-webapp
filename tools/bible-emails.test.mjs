@@ -25,6 +25,8 @@ const steps = [
   ["today", 26, 11, "/midi-drums-bible#get"],
   ["tonight", 26, 21, "/midi-drums-bible#get"],
 ];
+// The last call sits 30 minutes before the close, so its window is cut short by the close.
+const lastCall = ["last-call", 26, 23.5, "/midi-drums-bible#get"];
 
 test("New York calendar including both clock changes, one hour per step and no catch-up", () => {
   for (const date of ["2027-02-16", "2027-10-12", "2027-12-20"]) {
@@ -42,6 +44,15 @@ test("New York calendar including both clock changes, one hour per step and no c
       assert.equal(message.path, path);
       assert.deepEqual(dueBibleEmail(series, now + hour - 1), message);
       assert.equal(dueBibleEmail(series, now + hour), null);
+    }
+    {
+      const [id, offset, h, path] = lastCall;
+      const now = at(date, offset, h);
+      assert.equal(series.close - now, 30 * 60_000);
+      assert.equal(dueBibleEmail(series, now - 1)?.id ?? null, null);
+      assert.equal(dueBibleEmail(series, now).id, id);
+      assert.equal(dueBibleEmail(series, now).path, path);
+      assert.equal(dueBibleEmail(series, series.close - 1).id, id);
     }
     assert.equal(dueBibleEmail(series, series.close), null);
     assert.equal(dueBibleEmail(series, series.close + 20 * hour), null);
@@ -69,7 +80,7 @@ test("every letter keeps one one-word tracked link, unsubscribe and the correct 
   const date = "2027-02-16";
   const series = bibleSeries(at(date, 0, 12));
   const all = [dueBibleEmail(series, series.start + 2 * hour), dueBibleEmail({ ...series, listed: true }, series.early),
-    ...steps.map(([, day, h]) => dueBibleEmail(series, at(date, day, h)))];
+    ...[...steps, lastCall].map(([, day, h]) => dueBibleEmail(series, at(date, day, h)))];
   assert.equal(new Set(all.map(({ id }) => id)).size, all.length);
   for (const { id, path, body, subject } of all) {
     const invite = "https://m.thegrind.studio/midi-drums-bible/invite?i=test&to=" + encodeURIComponent(path);

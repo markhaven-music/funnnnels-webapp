@@ -39,7 +39,7 @@ contacts and BIBLE buyers. Buying another pack does not restart the series.
 | 19 | 10 AM | Early access invitation for anyone who hasn't joined |
 | 20 | 11 AM for the list, noon otherwise | Video 4 and the offer. Each buyer gets one opening email. |
 | 21, 22, 23 and 25 | 11 AM | ORACLE, FAQ, PSALMS and Drunk Swing Grooves II |
-| 26 | 11 AM and 9 PM | Last day and evening reminder |
+| 26 | 11 AM, 9 PM and 11:30 PM | Last day, evening reminder and the 30-minute last call |
 
 Checkout closes when day 27 starts in New York. Each sales email uses
 `[countdown: bible-YYYY-MM-DD]` with the last day of the buyer's offer.
