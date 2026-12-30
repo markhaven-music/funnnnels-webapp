@@ -15,7 +15,8 @@
   border-radius: var(--radius-sm);
   padding: 7px 30px 7px 11px;
   color: var(--fg-0);
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 12px;
   cursor: pointer;
 }
 .pick select:focus-visible {
@@ -23,7 +24,8 @@
   outline-offset: 1px;
 }
 .span {
-  font-size: 13px;
-  color: var(--fg-1);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-2);
   white-space: nowrap;
 }

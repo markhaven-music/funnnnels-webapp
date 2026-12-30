@@ -25,7 +25,7 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 600;
-  background: color-mix(in srgb, var(--bg-1) 88%, transparent);
+  background: color-mix(in oklch, var(--bg-1) 88%, transparent);
   border-radius: var(--radius-xs);
   pointer-events: none;
   white-space: nowrap;
@@ -137,7 +137,7 @@
   padding: 9px 10px;
   font-size: 13px;
   color: var(--fg-0);
-  background: color-mix(in srgb, var(--fg-0) 4%, transparent);
+  background: color-mix(in oklch, var(--fg-0) 4%, transparent);
   border-radius: var(--radius-sm);
 }
 .paths li b {
@@ -186,7 +186,7 @@
   font-size: 11.5px;
   font-weight: 650;
   color: var(--fg-1);
-  background: color-mix(in srgb, var(--fg-0) 7%, transparent);
+  background: color-mix(in oklch, var(--fg-0) 7%, transparent);
   border-radius: var(--radius-xs);
 }
 .m1 {
@@ -238,7 +238,7 @@
   padding: 2px 7px 3px;
   font-size: 11.5px;
   color: var(--fg-1);
-  background: color-mix(in srgb, var(--fg-0) 7%, transparent);
+  background: color-mix(in oklch, var(--fg-0) 7%, transparent);
   border-radius: var(--radius-xs);
   white-space: nowrap;
 }
@@ -263,7 +263,7 @@
 }
 .vsBox {
   padding: 14px 16px 15px;
-  background: color-mix(in srgb, var(--fg-0) 5%, transparent);
+  background: color-mix(in oklch, var(--fg-0) 5%, transparent);
   border-radius: var(--radius);
 }
 .vsLabel {
@@ -311,7 +311,7 @@
   font-weight: 600;
 }
 .vsTable tr.groupRow td {
-  border-top: 1px solid color-mix(in srgb, var(--fg-0) 20%, transparent);
+  border-top: 1px solid color-mix(in oklch, var(--fg-0) 20%, transparent);
 }
 .gapCell {
   display: flex;

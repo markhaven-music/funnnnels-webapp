@@ -590,7 +590,7 @@
   }
 }
 .kpi {
-  background: color-mix(in srgb, var(--fg-0) 5%, transparent);
+  background: color-mix(in oklch, var(--fg-0) 5%, transparent);
   border-radius: var(--radius);
   padding: 12px 14px;
 }

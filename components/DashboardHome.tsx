@@ -1,25 +1,25 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { FunnelTable } from "@/components/FunnelTable";
+import { FunnelCard } from "@/components/FunnelCard";
 import { CURRENCIES, dayLabel, fromEur, money, moneyExact, Performance, SYMBOL, type Currency } from "@/components/HomeCharts";
+import { FunnelSection, isApart, isBlackFriday, isLaunch, isLeadMagnet, LeadMagnets } from "@/components/LeadMagnets";
 import { NewFunnelTile } from "@/components/NewFunnelTile";
 import { ScopeSwitch } from "@/components/ScopeSwitch";
-import type { Analytics } from "@/lib/analytics";
+import { I } from "@/components/icons";
+import type { Analytics, Metrics } from "@/lib/analytics";
 import { RangePicker, useRange } from "@/components/RangePicker";
-import { previousName, RANGE_LABEL, rangePhrase, type Range } from "@/lib/range";
-import type { StoredFunnel } from "@/lib/blocks";
-import type { FunnelSpend } from "@/lib/funnelSpend";
+import { previousName, rangePhrase, type Range } from "@/lib/range";
+import type { FunnelStatus, StoredFunnel } from "@/lib/blocks";
 import { insights, type Insight } from "@/lib/insights";
-import type { Scope } from "@/lib/launchApart";
+import { APART, type Scope } from "@/lib/launchApart";
 import s from "./home.module.css";
 
-// The dashboard's first screen, one question after the other, all over the range picked at the top:
-//   1. How much did I make?       a sentence, then the numbers and the chart side by side (components/HomeCharts.tsx)
-//   2. Which funnel makes it?     one row per funnel, by profit (components/FunnelTable.tsx)
-//   3. Where do visitors leave?   visit → sale, and what stands out (lib/insights.ts)
-// One filter row (the range, the currency, launches and Black Friday in or out) scopes everything. The funnels' cards
-// with their pictures, the launches and the free packs are in Funnels.
+// The dashboard's first screen. One filter row (the range, the currency, launches and Black Friday in or out)
+// scopes everything under it: the performance card (tiles that sum up the
+// range and pick what its one chart draws, components/HomeCharts.tsx), what
+// stands out, where the revenue comes from, visit → sale, then the funnels.
 // Everything comes from lib/analytics.ts and Meta (docs/design.md: real
 // numbers only).
 
@@ -62,42 +62,41 @@ export function Steps({ a }: { a: Analytics }) {
   );
   if (!t.v) return <div className={s.empty}>No visitors counted in this range yet.</div>;
   const steps = [
-    { label: "Saw the landing", n: t.v },
-    { label: "Opened the order page", n: t.o },
-    { label: "Started the checkout", n: t.c },
+    { label: "Landing visitors", n: t.v },
+    { label: "Order page", n: t.o },
+    { label: "Checkout started", n: t.c },
     { label: "Paid", n: t.p },
   ];
-  // The part of each step that went on to the next one; the lowest is where to work first.
-  const on = steps.map((x, i) => (i > 0 && steps[i - 1].n ? x.n / steps[i - 1].n : null));
-  const leak = on.reduce<number | null>((w, v, i) => (v !== null && (w === null || v < on[w]!) ? i : w), null);
   return (
-    <ol className={s.steps}>
+    <div className={s.hbars}>
       {steps.map((step, i) => (
-        <li key={step.label} className={s.step}>
-          <span className={s.stepName}>{step.label}</span>
-          <span className={s.stepTrack} aria-hidden>
-            <i style={{ width: `${(step.n / t.v) * 100}%` }} />
-          </span>
-          <b className={s.stepValue}>{step.n.toLocaleString("en-US")}</b>
-          <span className={`${s.stepRate} ${i === leak ? s.bad : ""}`}>{on[i] === null ? "" : `${(on[i]! * 100).toFixed(0)}% go on`}</span>
-        </li>
+        <div key={step.label} className={s.hrow}>
+          <div className={s.hname}>
+            <span>{step.label}</span>
+            {i > 0 && (
+              <span className={s.hmeta}>
+                {steps[i - 1].n ? `${((step.n / steps[i - 1].n) * 100).toFixed(0)}% of the step before` : "—"}
+              </span>
+            )}
+          </div>
+          <div className={s.htrack}>
+            <span className={`${s.hbar} ${s.hbarSteps}`} style={{ width: `${(step.n / t.v) * 100}%` }} />
+            <span className={s.hval}>{step.n.toLocaleString("en-US")}</span>
+          </div>
+        </div>
       ))}
-    </ol>
+    </div>
   );
-}
-
-/** The card's title: how many buy, and where most leave. */
-function stepsTitle(a: Analytics) {
-  const v = a.funnels.reduce((n, f) => n + f.total.visitors, 0);
-  const p = a.funnels.reduce((n, f) => n + f.total.ratedOrders, 0);
-  return v ? `${((p / v) * 100).toFixed(1)}% of visitors buy` : "From visit to sale";
 }
 
 function Insights({ list }: { list: Insight[] }) {
   return (
     <div className={`${s.card} ${s.insights}`}>
       <div className={s.cardHead}>
-        <h2 className={s.title}>What stands out</h2>
+        <div className={s.title}>
+          <I.sparkles size={13} /> Insights
+        </div>
+        <div className={s.sub}>from your numbers</div>
       </div>
       <ul className={s.list}>
         {list.map((it) => (
@@ -111,15 +110,27 @@ function Insights({ list }: { list: Insight[] }) {
   );
 }
 
+// ─── Greeting ─────────────────────────────────────────────────────────────────
+
+function greeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
+
+type TabKey = "all" | FunnelStatus;
+const TABS: TabKey[] = ["all", "live", "test", "draft"];
 
 type Props = {
   funnels: StoredFunnel[];
+  /** The funnel cards still show the other side of the switch. */
+  stale?: boolean;
   /** The last 28 days for this side of the switch, loaded by Dashboard (null while it loads), and when (ms). */
   analytics: Analytics | null;
   analyticsAt: number | null;
-  /** The same 28 days' ad spend per funnel (null while it loads). */
-  spend: FunnelSpend | null;
   /** Those 28 days didn't load whole: said, with "Try again". */
   failed: boolean;
   onRetry: () => void;
@@ -127,14 +138,18 @@ type Props = {
   scope: Scope;
   onScope: (x: Scope) => void;
   /** Opens dashboard → Black Friday, where it has its own numbers. */
-  onBlackFriday: () => void;
+  onBlackFriday?: () => void;
   /** Opens dashboard → Launches, where the BIBLE launch has its own numbers. */
-  onLaunches: () => void;
-  onFunnels: () => void;
-  onFreePacks: () => void;
+  onLaunches?: () => void;
 };
 
-export function DashboardHome({ funnels, analytics, analyticsAt, spend, failed, onRetry, scope, onScope, onBlackFriday, onLaunches, onFunnels, onFreePacks }: Props) {
+export function DashboardHome({ funnels: all, stale, analytics, analyticsAt, failed, onRetry, scope, onScope, onBlackFriday, onLaunches }: Props) {
+  const [tab, setTab] = useState<TabKey>("all");
+  // The lead magnets (free packs) have their own section under the funnels that sell.
+  const funnels = useMemo(() => all.filter((f) => !isApart(f)), [all]);
+  const magnets = useMemo(() => all.filter(isLeadMagnet), [all]);
+  // The Black Friday copies at 9.99 (lib/blackFriday.ts) too.
+  const blackFriday = useMemo(() => all.filter(isBlackFriday), [all]);
   const [range, setRange] = useRange();
   // What was loaded, per range and side of the switch.
   const key = `${scope}:${range}` as const;
@@ -144,8 +159,6 @@ export function DashboardHome({ funnels, analytics, analyticsAt, spend, failed, 
   const [loadedAt, setLoadedAt] = useState<Partial<Record<`${Scope}:${Range}`, number>>>({});
   const [refreshing, setRefreshing] = useState(false);
   const [refreshed, setRefreshed] = useState(false);
-  /** How many times Refresh brought new numbers. */
-  const [round, setRound] = useState(0);
   // The range and side whose last load failed: the numbers on screen stay, and it's said.
   const [failedKey, setFailedKey] = useState<string | null>(null);
   const refresh = () => {
@@ -159,7 +172,6 @@ export function DashboardHome({ funnels, analytics, analyticsAt, spend, failed, 
         setLoaded({ [key]: a });
         setRefreshed(true);
         setLoadedAt({ [key]: Date.now() });
-        setRound((n) => n + 1);
       })
       .catch(() => setFailedKey(key))
       .finally(() => setRefreshing(false));
@@ -183,28 +195,6 @@ export function DashboardHome({ funnels, analytics, analyticsAt, spend, failed, 
       .catch(() => setFailedKey(key));
   }, [key, range, scope, loaded, refreshed]);
   const data = current ?? shown;
-  // What each funnel's ads cost over the same range: the 28 days' come with the page too. Asked for once the totals are
-  // in (both read every order from Stripe), and again after each Refresh; until the answer the last one stays.
-  const [spendOf, setSpendOf] = useState<Partial<Record<`${Scope}:${Range}`, { round: number; data: FunnelSpend }>>>({});
-  const ownSpend = spendOf[key]?.data ?? (range === "28d" ? spend : null);
-  // Dimmed while another range loads: its funnels keep their own ads too.
-  const [shownSpend, setShownSpend] = useState<FunnelSpend | null>(null);
-  useEffect(() => {
-    if (current && ownSpend) setShownSpend(ownSpend);
-  }, [current, ownSpend]);
-  const spendDue = !!current && spendOf[key]?.round !== round && !(range === "28d" && round === 0);
-  useEffect(() => {
-    if (!spendDue) return;
-    let gone = false;
-    const put = (data: FunnelSpend) => !gone && setSpendOf((m) => ({ ...m, [key]: { round, data } }));
-    fetch(`/api/analytics/funnel-spend?range=${range}&scope=${scope}`, { cache: "no-store" })
-      .then((r) => (r.ok ? (r.json() as Promise<FunnelSpend>) : null))
-      .then((x) => put(x ?? { connected: false, reason: "it didn't load, try Refresh" }))
-      .catch(() => put({ connected: false, reason: "it didn't load, try Refresh" }));
-    return () => {
-      gone = true;
-    };
-  }, [spendDue, key, range, scope, round]);
   const at = current ? (loadedAt[key] ?? (range === "28d" ? analyticsAt : null)) : null;
   const notLoaded = !refreshing && (failedKey === key || (range === "28d" && failed));
   const retry = () => {
@@ -236,96 +226,162 @@ export function DashboardHome({ funnels, analytics, analyticsAt, spend, failed, 
     [data, cur],
   );
 
-  const phrase = rangePhrase(data?.range ?? range);
-  const eur = (n: number) => (data ? money(fromEur(n, cur, data.usdToEur), cur) : "");
-  const leftOut = (data?.blackFriday?.revenue ?? 0) + (data?.apart?.total.revenue ?? 0);
+  const filtered = useMemo(() => {
+    // Most net profit first (net revenue for a funnel without ads); nothing counted yet last.
+    const list = tab === "all" ? funnels : funnels.filter((f) => f.status === tab);
+    return [...list].sort((x, y) => (y.profitValue ?? -Infinity) - (x.profitValue ?? -Infinity));
+  }, [tab, funnels]);
+  const shownMagnets = tab === "all" ? magnets : magnets.filter((f) => f.status === tab);
+
+  const counts = useMemo(() => {
+    const c = { live: 0, draft: 0, test: 0 };
+    for (const f of funnels) c[f.status] += 1;
+    return c;
+  }, [funnels]);
 
   return (
     <main className="main home">
-      <Performance
-        a={data}
-        cur={cur}
-        periodName={previousName(data?.range ?? range)}
-        phrase={phrase}
-        failed={notLoaded}
-        onRefresh={refresh}
-        refreshing={refreshing}
-        updatedAt={at}
-      >
-        {/* The range, the currency, launches and Black Friday in or out: they scope every number of the page */}
-        <div className={s.filters}>
-          <RangePicker value={range} onChange={setRange} />
-          <div className="tabs" role="group" aria-label="Currency">
-            {CURRENCIES.map((c) => (
-              <button
-                key={c}
-                type="button"
-                className={`tab ${cur === c ? "active" : ""}`}
-                aria-pressed={cur === c}
-                title={data ? (c === "USD" ? `€1 = $${(1 / data.usdToEur).toFixed(2)}, ECB rate` : `$1 = €${data.usdToEur.toFixed(2)}, ECB rate`) : undefined}
-                onClick={() => pickCurrency(c)}
-              >
-                {SYMBOL[c]} {c}
-              </button>
-            ))}
-          </div>
-          <ScopeSwitch value={scope} onChange={onScope} leftOut={scope === "everyday" && leftOut > 0 ? eur(leftOut) : undefined} />
-          {data?.trackingSince && data.since && data.since < data.trackingSince && (
-            <span className={s.note}>Visitors are counted since {dayLabel(data.trackingSince, { day: "numeric", month: "short" })}</span>
-          )}
-          {data && !data.sources.stripe && <span className={s.warn}>Stripe isn&apos;t connected on this server: card sales are missing.</span>}
+      {/* Header */}
+      <div className="page-head">
+        <div>
+          <h1 className="page-title">{greeting()}.</h1>
+          <p className="page-sub">
+            {funnels.length > 0 ? (
+              <>
+                <span className="mono">{funnels.length} funnel{funnels.length === 1 ? "" : "s"}</span>
+                {counts.live > 0 && (
+                  <> · <span className="mono" style={{ color: "var(--mint)" }}>{counts.live} live</span></>
+                )}
+                {counts.draft > 0 && (
+                  <> · <span className="mono">{counts.draft} draft</span></>
+                )}
+              </>
+            ) : (
+              "Build your first funnel by describing it in plain English."
+            )}
+          </p>
         </div>
+        <div className="cta-group">
+          <Link href="/funnels/new" className="btn primary">
+            <I.sparkles size={14} /> New with AI
+          </Link>
+        </div>
+      </div>
 
-        {notLoaded && (
-          <div className={s.notLoaded} role="alert">
-            <span>
-              {current && at
-                ? `Not every order loaded just now, so these are still the numbers from ${new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`
-                : "Not every order loaded, so there are no totals here rather than wrong ones."}
-            </span>
-            <button type="button" onClick={retry}>
-              Try again
+      {/* The range, the currency, launches and Black Friday in or out: they scope every number below */}
+      <div className={s.filters}>
+        <RangePicker value={range} onChange={setRange} />
+        <div className="tabs" role="group" aria-label="Currency">
+          {CURRENCIES.map((c) => (
+            <button key={c} type="button" className={`tab ${cur === c ? "active" : ""}`} aria-pressed={cur === c} onClick={() => pickCurrency(c)}>
+              {SYMBOL[c]} {c}
             </button>
-          </div>
+          ))}
+        </div>
+        <ScopeSwitch value={scope} onChange={onScope} />
+        {data && (
+          <span className={s.note}>
+            {cur === "USD" ? `€1 = $${(1 / data.usdToEur).toFixed(2)}` : `$1 = €${data.usdToEur.toFixed(2)}`} · ECB rate
+          </span>
         )}
-        {current?.errors.map((e) => (
-          <div key={e} className={s.notLoaded}>
-            Couldn&apos;t read {e}
-          </div>
-        ))}
-        {/* While another range loads, the last one stays, dimmed. */}
-        {!current && shown && !notLoaded && <div className={s.loadingBar} role="status" aria-label={`Loading ${RANGE_LABEL[range]}`} />}
-      </Performance>
+        {data?.trackingSince && data.since && data.since < data.trackingSince && (
+          <span className={s.note}>Visitors counted since {dayLabel(data.trackingSince, { day: "numeric", month: "short" })}</span>
+        )}
+        {/* The switch off: what the numbers below leave out, each with its own dashboard. */}
+        {data?.blackFriday && data.blackFriday.orders > 0 && (
+          <button type="button" className={s.bfNote} onClick={onBlackFriday}>
+            Black Friday left out: {data.blackFriday.orders} order{data.blackFriday.orders === 1 ? "" : "s"}, {money(fromEur(data.blackFriday.revenue, cur, data.usdToEur), cur)} · see Black Friday →
+          </button>
+        )}
+        {data?.apart && data.apart.total.orders > 0 && (
+          <button type="button" className={s.bfNote} onClick={onLaunches}>
+            {APART.name} launch left out: {data.apart.total.orders} order{data.apart.total.orders === 1 ? "" : "s"}, {money(fromEur(data.apart.total.revenue, cur, data.usdToEur), cur)} · see Launches →
+          </button>
+        )}
+        {data && !data.sources.stripe && <span className={s.warn}>Stripe isn&apos;t connected on this server: card sales are missing.</span>}
+      </div>
 
-      {data && (
-        <div className={!current && shown ? s.stale : undefined}>
-          <FunnelTable
-            a={data}
-            spend={current ? ownSpend : shownSpend}
-            funnels={funnels}
-            cur={cur}
-            phrase={phrase}
-            onFunnels={onFunnels}
-            onFreePacks={onFreePacks}
-            onBlackFriday={onBlackFriday}
-            onLaunches={onLaunches}
-          />
-          <div className={s.pair}>
+      {notLoaded && (
+        <div className={s.notLoaded} role="alert">
+          <span>
+            {current && at
+              ? `Not every order loaded just now, so these are still the numbers from ${new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.`
+              : "Not every order loaded, so there are no totals here rather than wrong ones."}
+          </span>
+          <button type="button" onClick={retry}>
+            Try again
+          </button>
+        </div>
+      )}
+      {current?.errors.map((e) => (
+        <div key={e} className={s.notLoaded}>
+          Couldn&apos;t read {e}
+        </div>
+      ))}
+
+      <div className={!current && shown ? s.stale : undefined}>
+        <Performance
+          a={data}
+          cur={cur}
+          periodName={data ? previousName(data.range) : "period"}
+          onRefresh={refresh}
+          refreshing={refreshing}
+          updatedAt={at}
+        />
+
+        {data && (
+          <div className={s.below}>
+            {notes.length > 0 && <Insights list={notes} />}
             <div className={s.card}>
               <div className={s.cardHead}>
-                <h2 className={s.title}>{stepsTitle(data)}</h2>
+                <div className={s.title}>Revenue by funnel</div>
+                <div className={s.sub}>{data.range === "all" ? "all time" : rangePhrase(data.range).replace(/^in /, "")}</div>
+              </div>
+              <FunnelRevenue a={data} cur={cur} />
+            </div>
+            <div className={s.card}>
+              <div className={s.cardHead}>
+                <div className={s.title}>From visit to sale</div>
+                <div className={s.sub}>all funnels</div>
               </div>
               <Steps a={data} />
             </div>
-            {notes.length > 0 && <Insights list={notes} />}
           </div>
+        )}
+      </div>
+
+      {/* Funnels section */}
+      <div className="section-head">
+        <div className="section-title">
+          Your funnels
+          <span className="count">{filtered.length} of {funnels.length}</span>
         </div>
-      )}
-      {funnels.length === 0 && (
-        <div className="funnels funnels--empty">
-          <NewFunnelTile prominent />
-        </div>
-      )}
+        {funnels.length > 0 && (
+          <div className="tabs">
+            {TABS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                className={`tab ${tab === t ? "active" : ""}`}
+                onClick={() => setTab(t)}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className={`${funnels.length === 0 ? "funnels funnels--empty" : "funnels"} ${stale ? s.stale : ""}`}>
+        {/* "New with AI" is at the top; the tile only when there's no funnel yet. */}
+        {funnels.length === 0 && <NewFunnelTile prominent />}
+        {filtered.map((f) => (
+          <FunnelCard key={f.id} f={f} />
+        ))}
+      </div>
+      <FunnelSection title="Launches · not in the totals" funnels={all.filter((f) => isLaunch(f) && (tab === "all" || f.status === tab))} />
+      <FunnelSection title="Black Friday" funnels={tab === "all" ? blackFriday : blackFriday.filter((f) => f.status === tab)} />
+      <LeadMagnets funnels={shownMagnets} />
     </main>
   );
 }

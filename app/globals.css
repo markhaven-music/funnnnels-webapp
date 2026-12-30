@@ -271,10 +271,10 @@ button {
 }
 .nav-label {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--fg-2);
+  color: var(--fg-3);
   padding: 0 10px 8px;
 }
 .nav-item {
@@ -317,7 +317,7 @@ button {
 .nav-item .badge {
   margin-left: auto;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   background: var(--bg-3);
   border: 1px solid var(--line);
   padding: 1px 6px;
@@ -393,7 +393,7 @@ button {
   overflow-y: auto;
   padding: 28px 32px 80px;
 }
-/* Home: glass funnel rings (Higgsfield render) behind the answer, scrolling with it. */
+/* Home: glass funnel rings (Higgsfield render) behind the greeting, scrolling with it. */
 .main.home {
   position: relative;
   isolation: isolate;
@@ -414,14 +414,8 @@ button {
   mask-image: linear-gradient(to bottom, #000 45%, transparent), linear-gradient(to left, #000 50%, transparent);
   mask-composite: intersect;
 }
-/* Narrower, the text runs over them. */
-@media (max-width: 1180px) {
-  .main.home::before {
-    opacity: 0.45;
-  }
-}
 .main.home .stat {
-  background: color-mix(in srgb, var(--bg-1) 94%, transparent);
+  background: color-mix(in oklch, var(--bg-1) 94%, transparent);
   backdrop-filter: blur(14px);
 }
 
@@ -698,8 +692,6 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 10px 20px;
   margin: 8px 0 14px;
 }
 .section-title {
@@ -727,12 +719,13 @@ button {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 3px;
-  font-size: 12.5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
 }
 .tab {
   padding: 5px 11px;
   border-radius: var(--radius-sm);
-  color: var(--fg-1);
+  color: var(--fg-2);
   cursor: pointer;
   border: 0;
   background: transparent;
@@ -747,7 +740,7 @@ button {
 
 .funnels {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(268px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
   gap: 12px;
 }
 .funnels--empty {
@@ -822,7 +815,7 @@ button {
 }
 .status {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   padding: 2px 7px;
   border-radius: var(--radius-xs);
   letter-spacing: 0.04em;
@@ -865,68 +858,63 @@ button {
   }
 }
 
-/* The card's numbers: what it made, big, then the few that explain it. */
-.funnel-lead {
+.funnel-meta {
   display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
+  align-items: center;
   gap: 12px;
-  margin-bottom: 12px;
-}
-.funnel-lead b {
-  display: block;
-  font-size: 28px;
-  font-weight: 650;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-.funnel-lead span,
-.funnel-lead p {
-  font-size: 13px;
+  font-family: var(--font-mono);
+  font-size: 11px;
   color: var(--fg-2);
 }
-.funnel-lead p {
-  display: grid;
-  gap: 1px;
-  margin: 0;
-  text-align: right;
-}
-.funnel-lead p span:first-child {
-  font-weight: 600;
+.funnel-meta b {
   color: var(--fg-0);
+  font-weight: 500;
 }
-.funnel-cells {
+.funnel-meta .pip {
+  width: 3px;
+  height: 3px;
+  background: var(--fg-3);
+  border-radius: 50%;
+}
+
+/* The card's big numbers: 2x2 tiles, plain sans text, readable from across the room. */
+.funnel-stats {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px 12px;
-  margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line-soft);
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
 }
-.funnel-cells--four {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+.funnel-stat {
+  background: oklch(0.98 0.004 270 / 0.05);
+  border-radius: var(--radius-sm);
+  padding: 9px 11px 10px;
+  min-width: 0;
 }
-.funnel-cells dt {
+.funnel-stat-label {
   font-size: 12px;
+  font-weight: 500;
   color: var(--fg-2);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.funnel-cells dd {
-  margin: 1px 0 0;
-  font-size: 15px;
+.funnel-stat-value {
+  font-size: 22px;
   font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
   color: var(--fg-0);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-.funnel-none {
-  margin: 0;
-  font-size: 13px;
-  color: var(--fg-2);
+.funnel-stat-value.money {
+  color: var(--mint);
 }
 .funnels-spend-note {
-  flex: 1 1 280px;
-  margin: 0;
+  margin: -4px 0 14px;
   font-size: 13px;
   color: var(--fg-2);
 }
@@ -934,13 +922,64 @@ button {
   color: var(--fg-0);
   font-weight: 600;
 }
-.funnel-lead b.profit-up {
+.funnel-stats--ads {
+  margin-top: 10px;
+}
+.funnel-stat-value.profit-up {
   color: var(--mint);
 }
-.funnel-lead b.profit-down {
+.funnel-stat-value.profit-down {
   color: var(--rose);
 }
+.funnel-stats-note {
+  margin-top: 8px;
+  font-size: 12.5px;
+  color: var(--fg-2);
+}
 
+.funnel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-top: 1px solid var(--line-soft);
+  padding: 8px 14px;
+  background: oklch(0.16 0.008 270 / 0.7);
+}
+.funnel-foot .stage-bar {
+  display: flex;
+  gap: 3px;
+  flex: 1;
+  margin-right: 10px;
+}
+.stage-bar span {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--bg-3);
+}
+.stage-bar span.on {
+  background: var(--accent);
+  box-shadow: 0 0 6px var(--accent-glow);
+}
+.funnel-foot .conv {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-1);
+}
+.funnel-foot .conv b {
+  color: var(--accent-2);
+  font-weight: 500;
+}
+
+.funnel-thumb-watermark {
+  position: absolute;
+  bottom: 8px;
+  left: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--fg-3);
+  letter-spacing: 0.04em;
+}
 /* a screenshot of the first page on code funnels' cards (lib/codeFunnels.ts) */
 .funnel-thumb-img {
   position: absolute;
@@ -950,6 +989,23 @@ button {
   object-fit: cover;
   object-position: top;
 }
+.funnel-thumb-img ~ .funnel-thumb-watermark {
+  display: none;
+}
+.funnel-thumb-tag {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--fg-2);
+  background: oklch(0.16 0.008 270 / 0.75);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius-xs);
+  padding: 2px 7px;
+  backdrop-filter: blur(6px);
+}
+
 /* "new" tile */
 .funnel.new {
   background:
@@ -1015,13 +1071,6 @@ button {
 }
 ::-webkit-scrollbar-track {
   background: transparent;
-}
-/* The menu's shows only while it's in use. */
-.nav::-webkit-scrollbar-thumb {
-  background: transparent;
-}
-.nav:hover::-webkit-scrollbar-thumb {
-  background: var(--bg-3);
 }
 
 /* light mode */
@@ -2003,7 +2052,7 @@ textarea.fb-form__input {
   }
   .logo-cell { display: none; }
   .topbar { padding: 0 12px; gap: 10px; min-width: 0; }
-  .menu-btn { display: inline-flex; flex: none; align-items: center; justify-content: center; padding: 0; }
+  .menu-btn { display: inline-flex; flex: none; }
   .crumbs { min-width: 0; overflow: hidden; white-space: nowrap; }
   .crumbs b { overflow: hidden; text-overflow: ellipsis; }
   .search { display: none; }

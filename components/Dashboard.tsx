@@ -128,22 +128,7 @@ export function Dashboard({ funnels: rows }: Props) {
       />
       {navOpen && <div className="nav-scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />}
       <TopBar trail={trail} onMenu={() => setNavOpen((o) => !o)} menuOpen={navOpen} />
-      {activeNav === "home" && (
-        <DashboardHome
-          funnels={funnels}
-          analytics={byScope[scope]?.a ?? null}
-          analyticsAt={byScope[scope]?.at ?? null}
-          spend={spendBy[scope] ?? null}
-          failed={!!failedBy[scope]}
-          onRetry={() => setAttempt((n) => n + 1)}
-          scope={scope}
-          onScope={setScope}
-          onBlackFriday={() => setActiveNav("black-friday")}
-          onLaunches={() => setActiveNav("launches")}
-          onFunnels={() => setActiveNav("funnels")}
-          onFreePacks={() => setActiveNav("free-packs")}
-        />
-      )}
+      {activeNav === "home"         && <DashboardHome funnels={funnels} stale={from !== scope} analytics={byScope[scope]?.a ?? null} analyticsAt={byScope[scope]?.at ?? null} failed={!!failedBy[scope]} onRetry={() => setAttempt((n) => n + 1)} scope={scope} onScope={setScope} onBlackFriday={() => setActiveNav("black-friday")} onLaunches={() => setActiveNav("launches")} />}
       {activeNav === "black-friday" && <BlackFridayPanel />}
       {activeNav === "funnels"      && <MainPanel funnels={funnels} spend={spend} stale={from !== scope} scope={scope} onScope={setScope} />}
       {activeNav === "products"     && <ProductsPanel />}
