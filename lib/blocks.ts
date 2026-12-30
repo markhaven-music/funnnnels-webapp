@@ -142,7 +142,7 @@ export type StoredFunnel = {
    * What its Meta ads cost and earned, all over the same days (from 2 Nov at
    * the earliest, lib/funnelSpend.ts). profitTone: the net profit's sign.
    */
-  ads?: { spend: string; cpc: string; roas: string; profit: string; profitTone: "up" | "down" | "flat"; visitors: string; since: string };
+  ads?: { spend: string; cpc: string; roas: string; profit: string; profitTone: "up" | "down" | "flat" };
   /** What the cards are ordered by on the home: the net profit (net revenue less ad spend, ads' days), else the net revenue. */
   profitValue?: number;
   /**

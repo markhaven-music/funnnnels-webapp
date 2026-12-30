@@ -36,8 +36,9 @@ editor's chrome). Buyer pages follow their brand and
      `--bg-0`), and a tile inside a card by another (`--fg-0` at 5%).
    - Chart lines are 2.5 px, text never under 11 px, and a picked or hovered
      thing changes its fill strongly enough to see from across the room.
-   - One chart says one thing, big: tiles pick what it draws (WooCommerce
-     style) instead of a second chart.
+   - One chart says one thing, big: the numbers beside it pick what it draws
+     (WooCommerce style) instead of a second chart. On the home they are a
+     list next to the chart, so both fit the first screen.
 6. **A panel answers its question at first sight.** Every dashboard panel
    starts by saying, in one big line, the answer to the question it exists for
    ("Are the free packs worth it?" → "€9 of ads per buyer: worth it"), with a
@@ -47,3 +48,7 @@ editor's chrome). Buyer pages follow their brand and
    list. Plain words, the unit on every number, no column of rates to
    decode ("Gestisci tutti i pannelli backend così: super intuitivi, grafici,
    che comunicano bene", 2026-11-27).
+   The home does it with a sentence ("You made €X this month"), then the
+   funnels by profit, then where visitors leave. A number is on the screen
+   once, and a funnel with nothing to say (no sale, no ads) is a word in a
+   line, not a row of zeros.

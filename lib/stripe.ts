@@ -15,3 +15,18 @@ export function stripe(): Stripe {
   client = new Stripe(key);
   return client;
 }
+
+/**
+ * A Stripe call that waits its turn: when Stripe says "too many requests" (searches: 20 a second for the whole
+ * account) it's asked again after 0.4 s, 0.8 s, 1.6 s… The Stripe client itself never asks again after that answer.
+ */
+export async function patiently<T>(ask: () => Promise<T>, tries = 6): Promise<T> {
+  for (let i = 1; ; i++) {
+    try {
+      return await ask();
+    } catch (err) {
+      if ((err as { statusCode?: number }).statusCode !== 429 || i >= tries) throw err;
+      await new Promise((r) => setTimeout(r, 400 * 2 ** (i - 1) * (0.75 + Math.random() / 2)));
+    }
+  }
+}
